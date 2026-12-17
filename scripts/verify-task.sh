@@ -1,6 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# WSL's bash resolves the Windows Flutter SDK sh wrappers under /mnt/c. Those
+# scripts are CRLF on this machine, so run the verification in Git Bash instead.
+if [ -z "${COUPLE_APP_REEXEC_GIT_BASH:-}" ] &&
+  [ -r /proc/version ] &&
+  grep -qi microsoft /proc/version &&
+  [ -x "/mnt/c/Program Files/Git/bin/bash.exe" ]; then
+  SCRIPT_WIN="$(wslpath -w "$(realpath "$0")")"
+  export COUPLE_APP_REEXEC_GIT_BASH=1
+  exec "/mnt/c/Program Files/Git/bin/bash.exe" "${SCRIPT_WIN}" "$@"
+fi
+
 TASK_ID="${1:-all}"
 echo "=== [VERIFY] Task: ${TASK_ID} ==="
 

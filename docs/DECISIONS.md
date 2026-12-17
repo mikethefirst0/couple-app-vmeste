@@ -32,4 +32,20 @@
 
 ## Решения, оставленные на соответствующие фазы
 
-- Точный стек анимаций из вариантов, перечисленных в `docs/BLUEPRINT.md`, не выбирался в интервью. Зафиксировать его на фазе 01 после spike.
+8. **Стек анимаций (фаза 01).** Использовать Material 3 вместе с `motor` для выразительных физических пружин и централизованных токенов `Motion`, а `flutter_animate` — для декларативных entrance/stagger-эффектов. Стек выбран по успешной Android-компиляции интерактивного spike-экрана на Flutter 3.50.3 / Dart 3.14.3. Это рекомендованный путь из раздела 5.1 BLUEPRINT. Точные параметры пружин задаются фасадом Motion по BLUEPRINT. Учитывать reduce motion через `MediaQuery.disableAnimationsOf(context)` и мгновенное отображение целевого состояния без тикера.
+
+9. **Импорт Material для установленного Flutter (фаза 01).** Использовать `package:material_ui/material_ui.dart`. В установленном Flutter 3.50.3 библиотека `package:flutter/material.dart` помечена deprecated с указанием этого импорта. `material_ui` добавлен прямой зависимостью через `flutter pub add`. При повторной проверке Context7 вернул актуальную документацию Flutter с рекомендацией импорта из `material_ui`, но без отдельного индекса версии 3.50.3. Импорт дополнительно проверен по локальному SDK, анализатору и Android-сборке. Это решение привязано к установленному SDK.
+
+## Подтверждение фазы 01, попытка 2/3
+
+- Сохранён выбранный стек `motor` + `flutter_animate`. Повторный `flutter pub add motor flutter_animate material_ui` успешно разрешил зависимости без изменения выбранных версий.
+- Документация Context7 повторно проверена: `motor` (`MaterialSpringMotion`, `SingleMotionBuilder`), `flutter_animate` (`fadeIn` с `delay`/`duration`/`curve`) и рекомендация импорта `package:material_ui/material_ui.dart` для установленного Flutter 3.50.3.
+- Диагностика попытки `/mnt/c/src/flutter/bin/internal/shared.sh: line 5: $'\r': command not found` возникала потому, что системный `bash` в WSL запускал Windows sh-обёртки Flutter SDK с CRLF во внутренних скриптах SDK. В `scripts/verify-task.sh` добавлен автоматический перезапуск через установленный Git Bash при обнаружении WSL; окончания строк скрипта остаются LF.
+- `scripts/verify-task.sh 01-core-and-ui-spike` успешно выполнен как через `bash` в WSL (с делегированием в Git Bash), так и напрямую через Git Bash: форматирование без изменений, `dart analyze` без замечаний, все 5 тестов пройдены.
+- Итоговый исходный код повторно прошёл `flutter --version` (Flutter 3.50.3 / Dart 3.14.3), `flutter build apk --debug`, `dart analyze` и `flutter test`.
+
+## Подтверждение фазы 01, попытка 1/3 (контрольный прогон)
+
+- Решения 8 и 9 сохранены без изменений: стек `motor` + `flutter_animate`, импорт `package:material_ui/material_ui.dart`.
+- `flutter pub add motor flutter_animate material_ui` подтвердил установленные ограничения зависимостей; Context7 для `flutter_animate` доступен, для `motor` сервис вернул ECONNRESET (документация ранее проверена).
+- Повторно пройдены `scripts/verify-task.sh 01-core-and-ui-spike`, `dart analyze`, 5 тестов и `flutter build apk --debug`.
