@@ -8,7 +8,7 @@
 
 ## Phases Progress (Волна 1)
 
-- [ ] 00-grillme
+- [x] 00-grillme
 - [ ] 01-core-and-ui-spike
 - [ ] 02-single-channel-sync
 - [ ] 03-design-system-and-motion
@@ -19,6 +19,11 @@
 
 ## Key Files Map (путь -> назначение)
 
+- `docs/DECISIONS.md` — семь подтверждённых решений предпроектного интервью и отложенный до фазы 01 выбор стека анимаций.
+- `docs/STATE.md` — статус фаз, карта ключевых файлов и ссылки на принятые решения.
+
 ## Decisions (пополняется после grillme и в ходе фаз)
+
+- Семь решений предпроектного интервью зафиксированы в `docs/DECISIONS.md`.
 
 ## Blockers (пусто)

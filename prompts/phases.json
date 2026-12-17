@@ -1,0 +1,58 @@
+[
+  {
+    "id": "01-core-and-ui-spike",
+    "agent": "build",
+    "model": "apiship/gpt-6.3-astra#medium",
+    "timeout_sec": 900,
+    "verify_cmd": "bash scripts/verify-task.sh 01-core-and-ui-spike",
+    "prompt": "Прочитай AGENTS.md, docs/DECISIONS.md, docs/BLUEPRINT.md и docs/STATE.md. Проверь flutter --version и импорт Material. Установи базовые пакеты и выбранный стек анимаций (motor + flutter_animate или material_expressive) строго через flutter pub add. Собери пробный экран с пружинной анимацией, подтверди чистую компиляцию, обнови docs/DECISIONS.md и docs/STATE.md."
+  },
+  {
+    "id": "02-single-channel-sync",
+    "agent": "build",
+    "model": "apiship/gpt-6.3-astra#high",
+    "timeout_sec": 900,
+    "verify_cmd": "bash scripts/verify-task.sh 02-single-channel-sync",
+    "prompt": "Реализуй слой БД (drift), QR-сопряжение с AES-256-GCM и ровно один канал синхронизации из docs/DECISIONS.md. Детерминированное слияние по id + updatedAtUtc + deletedAtUtc tombstones, идемпотентный повторный импорт, жёсткая ошибка при отсутствии ключа, запрет утечки private-записей. Добавь тест 'offline gap 3 weeks' на 21 день независимых правок и удалений на двух устройствах. Обнови docs/STATE.md."
+  },
+  {
+    "id": "03-design-system-and-motion",
+    "agent": "build",
+    "model": "apiship/gpt-6.3-astra#high",
+    "timeout_sec": 900,
+    "verify_cmd": "bash scripts/verify-task.sh 03-design-system-and-motion",
+    "prompt": "Реализуй дизайн-систему и физический слой Motion из разделов 4–5 docs/BLUEPRINT.md: токены Light/Dark, градиенты с контрастным scrim >= 4.5:1, разделение Spatial (пружины) и Effects (без отскока), MotionHaptics и проверку MediaQuery.disableAnimationsOf. Реализуй 6 виджетов в lib/shared/widgets/: GradientCard, SwipeDeck (с 3D-переворотом и передачей скорости жеста), BatteryGauge, RingTimer, GrowthTreeView, EmptyState — все CustomPainter в RepaintBoundary. Добавь golden-тесты и тесты a11y (TextScaler 2.0 + disableAnimations). Обнови docs/STATE.md."
+  },
+  {
+    "id": "04-mvp-core-features",
+    "agent": "build",
+    "model": "apiship/gpt-6.3-astra#high",
+    "timeout_sec": 900,
+    "verify_cmd": "bash scripts/verify-task.sh 04-mvp-core-features",
+    "prompt": "Реализуй экраны Волны 1 строго по docs/BLUEPRINT.md на токенах, Motion и 6 общих виджетах: онбординг с дисклеймером, QR-сопряжение, Главная с живой амбиентной шапкой (CustomPainter + остановка в фоне), Карта любви на SwipeDeck, Батарейка дня, дневник благодарностей, важные даты с локальными напоминаниями, некарающее Дерево тепла. Добавь widget-тесты и обнови docs/STATE.md."
+  },
+  {
+    "id": "05-a11y-offline-qa",
+    "agent": "build",
+    "model": "apiship/gpt-6.3-astra#medium",
+    "timeout_sec": 600,
+    "verify_cmd": "bash scripts/verify-task.sh 05-a11y-offline-qa",
+    "prompt": "Расширь test/accessibility на все экраны Волны 1: ensureSemantics, textContrastGuideline, labeledTapTargetGuideline, androidTapTargetGuideline, TextScaler.linear(2.0), disableAnimations. Проверь освобождение AnimationController и остановку тикеров при уходе в фон. Прогони тест 3-недельного офлайн-разрыва. Обнови docs/STATE.md."
+  },
+  {
+    "id": "06-audit-readonly",
+    "agent": "auditor",
+    "model": "apiship/gpt-6.3-astra#high",
+    "timeout_sec": 900,
+    "verify_cmd": "bash scripts/verify-task.sh 06-audit-readonly",
+    "prompt": "Проведи строго read-only аудит архитектуры, физики и производительности анимаций, утечек памяти, A11y, безопасности ключей и офлайн-синхронизации. Запиши docs/AUDIT.md с ID D-01..., приоритетами P0/P1/P2 и пометками [ПОДТВЕРЖДЕНО СБОРКОЙ] или [ПРОВЕРИТЬ ЛОКАЛЬНО]. Обнови docs/STATE.md."
+  },
+  {
+    "id": "07-fix-and-mvp-release",
+    "agent": "build",
+    "model": "apiship/gpt-6.3-astra#high",
+    "timeout_sec": 900,
+    "verify_cmd": "bash scripts/verify-task.sh 07-fix-and-mvp-release",
+    "prompt": "Исправь все P0 и P1 дефекты из docs/AUDIT.md без регрессий. Добейся exit 0 от scripts/verify-task.sh 07-fix-and-mvp-release, включая сборку debug APK. Запиши путь к APK и исправленные ID в docs/STATE.md."
+  }
+]
