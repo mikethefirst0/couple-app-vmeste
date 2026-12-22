@@ -9,7 +9,7 @@
 ## Жёсткие инженерные правила (STRICT)
 
 1. Зависимости: никаких ручных `^x.y.z` — только `flutter pub add <pkg>` / `flutter pub add --dev <pkg>` + проверка через Context7.
-2. Границы волн: в Волне 1 реализуется только MVP из `docs/BLUEPRINT.md`.
+2. Границы волн: текущий скоуп — Волна 2 из `docs/BLUEPRINT_WAVE2.md`.
 3. Синхронизация: ровно один канал из `docs/DECISIONS.md`, детерминированное слияние (`id` + `updatedAtUtc` + `deletedAtUtc` tombstones), AES-256-GCM. При отсутствии ключа — жёсткая ошибка, не fallback в открытый текст. `private`-записи никогда не попадают в экспорт пары.
 4. Дизайн и анимации: все анимации идут через фасад `Motion` (`lib/core/motion/motion.dart`) с разделением Spatial (пружины) и Effects (без отскока), учётом `MediaQuery.disableAnimationsOf(context)`, `RepaintBoundary` вокруг `CustomPainter`, остановкой тикеров в фоне и `dispose()` всех контроллеров.
 5. Доступность: контраст >= 4.5:1, масштаб шрифта `TextScaler.linear(2.0)` без overflow, семантика таргетов.

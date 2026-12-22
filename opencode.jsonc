@@ -5,7 +5,7 @@
   "share": "disabled",
   "snapshots": true,
   "timezone": "Europe/Moscow",
-  "instructions": ["AGENTS.md", "docs/DECISIONS.md", "docs/BLUEPRINT.md"],
+  "instructions": ["AGENTS.md", "docs/DECISIONS.md", "docs/BLUEPRINT.md", "docs/BLUEPRINT_WAVE2.md"],
   "agents": {
     "title": {
       "model": "opencode/deepseek-v4.1-flash-free",
@@ -42,6 +42,11 @@
     {
       "action": "shell",
       "resource": "bash scripts/verify-task.sh *",
+      "effect": "allow",
+    },
+    {
+      "action": "shell",
+      "resource": "bash scripts/verify-wave2.sh *",
       "effect": "allow",
     },
     { "action": "read", "resource": "**/.env*", "effect": "deny" },
