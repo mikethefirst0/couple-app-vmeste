@@ -2369,6 +2369,4069 @@ class ImportantDatesCompanion extends UpdateCompanion<ImportantDate> {
   }
 }
 
+class $CheckInsTable extends CheckIns with TableInfo<$CheckInsTable, CheckIn> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CheckInsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtUtcMeta = const VerificationMeta(
+    'createdAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAtUtc = GeneratedColumn<DateTime>(
+    'created_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtUtcMeta = const VerificationMeta(
+    'updatedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAtUtc = GeneratedColumn<DateTime>(
+    'updated_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtUtcMeta = const VerificationMeta(
+    'deletedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAtUtc = GeneratedColumn<DateTime>(
+    'deleted_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _authorDeviceIdMeta = const VerificationMeta(
+    'authorDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> authorDeviceId = GeneratedColumn<String>(
+    'author_device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isPrivateMeta = const VerificationMeta(
+    'isPrivate',
+  );
+  @override
+  late final GeneratedColumn<bool> isPrivate = GeneratedColumn<bool>(
+    'is_private',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_private" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _schemaVersionMeta = const VerificationMeta(
+    'schemaVersion',
+  );
+  @override
+  late final GeneratedColumn<int> schemaVersion = GeneratedColumn<int>(
+    'schema_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _moodScoreMeta = const VerificationMeta(
+    'moodScore',
+  );
+  @override
+  late final GeneratedColumn<int> moodScore = GeneratedColumn<int>(
+    'mood_score',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _energyScoreMeta = const VerificationMeta(
+    'energyScore',
+  );
+  @override
+  late final GeneratedColumn<int> energyScore = GeneratedColumn<int>(
+    'energy_score',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sharedAtUtcMeta = const VerificationMeta(
+    'sharedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> sharedAtUtc = GeneratedColumn<DateTime>(
+    'shared_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAtUtc,
+    updatedAtUtc,
+    deletedAtUtc,
+    authorDeviceId,
+    isPrivate,
+    schemaVersion,
+    day,
+    moodScore,
+    energyScore,
+    note,
+    sharedAtUtc,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'check_ins';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CheckIn> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at_utc')) {
+      context.handle(
+        _createdAtUtcMeta,
+        createdAtUtc.isAcceptableOrUnknown(
+          data['created_at_utc']!,
+          _createdAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtUtcMeta);
+    }
+    if (data.containsKey('updated_at_utc')) {
+      context.handle(
+        _updatedAtUtcMeta,
+        updatedAtUtc.isAcceptableOrUnknown(
+          data['updated_at_utc']!,
+          _updatedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMeta);
+    }
+    if (data.containsKey('deleted_at_utc')) {
+      context.handle(
+        _deletedAtUtcMeta,
+        deletedAtUtc.isAcceptableOrUnknown(
+          data['deleted_at_utc']!,
+          _deletedAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('author_device_id')) {
+      context.handle(
+        _authorDeviceIdMeta,
+        authorDeviceId.isAcceptableOrUnknown(
+          data['author_device_id']!,
+          _authorDeviceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_authorDeviceIdMeta);
+    }
+    if (data.containsKey('is_private')) {
+      context.handle(
+        _isPrivateMeta,
+        isPrivate.isAcceptableOrUnknown(data['is_private']!, _isPrivateMeta),
+      );
+    }
+    if (data.containsKey('schema_version')) {
+      context.handle(
+        _schemaVersionMeta,
+        schemaVersion.isAcceptableOrUnknown(
+          data['schema_version']!,
+          _schemaVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('mood_score')) {
+      context.handle(
+        _moodScoreMeta,
+        moodScore.isAcceptableOrUnknown(data['mood_score']!, _moodScoreMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_moodScoreMeta);
+    }
+    if (data.containsKey('energy_score')) {
+      context.handle(
+        _energyScoreMeta,
+        energyScore.isAcceptableOrUnknown(
+          data['energy_score']!,
+          _energyScoreMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_energyScoreMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('shared_at_utc')) {
+      context.handle(
+        _sharedAtUtcMeta,
+        sharedAtUtc.isAcceptableOrUnknown(
+          data['shared_at_utc']!,
+          _sharedAtUtcMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CheckIn map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CheckIn(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at_utc'],
+      )!,
+      updatedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at_utc'],
+      )!,
+      deletedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at_utc'],
+      ),
+      authorDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}author_device_id'],
+      )!,
+      isPrivate: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_private'],
+      )!,
+      schemaVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}schema_version'],
+      )!,
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}day'],
+      )!,
+      moodScore: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}mood_score'],
+      )!,
+      energyScore: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}energy_score'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      sharedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}shared_at_utc'],
+      ),
+    );
+  }
+
+  @override
+  $CheckInsTable createAlias(String alias) {
+    return $CheckInsTable(attachedDatabase, alias);
+  }
+}
+
+class CheckIn extends DataClass implements Insertable<CheckIn> {
+  final String id;
+  final DateTime createdAtUtc;
+  final DateTime updatedAtUtc;
+  final DateTime? deletedAtUtc;
+  final String authorDeviceId;
+  final bool isPrivate;
+  final int schemaVersion;
+
+  /// Local calendar day formatted as `yyyy-MM-dd`.
+  final String day;
+  final int moodScore;
+  final int energyScore;
+  final String? note;
+
+  /// Mood and note become visible to the partner only after sharing.
+  final DateTime? sharedAtUtc;
+  const CheckIn({
+    required this.id,
+    required this.createdAtUtc,
+    required this.updatedAtUtc,
+    this.deletedAtUtc,
+    required this.authorDeviceId,
+    required this.isPrivate,
+    required this.schemaVersion,
+    required this.day,
+    required this.moodScore,
+    required this.energyScore,
+    this.note,
+    this.sharedAtUtc,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at_utc'] = Variable<DateTime>(createdAtUtc);
+    map['updated_at_utc'] = Variable<DateTime>(updatedAtUtc);
+    if (!nullToAbsent || deletedAtUtc != null) {
+      map['deleted_at_utc'] = Variable<DateTime>(deletedAtUtc);
+    }
+    map['author_device_id'] = Variable<String>(authorDeviceId);
+    map['is_private'] = Variable<bool>(isPrivate);
+    map['schema_version'] = Variable<int>(schemaVersion);
+    map['day'] = Variable<String>(day);
+    map['mood_score'] = Variable<int>(moodScore);
+    map['energy_score'] = Variable<int>(energyScore);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || sharedAtUtc != null) {
+      map['shared_at_utc'] = Variable<DateTime>(sharedAtUtc);
+    }
+    return map;
+  }
+
+  CheckInsCompanion toCompanion(bool nullToAbsent) {
+    return CheckInsCompanion(
+      id: Value(id),
+      createdAtUtc: Value(createdAtUtc),
+      updatedAtUtc: Value(updatedAtUtc),
+      deletedAtUtc: deletedAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAtUtc),
+      authorDeviceId: Value(authorDeviceId),
+      isPrivate: Value(isPrivate),
+      schemaVersion: Value(schemaVersion),
+      day: Value(day),
+      moodScore: Value(moodScore),
+      energyScore: Value(energyScore),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      sharedAtUtc: sharedAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sharedAtUtc),
+    );
+  }
+
+  factory CheckIn.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CheckIn(
+      id: serializer.fromJson<String>(json['id']),
+      createdAtUtc: serializer.fromJson<DateTime>(json['createdAtUtc']),
+      updatedAtUtc: serializer.fromJson<DateTime>(json['updatedAtUtc']),
+      deletedAtUtc: serializer.fromJson<DateTime?>(json['deletedAtUtc']),
+      authorDeviceId: serializer.fromJson<String>(json['authorDeviceId']),
+      isPrivate: serializer.fromJson<bool>(json['isPrivate']),
+      schemaVersion: serializer.fromJson<int>(json['schemaVersion']),
+      day: serializer.fromJson<String>(json['day']),
+      moodScore: serializer.fromJson<int>(json['moodScore']),
+      energyScore: serializer.fromJson<int>(json['energyScore']),
+      note: serializer.fromJson<String?>(json['note']),
+      sharedAtUtc: serializer.fromJson<DateTime?>(json['sharedAtUtc']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAtUtc': serializer.toJson<DateTime>(createdAtUtc),
+      'updatedAtUtc': serializer.toJson<DateTime>(updatedAtUtc),
+      'deletedAtUtc': serializer.toJson<DateTime?>(deletedAtUtc),
+      'authorDeviceId': serializer.toJson<String>(authorDeviceId),
+      'isPrivate': serializer.toJson<bool>(isPrivate),
+      'schemaVersion': serializer.toJson<int>(schemaVersion),
+      'day': serializer.toJson<String>(day),
+      'moodScore': serializer.toJson<int>(moodScore),
+      'energyScore': serializer.toJson<int>(energyScore),
+      'note': serializer.toJson<String?>(note),
+      'sharedAtUtc': serializer.toJson<DateTime?>(sharedAtUtc),
+    };
+  }
+
+  CheckIn copyWith({
+    String? id,
+    DateTime? createdAtUtc,
+    DateTime? updatedAtUtc,
+    Value<DateTime?> deletedAtUtc = const Value.absent(),
+    String? authorDeviceId,
+    bool? isPrivate,
+    int? schemaVersion,
+    String? day,
+    int? moodScore,
+    int? energyScore,
+    Value<String?> note = const Value.absent(),
+    Value<DateTime?> sharedAtUtc = const Value.absent(),
+  }) => CheckIn(
+    id: id ?? this.id,
+    createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+    updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+    deletedAtUtc: deletedAtUtc.present ? deletedAtUtc.value : this.deletedAtUtc,
+    authorDeviceId: authorDeviceId ?? this.authorDeviceId,
+    isPrivate: isPrivate ?? this.isPrivate,
+    schemaVersion: schemaVersion ?? this.schemaVersion,
+    day: day ?? this.day,
+    moodScore: moodScore ?? this.moodScore,
+    energyScore: energyScore ?? this.energyScore,
+    note: note.present ? note.value : this.note,
+    sharedAtUtc: sharedAtUtc.present ? sharedAtUtc.value : this.sharedAtUtc,
+  );
+  CheckIn copyWithCompanion(CheckInsCompanion data) {
+    return CheckIn(
+      id: data.id.present ? data.id.value : this.id,
+      createdAtUtc: data.createdAtUtc.present
+          ? data.createdAtUtc.value
+          : this.createdAtUtc,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+      deletedAtUtc: data.deletedAtUtc.present
+          ? data.deletedAtUtc.value
+          : this.deletedAtUtc,
+      authorDeviceId: data.authorDeviceId.present
+          ? data.authorDeviceId.value
+          : this.authorDeviceId,
+      isPrivate: data.isPrivate.present ? data.isPrivate.value : this.isPrivate,
+      schemaVersion: data.schemaVersion.present
+          ? data.schemaVersion.value
+          : this.schemaVersion,
+      day: data.day.present ? data.day.value : this.day,
+      moodScore: data.moodScore.present ? data.moodScore.value : this.moodScore,
+      energyScore: data.energyScore.present
+          ? data.energyScore.value
+          : this.energyScore,
+      note: data.note.present ? data.note.value : this.note,
+      sharedAtUtc: data.sharedAtUtc.present
+          ? data.sharedAtUtc.value
+          : this.sharedAtUtc,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CheckIn(')
+          ..write('id: $id, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('deletedAtUtc: $deletedAtUtc, ')
+          ..write('authorDeviceId: $authorDeviceId, ')
+          ..write('isPrivate: $isPrivate, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('day: $day, ')
+          ..write('moodScore: $moodScore, ')
+          ..write('energyScore: $energyScore, ')
+          ..write('note: $note, ')
+          ..write('sharedAtUtc: $sharedAtUtc')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAtUtc,
+    updatedAtUtc,
+    deletedAtUtc,
+    authorDeviceId,
+    isPrivate,
+    schemaVersion,
+    day,
+    moodScore,
+    energyScore,
+    note,
+    sharedAtUtc,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CheckIn &&
+          other.id == this.id &&
+          other.createdAtUtc == this.createdAtUtc &&
+          other.updatedAtUtc == this.updatedAtUtc &&
+          other.deletedAtUtc == this.deletedAtUtc &&
+          other.authorDeviceId == this.authorDeviceId &&
+          other.isPrivate == this.isPrivate &&
+          other.schemaVersion == this.schemaVersion &&
+          other.day == this.day &&
+          other.moodScore == this.moodScore &&
+          other.energyScore == this.energyScore &&
+          other.note == this.note &&
+          other.sharedAtUtc == this.sharedAtUtc);
+}
+
+class CheckInsCompanion extends UpdateCompanion<CheckIn> {
+  final Value<String> id;
+  final Value<DateTime> createdAtUtc;
+  final Value<DateTime> updatedAtUtc;
+  final Value<DateTime?> deletedAtUtc;
+  final Value<String> authorDeviceId;
+  final Value<bool> isPrivate;
+  final Value<int> schemaVersion;
+  final Value<String> day;
+  final Value<int> moodScore;
+  final Value<int> energyScore;
+  final Value<String?> note;
+  final Value<DateTime?> sharedAtUtc;
+  final Value<int> rowid;
+  const CheckInsCompanion({
+    this.id = const Value.absent(),
+    this.createdAtUtc = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.deletedAtUtc = const Value.absent(),
+    this.authorDeviceId = const Value.absent(),
+    this.isPrivate = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.day = const Value.absent(),
+    this.moodScore = const Value.absent(),
+    this.energyScore = const Value.absent(),
+    this.note = const Value.absent(),
+    this.sharedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CheckInsCompanion.insert({
+    required String id,
+    required DateTime createdAtUtc,
+    required DateTime updatedAtUtc,
+    this.deletedAtUtc = const Value.absent(),
+    required String authorDeviceId,
+    this.isPrivate = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    required String day,
+    required int moodScore,
+    required int energyScore,
+    this.note = const Value.absent(),
+    this.sharedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAtUtc = Value(createdAtUtc),
+       updatedAtUtc = Value(updatedAtUtc),
+       authorDeviceId = Value(authorDeviceId),
+       day = Value(day),
+       moodScore = Value(moodScore),
+       energyScore = Value(energyScore);
+  static Insertable<CheckIn> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAtUtc,
+    Expression<DateTime>? updatedAtUtc,
+    Expression<DateTime>? deletedAtUtc,
+    Expression<String>? authorDeviceId,
+    Expression<bool>? isPrivate,
+    Expression<int>? schemaVersion,
+    Expression<String>? day,
+    Expression<int>? moodScore,
+    Expression<int>? energyScore,
+    Expression<String>? note,
+    Expression<DateTime>? sharedAtUtc,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (deletedAtUtc != null) 'deleted_at_utc': deletedAtUtc,
+      if (authorDeviceId != null) 'author_device_id': authorDeviceId,
+      if (isPrivate != null) 'is_private': isPrivate,
+      if (schemaVersion != null) 'schema_version': schemaVersion,
+      if (day != null) 'day': day,
+      if (moodScore != null) 'mood_score': moodScore,
+      if (energyScore != null) 'energy_score': energyScore,
+      if (note != null) 'note': note,
+      if (sharedAtUtc != null) 'shared_at_utc': sharedAtUtc,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CheckInsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAtUtc,
+    Value<DateTime>? updatedAtUtc,
+    Value<DateTime?>? deletedAtUtc,
+    Value<String>? authorDeviceId,
+    Value<bool>? isPrivate,
+    Value<int>? schemaVersion,
+    Value<String>? day,
+    Value<int>? moodScore,
+    Value<int>? energyScore,
+    Value<String?>? note,
+    Value<DateTime?>? sharedAtUtc,
+    Value<int>? rowid,
+  }) {
+    return CheckInsCompanion(
+      id: id ?? this.id,
+      createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      deletedAtUtc: deletedAtUtc ?? this.deletedAtUtc,
+      authorDeviceId: authorDeviceId ?? this.authorDeviceId,
+      isPrivate: isPrivate ?? this.isPrivate,
+      schemaVersion: schemaVersion ?? this.schemaVersion,
+      day: day ?? this.day,
+      moodScore: moodScore ?? this.moodScore,
+      energyScore: energyScore ?? this.energyScore,
+      note: note ?? this.note,
+      sharedAtUtc: sharedAtUtc ?? this.sharedAtUtc,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAtUtc.present) {
+      map['created_at_utc'] = Variable<DateTime>(createdAtUtc.value);
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<DateTime>(updatedAtUtc.value);
+    }
+    if (deletedAtUtc.present) {
+      map['deleted_at_utc'] = Variable<DateTime>(deletedAtUtc.value);
+    }
+    if (authorDeviceId.present) {
+      map['author_device_id'] = Variable<String>(authorDeviceId.value);
+    }
+    if (isPrivate.present) {
+      map['is_private'] = Variable<bool>(isPrivate.value);
+    }
+    if (schemaVersion.present) {
+      map['schema_version'] = Variable<int>(schemaVersion.value);
+    }
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (moodScore.present) {
+      map['mood_score'] = Variable<int>(moodScore.value);
+    }
+    if (energyScore.present) {
+      map['energy_score'] = Variable<int>(energyScore.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (sharedAtUtc.present) {
+      map['shared_at_utc'] = Variable<DateTime>(sharedAtUtc.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CheckInsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('deletedAtUtc: $deletedAtUtc, ')
+          ..write('authorDeviceId: $authorDeviceId, ')
+          ..write('isPrivate: $isPrivate, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('day: $day, ')
+          ..write('moodScore: $moodScore, ')
+          ..write('energyScore: $energyScore, ')
+          ..write('note: $note, ')
+          ..write('sharedAtUtc: $sharedAtUtc, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $NvcDraftsTable extends NvcDrafts
+    with TableInfo<$NvcDraftsTable, NvcDraft> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $NvcDraftsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtUtcMeta = const VerificationMeta(
+    'createdAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAtUtc = GeneratedColumn<DateTime>(
+    'created_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtUtcMeta = const VerificationMeta(
+    'updatedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAtUtc = GeneratedColumn<DateTime>(
+    'updated_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtUtcMeta = const VerificationMeta(
+    'deletedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAtUtc = GeneratedColumn<DateTime>(
+    'deleted_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _authorDeviceIdMeta = const VerificationMeta(
+    'authorDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> authorDeviceId = GeneratedColumn<String>(
+    'author_device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isPrivateMeta = const VerificationMeta(
+    'isPrivate',
+  );
+  @override
+  late final GeneratedColumn<bool> isPrivate = GeneratedColumn<bool>(
+    'is_private',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_private" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _schemaVersionMeta = const VerificationMeta(
+    'schemaVersion',
+  );
+  @override
+  late final GeneratedColumn<int> schemaVersion = GeneratedColumn<int>(
+    'schema_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _observationMeta = const VerificationMeta(
+    'observation',
+  );
+  @override
+  late final GeneratedColumn<String> observation = GeneratedColumn<String>(
+    'observation',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _feelingMeta = const VerificationMeta(
+    'feeling',
+  );
+  @override
+  late final GeneratedColumn<String> feeling = GeneratedColumn<String>(
+    'feeling',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _needMeta = const VerificationMeta('need');
+  @override
+  late final GeneratedColumn<String> need = GeneratedColumn<String>(
+    'need',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _requestMeta = const VerificationMeta(
+    'request',
+  );
+  @override
+  late final GeneratedColumn<String> request = GeneratedColumn<String>(
+    'request',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _stepMeta = const VerificationMeta('step');
+  @override
+  late final GeneratedColumn<int> step = GeneratedColumn<int>(
+    'step',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _sentAtUtcMeta = const VerificationMeta(
+    'sentAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> sentAtUtc = GeneratedColumn<DateTime>(
+    'sent_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAtUtc,
+    updatedAtUtc,
+    deletedAtUtc,
+    authorDeviceId,
+    isPrivate,
+    schemaVersion,
+    observation,
+    feeling,
+    need,
+    request,
+    step,
+    sentAtUtc,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'nvc_drafts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<NvcDraft> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at_utc')) {
+      context.handle(
+        _createdAtUtcMeta,
+        createdAtUtc.isAcceptableOrUnknown(
+          data['created_at_utc']!,
+          _createdAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtUtcMeta);
+    }
+    if (data.containsKey('updated_at_utc')) {
+      context.handle(
+        _updatedAtUtcMeta,
+        updatedAtUtc.isAcceptableOrUnknown(
+          data['updated_at_utc']!,
+          _updatedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMeta);
+    }
+    if (data.containsKey('deleted_at_utc')) {
+      context.handle(
+        _deletedAtUtcMeta,
+        deletedAtUtc.isAcceptableOrUnknown(
+          data['deleted_at_utc']!,
+          _deletedAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('author_device_id')) {
+      context.handle(
+        _authorDeviceIdMeta,
+        authorDeviceId.isAcceptableOrUnknown(
+          data['author_device_id']!,
+          _authorDeviceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_authorDeviceIdMeta);
+    }
+    if (data.containsKey('is_private')) {
+      context.handle(
+        _isPrivateMeta,
+        isPrivate.isAcceptableOrUnknown(data['is_private']!, _isPrivateMeta),
+      );
+    }
+    if (data.containsKey('schema_version')) {
+      context.handle(
+        _schemaVersionMeta,
+        schemaVersion.isAcceptableOrUnknown(
+          data['schema_version']!,
+          _schemaVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('observation')) {
+      context.handle(
+        _observationMeta,
+        observation.isAcceptableOrUnknown(
+          data['observation']!,
+          _observationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('feeling')) {
+      context.handle(
+        _feelingMeta,
+        feeling.isAcceptableOrUnknown(data['feeling']!, _feelingMeta),
+      );
+    }
+    if (data.containsKey('need')) {
+      context.handle(
+        _needMeta,
+        need.isAcceptableOrUnknown(data['need']!, _needMeta),
+      );
+    }
+    if (data.containsKey('request')) {
+      context.handle(
+        _requestMeta,
+        request.isAcceptableOrUnknown(data['request']!, _requestMeta),
+      );
+    }
+    if (data.containsKey('step')) {
+      context.handle(
+        _stepMeta,
+        step.isAcceptableOrUnknown(data['step']!, _stepMeta),
+      );
+    }
+    if (data.containsKey('sent_at_utc')) {
+      context.handle(
+        _sentAtUtcMeta,
+        sentAtUtc.isAcceptableOrUnknown(data['sent_at_utc']!, _sentAtUtcMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  NvcDraft map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return NvcDraft(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at_utc'],
+      )!,
+      updatedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at_utc'],
+      )!,
+      deletedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at_utc'],
+      ),
+      authorDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}author_device_id'],
+      )!,
+      isPrivate: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_private'],
+      )!,
+      schemaVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}schema_version'],
+      )!,
+      observation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}observation'],
+      )!,
+      feeling: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}feeling'],
+      )!,
+      need: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}need'],
+      )!,
+      request: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}request'],
+      )!,
+      step: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}step'],
+      )!,
+      sentAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}sent_at_utc'],
+      ),
+    );
+  }
+
+  @override
+  $NvcDraftsTable createAlias(String alias) {
+    return $NvcDraftsTable(attachedDatabase, alias);
+  }
+}
+
+class NvcDraft extends DataClass implements Insertable<NvcDraft> {
+  final String id;
+  final DateTime createdAtUtc;
+  final DateTime updatedAtUtc;
+  final DateTime? deletedAtUtc;
+  final String authorDeviceId;
+  final bool isPrivate;
+  final int schemaVersion;
+  final String observation;
+  final String feeling;
+  final String need;
+  final String request;
+  final int step;
+
+  /// Drafts stay private until explicitly sent to the partner.
+  final DateTime? sentAtUtc;
+  const NvcDraft({
+    required this.id,
+    required this.createdAtUtc,
+    required this.updatedAtUtc,
+    this.deletedAtUtc,
+    required this.authorDeviceId,
+    required this.isPrivate,
+    required this.schemaVersion,
+    required this.observation,
+    required this.feeling,
+    required this.need,
+    required this.request,
+    required this.step,
+    this.sentAtUtc,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at_utc'] = Variable<DateTime>(createdAtUtc);
+    map['updated_at_utc'] = Variable<DateTime>(updatedAtUtc);
+    if (!nullToAbsent || deletedAtUtc != null) {
+      map['deleted_at_utc'] = Variable<DateTime>(deletedAtUtc);
+    }
+    map['author_device_id'] = Variable<String>(authorDeviceId);
+    map['is_private'] = Variable<bool>(isPrivate);
+    map['schema_version'] = Variable<int>(schemaVersion);
+    map['observation'] = Variable<String>(observation);
+    map['feeling'] = Variable<String>(feeling);
+    map['need'] = Variable<String>(need);
+    map['request'] = Variable<String>(request);
+    map['step'] = Variable<int>(step);
+    if (!nullToAbsent || sentAtUtc != null) {
+      map['sent_at_utc'] = Variable<DateTime>(sentAtUtc);
+    }
+    return map;
+  }
+
+  NvcDraftsCompanion toCompanion(bool nullToAbsent) {
+    return NvcDraftsCompanion(
+      id: Value(id),
+      createdAtUtc: Value(createdAtUtc),
+      updatedAtUtc: Value(updatedAtUtc),
+      deletedAtUtc: deletedAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAtUtc),
+      authorDeviceId: Value(authorDeviceId),
+      isPrivate: Value(isPrivate),
+      schemaVersion: Value(schemaVersion),
+      observation: Value(observation),
+      feeling: Value(feeling),
+      need: Value(need),
+      request: Value(request),
+      step: Value(step),
+      sentAtUtc: sentAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sentAtUtc),
+    );
+  }
+
+  factory NvcDraft.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return NvcDraft(
+      id: serializer.fromJson<String>(json['id']),
+      createdAtUtc: serializer.fromJson<DateTime>(json['createdAtUtc']),
+      updatedAtUtc: serializer.fromJson<DateTime>(json['updatedAtUtc']),
+      deletedAtUtc: serializer.fromJson<DateTime?>(json['deletedAtUtc']),
+      authorDeviceId: serializer.fromJson<String>(json['authorDeviceId']),
+      isPrivate: serializer.fromJson<bool>(json['isPrivate']),
+      schemaVersion: serializer.fromJson<int>(json['schemaVersion']),
+      observation: serializer.fromJson<String>(json['observation']),
+      feeling: serializer.fromJson<String>(json['feeling']),
+      need: serializer.fromJson<String>(json['need']),
+      request: serializer.fromJson<String>(json['request']),
+      step: serializer.fromJson<int>(json['step']),
+      sentAtUtc: serializer.fromJson<DateTime?>(json['sentAtUtc']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAtUtc': serializer.toJson<DateTime>(createdAtUtc),
+      'updatedAtUtc': serializer.toJson<DateTime>(updatedAtUtc),
+      'deletedAtUtc': serializer.toJson<DateTime?>(deletedAtUtc),
+      'authorDeviceId': serializer.toJson<String>(authorDeviceId),
+      'isPrivate': serializer.toJson<bool>(isPrivate),
+      'schemaVersion': serializer.toJson<int>(schemaVersion),
+      'observation': serializer.toJson<String>(observation),
+      'feeling': serializer.toJson<String>(feeling),
+      'need': serializer.toJson<String>(need),
+      'request': serializer.toJson<String>(request),
+      'step': serializer.toJson<int>(step),
+      'sentAtUtc': serializer.toJson<DateTime?>(sentAtUtc),
+    };
+  }
+
+  NvcDraft copyWith({
+    String? id,
+    DateTime? createdAtUtc,
+    DateTime? updatedAtUtc,
+    Value<DateTime?> deletedAtUtc = const Value.absent(),
+    String? authorDeviceId,
+    bool? isPrivate,
+    int? schemaVersion,
+    String? observation,
+    String? feeling,
+    String? need,
+    String? request,
+    int? step,
+    Value<DateTime?> sentAtUtc = const Value.absent(),
+  }) => NvcDraft(
+    id: id ?? this.id,
+    createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+    updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+    deletedAtUtc: deletedAtUtc.present ? deletedAtUtc.value : this.deletedAtUtc,
+    authorDeviceId: authorDeviceId ?? this.authorDeviceId,
+    isPrivate: isPrivate ?? this.isPrivate,
+    schemaVersion: schemaVersion ?? this.schemaVersion,
+    observation: observation ?? this.observation,
+    feeling: feeling ?? this.feeling,
+    need: need ?? this.need,
+    request: request ?? this.request,
+    step: step ?? this.step,
+    sentAtUtc: sentAtUtc.present ? sentAtUtc.value : this.sentAtUtc,
+  );
+  NvcDraft copyWithCompanion(NvcDraftsCompanion data) {
+    return NvcDraft(
+      id: data.id.present ? data.id.value : this.id,
+      createdAtUtc: data.createdAtUtc.present
+          ? data.createdAtUtc.value
+          : this.createdAtUtc,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+      deletedAtUtc: data.deletedAtUtc.present
+          ? data.deletedAtUtc.value
+          : this.deletedAtUtc,
+      authorDeviceId: data.authorDeviceId.present
+          ? data.authorDeviceId.value
+          : this.authorDeviceId,
+      isPrivate: data.isPrivate.present ? data.isPrivate.value : this.isPrivate,
+      schemaVersion: data.schemaVersion.present
+          ? data.schemaVersion.value
+          : this.schemaVersion,
+      observation: data.observation.present
+          ? data.observation.value
+          : this.observation,
+      feeling: data.feeling.present ? data.feeling.value : this.feeling,
+      need: data.need.present ? data.need.value : this.need,
+      request: data.request.present ? data.request.value : this.request,
+      step: data.step.present ? data.step.value : this.step,
+      sentAtUtc: data.sentAtUtc.present ? data.sentAtUtc.value : this.sentAtUtc,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NvcDraft(')
+          ..write('id: $id, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('deletedAtUtc: $deletedAtUtc, ')
+          ..write('authorDeviceId: $authorDeviceId, ')
+          ..write('isPrivate: $isPrivate, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('observation: $observation, ')
+          ..write('feeling: $feeling, ')
+          ..write('need: $need, ')
+          ..write('request: $request, ')
+          ..write('step: $step, ')
+          ..write('sentAtUtc: $sentAtUtc')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAtUtc,
+    updatedAtUtc,
+    deletedAtUtc,
+    authorDeviceId,
+    isPrivate,
+    schemaVersion,
+    observation,
+    feeling,
+    need,
+    request,
+    step,
+    sentAtUtc,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NvcDraft &&
+          other.id == this.id &&
+          other.createdAtUtc == this.createdAtUtc &&
+          other.updatedAtUtc == this.updatedAtUtc &&
+          other.deletedAtUtc == this.deletedAtUtc &&
+          other.authorDeviceId == this.authorDeviceId &&
+          other.isPrivate == this.isPrivate &&
+          other.schemaVersion == this.schemaVersion &&
+          other.observation == this.observation &&
+          other.feeling == this.feeling &&
+          other.need == this.need &&
+          other.request == this.request &&
+          other.step == this.step &&
+          other.sentAtUtc == this.sentAtUtc);
+}
+
+class NvcDraftsCompanion extends UpdateCompanion<NvcDraft> {
+  final Value<String> id;
+  final Value<DateTime> createdAtUtc;
+  final Value<DateTime> updatedAtUtc;
+  final Value<DateTime?> deletedAtUtc;
+  final Value<String> authorDeviceId;
+  final Value<bool> isPrivate;
+  final Value<int> schemaVersion;
+  final Value<String> observation;
+  final Value<String> feeling;
+  final Value<String> need;
+  final Value<String> request;
+  final Value<int> step;
+  final Value<DateTime?> sentAtUtc;
+  final Value<int> rowid;
+  const NvcDraftsCompanion({
+    this.id = const Value.absent(),
+    this.createdAtUtc = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.deletedAtUtc = const Value.absent(),
+    this.authorDeviceId = const Value.absent(),
+    this.isPrivate = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.observation = const Value.absent(),
+    this.feeling = const Value.absent(),
+    this.need = const Value.absent(),
+    this.request = const Value.absent(),
+    this.step = const Value.absent(),
+    this.sentAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  NvcDraftsCompanion.insert({
+    required String id,
+    required DateTime createdAtUtc,
+    required DateTime updatedAtUtc,
+    this.deletedAtUtc = const Value.absent(),
+    required String authorDeviceId,
+    this.isPrivate = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.observation = const Value.absent(),
+    this.feeling = const Value.absent(),
+    this.need = const Value.absent(),
+    this.request = const Value.absent(),
+    this.step = const Value.absent(),
+    this.sentAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAtUtc = Value(createdAtUtc),
+       updatedAtUtc = Value(updatedAtUtc),
+       authorDeviceId = Value(authorDeviceId);
+  static Insertable<NvcDraft> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAtUtc,
+    Expression<DateTime>? updatedAtUtc,
+    Expression<DateTime>? deletedAtUtc,
+    Expression<String>? authorDeviceId,
+    Expression<bool>? isPrivate,
+    Expression<int>? schemaVersion,
+    Expression<String>? observation,
+    Expression<String>? feeling,
+    Expression<String>? need,
+    Expression<String>? request,
+    Expression<int>? step,
+    Expression<DateTime>? sentAtUtc,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (deletedAtUtc != null) 'deleted_at_utc': deletedAtUtc,
+      if (authorDeviceId != null) 'author_device_id': authorDeviceId,
+      if (isPrivate != null) 'is_private': isPrivate,
+      if (schemaVersion != null) 'schema_version': schemaVersion,
+      if (observation != null) 'observation': observation,
+      if (feeling != null) 'feeling': feeling,
+      if (need != null) 'need': need,
+      if (request != null) 'request': request,
+      if (step != null) 'step': step,
+      if (sentAtUtc != null) 'sent_at_utc': sentAtUtc,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  NvcDraftsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAtUtc,
+    Value<DateTime>? updatedAtUtc,
+    Value<DateTime?>? deletedAtUtc,
+    Value<String>? authorDeviceId,
+    Value<bool>? isPrivate,
+    Value<int>? schemaVersion,
+    Value<String>? observation,
+    Value<String>? feeling,
+    Value<String>? need,
+    Value<String>? request,
+    Value<int>? step,
+    Value<DateTime?>? sentAtUtc,
+    Value<int>? rowid,
+  }) {
+    return NvcDraftsCompanion(
+      id: id ?? this.id,
+      createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      deletedAtUtc: deletedAtUtc ?? this.deletedAtUtc,
+      authorDeviceId: authorDeviceId ?? this.authorDeviceId,
+      isPrivate: isPrivate ?? this.isPrivate,
+      schemaVersion: schemaVersion ?? this.schemaVersion,
+      observation: observation ?? this.observation,
+      feeling: feeling ?? this.feeling,
+      need: need ?? this.need,
+      request: request ?? this.request,
+      step: step ?? this.step,
+      sentAtUtc: sentAtUtc ?? this.sentAtUtc,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAtUtc.present) {
+      map['created_at_utc'] = Variable<DateTime>(createdAtUtc.value);
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<DateTime>(updatedAtUtc.value);
+    }
+    if (deletedAtUtc.present) {
+      map['deleted_at_utc'] = Variable<DateTime>(deletedAtUtc.value);
+    }
+    if (authorDeviceId.present) {
+      map['author_device_id'] = Variable<String>(authorDeviceId.value);
+    }
+    if (isPrivate.present) {
+      map['is_private'] = Variable<bool>(isPrivate.value);
+    }
+    if (schemaVersion.present) {
+      map['schema_version'] = Variable<int>(schemaVersion.value);
+    }
+    if (observation.present) {
+      map['observation'] = Variable<String>(observation.value);
+    }
+    if (feeling.present) {
+      map['feeling'] = Variable<String>(feeling.value);
+    }
+    if (need.present) {
+      map['need'] = Variable<String>(need.value);
+    }
+    if (request.present) {
+      map['request'] = Variable<String>(request.value);
+    }
+    if (step.present) {
+      map['step'] = Variable<int>(step.value);
+    }
+    if (sentAtUtc.present) {
+      map['sent_at_utc'] = Variable<DateTime>(sentAtUtc.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NvcDraftsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('deletedAtUtc: $deletedAtUtc, ')
+          ..write('authorDeviceId: $authorDeviceId, ')
+          ..write('isPrivate: $isPrivate, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('observation: $observation, ')
+          ..write('feeling: $feeling, ')
+          ..write('need: $need, ')
+          ..write('request: $request, ')
+          ..write('step: $step, ')
+          ..write('sentAtUtc: $sentAtUtc, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DateIdeasTable extends DateIdeas
+    with TableInfo<$DateIdeasTable, DateIdea> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DateIdeasTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtUtcMeta = const VerificationMeta(
+    'createdAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAtUtc = GeneratedColumn<DateTime>(
+    'created_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtUtcMeta = const VerificationMeta(
+    'updatedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAtUtc = GeneratedColumn<DateTime>(
+    'updated_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtUtcMeta = const VerificationMeta(
+    'deletedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAtUtc = GeneratedColumn<DateTime>(
+    'deleted_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _authorDeviceIdMeta = const VerificationMeta(
+    'authorDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> authorDeviceId = GeneratedColumn<String>(
+    'author_device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isPrivateMeta = const VerificationMeta(
+    'isPrivate',
+  );
+  @override
+  late final GeneratedColumn<bool> isPrivate = GeneratedColumn<bool>(
+    'is_private',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_private" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _schemaVersionMeta = const VerificationMeta(
+    'schemaVersion',
+  );
+  @override
+  late final GeneratedColumn<int> schemaVersion = GeneratedColumn<int>(
+    'schema_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _costTierMeta = const VerificationMeta(
+    'costTier',
+  );
+  @override
+  late final GeneratedColumn<int> costTier = GeneratedColumn<int>(
+    'cost_tier',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _durationMinMeta = const VerificationMeta(
+    'durationMin',
+  );
+  @override
+  late final GeneratedColumn<int> durationMin = GeneratedColumn<int>(
+    'duration_min',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isCustomMeta = const VerificationMeta(
+    'isCustom',
+  );
+  @override
+  late final GeneratedColumn<bool> isCustom = GeneratedColumn<bool>(
+    'is_custom',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_custom" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAtUtc,
+    updatedAtUtc,
+    deletedAtUtc,
+    authorDeviceId,
+    isPrivate,
+    schemaVersion,
+    title,
+    category,
+    costTier,
+    durationMin,
+    isCustom,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'date_ideas';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DateIdea> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at_utc')) {
+      context.handle(
+        _createdAtUtcMeta,
+        createdAtUtc.isAcceptableOrUnknown(
+          data['created_at_utc']!,
+          _createdAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtUtcMeta);
+    }
+    if (data.containsKey('updated_at_utc')) {
+      context.handle(
+        _updatedAtUtcMeta,
+        updatedAtUtc.isAcceptableOrUnknown(
+          data['updated_at_utc']!,
+          _updatedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMeta);
+    }
+    if (data.containsKey('deleted_at_utc')) {
+      context.handle(
+        _deletedAtUtcMeta,
+        deletedAtUtc.isAcceptableOrUnknown(
+          data['deleted_at_utc']!,
+          _deletedAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('author_device_id')) {
+      context.handle(
+        _authorDeviceIdMeta,
+        authorDeviceId.isAcceptableOrUnknown(
+          data['author_device_id']!,
+          _authorDeviceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_authorDeviceIdMeta);
+    }
+    if (data.containsKey('is_private')) {
+      context.handle(
+        _isPrivateMeta,
+        isPrivate.isAcceptableOrUnknown(data['is_private']!, _isPrivateMeta),
+      );
+    }
+    if (data.containsKey('schema_version')) {
+      context.handle(
+        _schemaVersionMeta,
+        schemaVersion.isAcceptableOrUnknown(
+          data['schema_version']!,
+          _schemaVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('cost_tier')) {
+      context.handle(
+        _costTierMeta,
+        costTier.isAcceptableOrUnknown(data['cost_tier']!, _costTierMeta),
+      );
+    }
+    if (data.containsKey('duration_min')) {
+      context.handle(
+        _durationMinMeta,
+        durationMin.isAcceptableOrUnknown(
+          data['duration_min']!,
+          _durationMinMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_durationMinMeta);
+    }
+    if (data.containsKey('is_custom')) {
+      context.handle(
+        _isCustomMeta,
+        isCustom.isAcceptableOrUnknown(data['is_custom']!, _isCustomMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DateIdea map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DateIdea(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at_utc'],
+      )!,
+      updatedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at_utc'],
+      )!,
+      deletedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at_utc'],
+      ),
+      authorDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}author_device_id'],
+      )!,
+      isPrivate: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_private'],
+      )!,
+      schemaVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}schema_version'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      costTier: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cost_tier'],
+      )!,
+      durationMin: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_min'],
+      )!,
+      isCustom: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_custom'],
+      )!,
+    );
+  }
+
+  @override
+  $DateIdeasTable createAlias(String alias) {
+    return $DateIdeasTable(attachedDatabase, alias);
+  }
+}
+
+class DateIdea extends DataClass implements Insertable<DateIdea> {
+  final String id;
+  final DateTime createdAtUtc;
+  final DateTime updatedAtUtc;
+  final DateTime? deletedAtUtc;
+  final String authorDeviceId;
+  final bool isPrivate;
+  final int schemaVersion;
+  final String title;
+  final String category;
+  final int costTier;
+  final int durationMin;
+
+  /// Built-in ideas are not synchronised; only custom ideas are shared.
+  final bool isCustom;
+  const DateIdea({
+    required this.id,
+    required this.createdAtUtc,
+    required this.updatedAtUtc,
+    this.deletedAtUtc,
+    required this.authorDeviceId,
+    required this.isPrivate,
+    required this.schemaVersion,
+    required this.title,
+    required this.category,
+    required this.costTier,
+    required this.durationMin,
+    required this.isCustom,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at_utc'] = Variable<DateTime>(createdAtUtc);
+    map['updated_at_utc'] = Variable<DateTime>(updatedAtUtc);
+    if (!nullToAbsent || deletedAtUtc != null) {
+      map['deleted_at_utc'] = Variable<DateTime>(deletedAtUtc);
+    }
+    map['author_device_id'] = Variable<String>(authorDeviceId);
+    map['is_private'] = Variable<bool>(isPrivate);
+    map['schema_version'] = Variable<int>(schemaVersion);
+    map['title'] = Variable<String>(title);
+    map['category'] = Variable<String>(category);
+    map['cost_tier'] = Variable<int>(costTier);
+    map['duration_min'] = Variable<int>(durationMin);
+    map['is_custom'] = Variable<bool>(isCustom);
+    return map;
+  }
+
+  DateIdeasCompanion toCompanion(bool nullToAbsent) {
+    return DateIdeasCompanion(
+      id: Value(id),
+      createdAtUtc: Value(createdAtUtc),
+      updatedAtUtc: Value(updatedAtUtc),
+      deletedAtUtc: deletedAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAtUtc),
+      authorDeviceId: Value(authorDeviceId),
+      isPrivate: Value(isPrivate),
+      schemaVersion: Value(schemaVersion),
+      title: Value(title),
+      category: Value(category),
+      costTier: Value(costTier),
+      durationMin: Value(durationMin),
+      isCustom: Value(isCustom),
+    );
+  }
+
+  factory DateIdea.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DateIdea(
+      id: serializer.fromJson<String>(json['id']),
+      createdAtUtc: serializer.fromJson<DateTime>(json['createdAtUtc']),
+      updatedAtUtc: serializer.fromJson<DateTime>(json['updatedAtUtc']),
+      deletedAtUtc: serializer.fromJson<DateTime?>(json['deletedAtUtc']),
+      authorDeviceId: serializer.fromJson<String>(json['authorDeviceId']),
+      isPrivate: serializer.fromJson<bool>(json['isPrivate']),
+      schemaVersion: serializer.fromJson<int>(json['schemaVersion']),
+      title: serializer.fromJson<String>(json['title']),
+      category: serializer.fromJson<String>(json['category']),
+      costTier: serializer.fromJson<int>(json['costTier']),
+      durationMin: serializer.fromJson<int>(json['durationMin']),
+      isCustom: serializer.fromJson<bool>(json['isCustom']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAtUtc': serializer.toJson<DateTime>(createdAtUtc),
+      'updatedAtUtc': serializer.toJson<DateTime>(updatedAtUtc),
+      'deletedAtUtc': serializer.toJson<DateTime?>(deletedAtUtc),
+      'authorDeviceId': serializer.toJson<String>(authorDeviceId),
+      'isPrivate': serializer.toJson<bool>(isPrivate),
+      'schemaVersion': serializer.toJson<int>(schemaVersion),
+      'title': serializer.toJson<String>(title),
+      'category': serializer.toJson<String>(category),
+      'costTier': serializer.toJson<int>(costTier),
+      'durationMin': serializer.toJson<int>(durationMin),
+      'isCustom': serializer.toJson<bool>(isCustom),
+    };
+  }
+
+  DateIdea copyWith({
+    String? id,
+    DateTime? createdAtUtc,
+    DateTime? updatedAtUtc,
+    Value<DateTime?> deletedAtUtc = const Value.absent(),
+    String? authorDeviceId,
+    bool? isPrivate,
+    int? schemaVersion,
+    String? title,
+    String? category,
+    int? costTier,
+    int? durationMin,
+    bool? isCustom,
+  }) => DateIdea(
+    id: id ?? this.id,
+    createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+    updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+    deletedAtUtc: deletedAtUtc.present ? deletedAtUtc.value : this.deletedAtUtc,
+    authorDeviceId: authorDeviceId ?? this.authorDeviceId,
+    isPrivate: isPrivate ?? this.isPrivate,
+    schemaVersion: schemaVersion ?? this.schemaVersion,
+    title: title ?? this.title,
+    category: category ?? this.category,
+    costTier: costTier ?? this.costTier,
+    durationMin: durationMin ?? this.durationMin,
+    isCustom: isCustom ?? this.isCustom,
+  );
+  DateIdea copyWithCompanion(DateIdeasCompanion data) {
+    return DateIdea(
+      id: data.id.present ? data.id.value : this.id,
+      createdAtUtc: data.createdAtUtc.present
+          ? data.createdAtUtc.value
+          : this.createdAtUtc,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+      deletedAtUtc: data.deletedAtUtc.present
+          ? data.deletedAtUtc.value
+          : this.deletedAtUtc,
+      authorDeviceId: data.authorDeviceId.present
+          ? data.authorDeviceId.value
+          : this.authorDeviceId,
+      isPrivate: data.isPrivate.present ? data.isPrivate.value : this.isPrivate,
+      schemaVersion: data.schemaVersion.present
+          ? data.schemaVersion.value
+          : this.schemaVersion,
+      title: data.title.present ? data.title.value : this.title,
+      category: data.category.present ? data.category.value : this.category,
+      costTier: data.costTier.present ? data.costTier.value : this.costTier,
+      durationMin: data.durationMin.present
+          ? data.durationMin.value
+          : this.durationMin,
+      isCustom: data.isCustom.present ? data.isCustom.value : this.isCustom,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DateIdea(')
+          ..write('id: $id, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('deletedAtUtc: $deletedAtUtc, ')
+          ..write('authorDeviceId: $authorDeviceId, ')
+          ..write('isPrivate: $isPrivate, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('title: $title, ')
+          ..write('category: $category, ')
+          ..write('costTier: $costTier, ')
+          ..write('durationMin: $durationMin, ')
+          ..write('isCustom: $isCustom')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAtUtc,
+    updatedAtUtc,
+    deletedAtUtc,
+    authorDeviceId,
+    isPrivate,
+    schemaVersion,
+    title,
+    category,
+    costTier,
+    durationMin,
+    isCustom,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DateIdea &&
+          other.id == this.id &&
+          other.createdAtUtc == this.createdAtUtc &&
+          other.updatedAtUtc == this.updatedAtUtc &&
+          other.deletedAtUtc == this.deletedAtUtc &&
+          other.authorDeviceId == this.authorDeviceId &&
+          other.isPrivate == this.isPrivate &&
+          other.schemaVersion == this.schemaVersion &&
+          other.title == this.title &&
+          other.category == this.category &&
+          other.costTier == this.costTier &&
+          other.durationMin == this.durationMin &&
+          other.isCustom == this.isCustom);
+}
+
+class DateIdeasCompanion extends UpdateCompanion<DateIdea> {
+  final Value<String> id;
+  final Value<DateTime> createdAtUtc;
+  final Value<DateTime> updatedAtUtc;
+  final Value<DateTime?> deletedAtUtc;
+  final Value<String> authorDeviceId;
+  final Value<bool> isPrivate;
+  final Value<int> schemaVersion;
+  final Value<String> title;
+  final Value<String> category;
+  final Value<int> costTier;
+  final Value<int> durationMin;
+  final Value<bool> isCustom;
+  final Value<int> rowid;
+  const DateIdeasCompanion({
+    this.id = const Value.absent(),
+    this.createdAtUtc = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.deletedAtUtc = const Value.absent(),
+    this.authorDeviceId = const Value.absent(),
+    this.isPrivate = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.title = const Value.absent(),
+    this.category = const Value.absent(),
+    this.costTier = const Value.absent(),
+    this.durationMin = const Value.absent(),
+    this.isCustom = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DateIdeasCompanion.insert({
+    required String id,
+    required DateTime createdAtUtc,
+    required DateTime updatedAtUtc,
+    this.deletedAtUtc = const Value.absent(),
+    required String authorDeviceId,
+    this.isPrivate = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    required String title,
+    required String category,
+    this.costTier = const Value.absent(),
+    required int durationMin,
+    this.isCustom = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAtUtc = Value(createdAtUtc),
+       updatedAtUtc = Value(updatedAtUtc),
+       authorDeviceId = Value(authorDeviceId),
+       title = Value(title),
+       category = Value(category),
+       durationMin = Value(durationMin);
+  static Insertable<DateIdea> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAtUtc,
+    Expression<DateTime>? updatedAtUtc,
+    Expression<DateTime>? deletedAtUtc,
+    Expression<String>? authorDeviceId,
+    Expression<bool>? isPrivate,
+    Expression<int>? schemaVersion,
+    Expression<String>? title,
+    Expression<String>? category,
+    Expression<int>? costTier,
+    Expression<int>? durationMin,
+    Expression<bool>? isCustom,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (deletedAtUtc != null) 'deleted_at_utc': deletedAtUtc,
+      if (authorDeviceId != null) 'author_device_id': authorDeviceId,
+      if (isPrivate != null) 'is_private': isPrivate,
+      if (schemaVersion != null) 'schema_version': schemaVersion,
+      if (title != null) 'title': title,
+      if (category != null) 'category': category,
+      if (costTier != null) 'cost_tier': costTier,
+      if (durationMin != null) 'duration_min': durationMin,
+      if (isCustom != null) 'is_custom': isCustom,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DateIdeasCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAtUtc,
+    Value<DateTime>? updatedAtUtc,
+    Value<DateTime?>? deletedAtUtc,
+    Value<String>? authorDeviceId,
+    Value<bool>? isPrivate,
+    Value<int>? schemaVersion,
+    Value<String>? title,
+    Value<String>? category,
+    Value<int>? costTier,
+    Value<int>? durationMin,
+    Value<bool>? isCustom,
+    Value<int>? rowid,
+  }) {
+    return DateIdeasCompanion(
+      id: id ?? this.id,
+      createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      deletedAtUtc: deletedAtUtc ?? this.deletedAtUtc,
+      authorDeviceId: authorDeviceId ?? this.authorDeviceId,
+      isPrivate: isPrivate ?? this.isPrivate,
+      schemaVersion: schemaVersion ?? this.schemaVersion,
+      title: title ?? this.title,
+      category: category ?? this.category,
+      costTier: costTier ?? this.costTier,
+      durationMin: durationMin ?? this.durationMin,
+      isCustom: isCustom ?? this.isCustom,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAtUtc.present) {
+      map['created_at_utc'] = Variable<DateTime>(createdAtUtc.value);
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<DateTime>(updatedAtUtc.value);
+    }
+    if (deletedAtUtc.present) {
+      map['deleted_at_utc'] = Variable<DateTime>(deletedAtUtc.value);
+    }
+    if (authorDeviceId.present) {
+      map['author_device_id'] = Variable<String>(authorDeviceId.value);
+    }
+    if (isPrivate.present) {
+      map['is_private'] = Variable<bool>(isPrivate.value);
+    }
+    if (schemaVersion.present) {
+      map['schema_version'] = Variable<int>(schemaVersion.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (costTier.present) {
+      map['cost_tier'] = Variable<int>(costTier.value);
+    }
+    if (durationMin.present) {
+      map['duration_min'] = Variable<int>(durationMin.value);
+    }
+    if (isCustom.present) {
+      map['is_custom'] = Variable<bool>(isCustom.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DateIdeasCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('deletedAtUtc: $deletedAtUtc, ')
+          ..write('authorDeviceId: $authorDeviceId, ')
+          ..write('isPrivate: $isPrivate, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('title: $title, ')
+          ..write('category: $category, ')
+          ..write('costTier: $costTier, ')
+          ..write('durationMin: $durationMin, ')
+          ..write('isCustom: $isCustom, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DateSwipesTable extends DateSwipes
+    with TableInfo<$DateSwipesTable, DateSwipe> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DateSwipesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtUtcMeta = const VerificationMeta(
+    'createdAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAtUtc = GeneratedColumn<DateTime>(
+    'created_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtUtcMeta = const VerificationMeta(
+    'updatedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAtUtc = GeneratedColumn<DateTime>(
+    'updated_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtUtcMeta = const VerificationMeta(
+    'deletedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAtUtc = GeneratedColumn<DateTime>(
+    'deleted_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _authorDeviceIdMeta = const VerificationMeta(
+    'authorDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> authorDeviceId = GeneratedColumn<String>(
+    'author_device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isPrivateMeta = const VerificationMeta(
+    'isPrivate',
+  );
+  @override
+  late final GeneratedColumn<bool> isPrivate = GeneratedColumn<bool>(
+    'is_private',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_private" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _schemaVersionMeta = const VerificationMeta(
+    'schemaVersion',
+  );
+  @override
+  late final GeneratedColumn<int> schemaVersion = GeneratedColumn<int>(
+    'schema_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _ideaIdMeta = const VerificationMeta('ideaId');
+  @override
+  late final GeneratedColumn<String> ideaId = GeneratedColumn<String>(
+    'idea_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _verdictMeta = const VerificationMeta(
+    'verdict',
+  );
+  @override
+  late final GeneratedColumn<String> verdict = GeneratedColumn<String>(
+    'verdict',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAtUtc,
+    updatedAtUtc,
+    deletedAtUtc,
+    authorDeviceId,
+    isPrivate,
+    schemaVersion,
+    ideaId,
+    verdict,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'date_swipes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DateSwipe> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at_utc')) {
+      context.handle(
+        _createdAtUtcMeta,
+        createdAtUtc.isAcceptableOrUnknown(
+          data['created_at_utc']!,
+          _createdAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtUtcMeta);
+    }
+    if (data.containsKey('updated_at_utc')) {
+      context.handle(
+        _updatedAtUtcMeta,
+        updatedAtUtc.isAcceptableOrUnknown(
+          data['updated_at_utc']!,
+          _updatedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMeta);
+    }
+    if (data.containsKey('deleted_at_utc')) {
+      context.handle(
+        _deletedAtUtcMeta,
+        deletedAtUtc.isAcceptableOrUnknown(
+          data['deleted_at_utc']!,
+          _deletedAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('author_device_id')) {
+      context.handle(
+        _authorDeviceIdMeta,
+        authorDeviceId.isAcceptableOrUnknown(
+          data['author_device_id']!,
+          _authorDeviceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_authorDeviceIdMeta);
+    }
+    if (data.containsKey('is_private')) {
+      context.handle(
+        _isPrivateMeta,
+        isPrivate.isAcceptableOrUnknown(data['is_private']!, _isPrivateMeta),
+      );
+    }
+    if (data.containsKey('schema_version')) {
+      context.handle(
+        _schemaVersionMeta,
+        schemaVersion.isAcceptableOrUnknown(
+          data['schema_version']!,
+          _schemaVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('idea_id')) {
+      context.handle(
+        _ideaIdMeta,
+        ideaId.isAcceptableOrUnknown(data['idea_id']!, _ideaIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ideaIdMeta);
+    }
+    if (data.containsKey('verdict')) {
+      context.handle(
+        _verdictMeta,
+        verdict.isAcceptableOrUnknown(data['verdict']!, _verdictMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_verdictMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DateSwipe map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DateSwipe(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at_utc'],
+      )!,
+      updatedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at_utc'],
+      )!,
+      deletedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at_utc'],
+      ),
+      authorDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}author_device_id'],
+      )!,
+      isPrivate: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_private'],
+      )!,
+      schemaVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}schema_version'],
+      )!,
+      ideaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}idea_id'],
+      )!,
+      verdict: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}verdict'],
+      )!,
+    );
+  }
+
+  @override
+  $DateSwipesTable createAlias(String alias) {
+    return $DateSwipesTable(attachedDatabase, alias);
+  }
+}
+
+class DateSwipe extends DataClass implements Insertable<DateSwipe> {
+  final String id;
+  final DateTime createdAtUtc;
+  final DateTime updatedAtUtc;
+  final DateTime? deletedAtUtc;
+  final String authorDeviceId;
+  final bool isPrivate;
+  final int schemaVersion;
+  final String ideaId;
+  final String verdict;
+  const DateSwipe({
+    required this.id,
+    required this.createdAtUtc,
+    required this.updatedAtUtc,
+    this.deletedAtUtc,
+    required this.authorDeviceId,
+    required this.isPrivate,
+    required this.schemaVersion,
+    required this.ideaId,
+    required this.verdict,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at_utc'] = Variable<DateTime>(createdAtUtc);
+    map['updated_at_utc'] = Variable<DateTime>(updatedAtUtc);
+    if (!nullToAbsent || deletedAtUtc != null) {
+      map['deleted_at_utc'] = Variable<DateTime>(deletedAtUtc);
+    }
+    map['author_device_id'] = Variable<String>(authorDeviceId);
+    map['is_private'] = Variable<bool>(isPrivate);
+    map['schema_version'] = Variable<int>(schemaVersion);
+    map['idea_id'] = Variable<String>(ideaId);
+    map['verdict'] = Variable<String>(verdict);
+    return map;
+  }
+
+  DateSwipesCompanion toCompanion(bool nullToAbsent) {
+    return DateSwipesCompanion(
+      id: Value(id),
+      createdAtUtc: Value(createdAtUtc),
+      updatedAtUtc: Value(updatedAtUtc),
+      deletedAtUtc: deletedAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAtUtc),
+      authorDeviceId: Value(authorDeviceId),
+      isPrivate: Value(isPrivate),
+      schemaVersion: Value(schemaVersion),
+      ideaId: Value(ideaId),
+      verdict: Value(verdict),
+    );
+  }
+
+  factory DateSwipe.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DateSwipe(
+      id: serializer.fromJson<String>(json['id']),
+      createdAtUtc: serializer.fromJson<DateTime>(json['createdAtUtc']),
+      updatedAtUtc: serializer.fromJson<DateTime>(json['updatedAtUtc']),
+      deletedAtUtc: serializer.fromJson<DateTime?>(json['deletedAtUtc']),
+      authorDeviceId: serializer.fromJson<String>(json['authorDeviceId']),
+      isPrivate: serializer.fromJson<bool>(json['isPrivate']),
+      schemaVersion: serializer.fromJson<int>(json['schemaVersion']),
+      ideaId: serializer.fromJson<String>(json['ideaId']),
+      verdict: serializer.fromJson<String>(json['verdict']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAtUtc': serializer.toJson<DateTime>(createdAtUtc),
+      'updatedAtUtc': serializer.toJson<DateTime>(updatedAtUtc),
+      'deletedAtUtc': serializer.toJson<DateTime?>(deletedAtUtc),
+      'authorDeviceId': serializer.toJson<String>(authorDeviceId),
+      'isPrivate': serializer.toJson<bool>(isPrivate),
+      'schemaVersion': serializer.toJson<int>(schemaVersion),
+      'ideaId': serializer.toJson<String>(ideaId),
+      'verdict': serializer.toJson<String>(verdict),
+    };
+  }
+
+  DateSwipe copyWith({
+    String? id,
+    DateTime? createdAtUtc,
+    DateTime? updatedAtUtc,
+    Value<DateTime?> deletedAtUtc = const Value.absent(),
+    String? authorDeviceId,
+    bool? isPrivate,
+    int? schemaVersion,
+    String? ideaId,
+    String? verdict,
+  }) => DateSwipe(
+    id: id ?? this.id,
+    createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+    updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+    deletedAtUtc: deletedAtUtc.present ? deletedAtUtc.value : this.deletedAtUtc,
+    authorDeviceId: authorDeviceId ?? this.authorDeviceId,
+    isPrivate: isPrivate ?? this.isPrivate,
+    schemaVersion: schemaVersion ?? this.schemaVersion,
+    ideaId: ideaId ?? this.ideaId,
+    verdict: verdict ?? this.verdict,
+  );
+  DateSwipe copyWithCompanion(DateSwipesCompanion data) {
+    return DateSwipe(
+      id: data.id.present ? data.id.value : this.id,
+      createdAtUtc: data.createdAtUtc.present
+          ? data.createdAtUtc.value
+          : this.createdAtUtc,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+      deletedAtUtc: data.deletedAtUtc.present
+          ? data.deletedAtUtc.value
+          : this.deletedAtUtc,
+      authorDeviceId: data.authorDeviceId.present
+          ? data.authorDeviceId.value
+          : this.authorDeviceId,
+      isPrivate: data.isPrivate.present ? data.isPrivate.value : this.isPrivate,
+      schemaVersion: data.schemaVersion.present
+          ? data.schemaVersion.value
+          : this.schemaVersion,
+      ideaId: data.ideaId.present ? data.ideaId.value : this.ideaId,
+      verdict: data.verdict.present ? data.verdict.value : this.verdict,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DateSwipe(')
+          ..write('id: $id, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('deletedAtUtc: $deletedAtUtc, ')
+          ..write('authorDeviceId: $authorDeviceId, ')
+          ..write('isPrivate: $isPrivate, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('ideaId: $ideaId, ')
+          ..write('verdict: $verdict')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAtUtc,
+    updatedAtUtc,
+    deletedAtUtc,
+    authorDeviceId,
+    isPrivate,
+    schemaVersion,
+    ideaId,
+    verdict,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DateSwipe &&
+          other.id == this.id &&
+          other.createdAtUtc == this.createdAtUtc &&
+          other.updatedAtUtc == this.updatedAtUtc &&
+          other.deletedAtUtc == this.deletedAtUtc &&
+          other.authorDeviceId == this.authorDeviceId &&
+          other.isPrivate == this.isPrivate &&
+          other.schemaVersion == this.schemaVersion &&
+          other.ideaId == this.ideaId &&
+          other.verdict == this.verdict);
+}
+
+class DateSwipesCompanion extends UpdateCompanion<DateSwipe> {
+  final Value<String> id;
+  final Value<DateTime> createdAtUtc;
+  final Value<DateTime> updatedAtUtc;
+  final Value<DateTime?> deletedAtUtc;
+  final Value<String> authorDeviceId;
+  final Value<bool> isPrivate;
+  final Value<int> schemaVersion;
+  final Value<String> ideaId;
+  final Value<String> verdict;
+  final Value<int> rowid;
+  const DateSwipesCompanion({
+    this.id = const Value.absent(),
+    this.createdAtUtc = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.deletedAtUtc = const Value.absent(),
+    this.authorDeviceId = const Value.absent(),
+    this.isPrivate = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.ideaId = const Value.absent(),
+    this.verdict = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DateSwipesCompanion.insert({
+    required String id,
+    required DateTime createdAtUtc,
+    required DateTime updatedAtUtc,
+    this.deletedAtUtc = const Value.absent(),
+    required String authorDeviceId,
+    this.isPrivate = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    required String ideaId,
+    required String verdict,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAtUtc = Value(createdAtUtc),
+       updatedAtUtc = Value(updatedAtUtc),
+       authorDeviceId = Value(authorDeviceId),
+       ideaId = Value(ideaId),
+       verdict = Value(verdict);
+  static Insertable<DateSwipe> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAtUtc,
+    Expression<DateTime>? updatedAtUtc,
+    Expression<DateTime>? deletedAtUtc,
+    Expression<String>? authorDeviceId,
+    Expression<bool>? isPrivate,
+    Expression<int>? schemaVersion,
+    Expression<String>? ideaId,
+    Expression<String>? verdict,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (deletedAtUtc != null) 'deleted_at_utc': deletedAtUtc,
+      if (authorDeviceId != null) 'author_device_id': authorDeviceId,
+      if (isPrivate != null) 'is_private': isPrivate,
+      if (schemaVersion != null) 'schema_version': schemaVersion,
+      if (ideaId != null) 'idea_id': ideaId,
+      if (verdict != null) 'verdict': verdict,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DateSwipesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAtUtc,
+    Value<DateTime>? updatedAtUtc,
+    Value<DateTime?>? deletedAtUtc,
+    Value<String>? authorDeviceId,
+    Value<bool>? isPrivate,
+    Value<int>? schemaVersion,
+    Value<String>? ideaId,
+    Value<String>? verdict,
+    Value<int>? rowid,
+  }) {
+    return DateSwipesCompanion(
+      id: id ?? this.id,
+      createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      deletedAtUtc: deletedAtUtc ?? this.deletedAtUtc,
+      authorDeviceId: authorDeviceId ?? this.authorDeviceId,
+      isPrivate: isPrivate ?? this.isPrivate,
+      schemaVersion: schemaVersion ?? this.schemaVersion,
+      ideaId: ideaId ?? this.ideaId,
+      verdict: verdict ?? this.verdict,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAtUtc.present) {
+      map['created_at_utc'] = Variable<DateTime>(createdAtUtc.value);
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<DateTime>(updatedAtUtc.value);
+    }
+    if (deletedAtUtc.present) {
+      map['deleted_at_utc'] = Variable<DateTime>(deletedAtUtc.value);
+    }
+    if (authorDeviceId.present) {
+      map['author_device_id'] = Variable<String>(authorDeviceId.value);
+    }
+    if (isPrivate.present) {
+      map['is_private'] = Variable<bool>(isPrivate.value);
+    }
+    if (schemaVersion.present) {
+      map['schema_version'] = Variable<int>(schemaVersion.value);
+    }
+    if (ideaId.present) {
+      map['idea_id'] = Variable<String>(ideaId.value);
+    }
+    if (verdict.present) {
+      map['verdict'] = Variable<String>(verdict.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DateSwipesCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('deletedAtUtc: $deletedAtUtc, ')
+          ..write('authorDeviceId: $authorDeviceId, ')
+          ..write('isPrivate: $isPrivate, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('ideaId: $ideaId, ')
+          ..write('verdict: $verdict, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DateMatchesTable extends DateMatches
+    with TableInfo<$DateMatchesTable, DateMatch> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DateMatchesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtUtcMeta = const VerificationMeta(
+    'createdAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAtUtc = GeneratedColumn<DateTime>(
+    'created_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtUtcMeta = const VerificationMeta(
+    'updatedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAtUtc = GeneratedColumn<DateTime>(
+    'updated_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtUtcMeta = const VerificationMeta(
+    'deletedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAtUtc = GeneratedColumn<DateTime>(
+    'deleted_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _authorDeviceIdMeta = const VerificationMeta(
+    'authorDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> authorDeviceId = GeneratedColumn<String>(
+    'author_device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isPrivateMeta = const VerificationMeta(
+    'isPrivate',
+  );
+  @override
+  late final GeneratedColumn<bool> isPrivate = GeneratedColumn<bool>(
+    'is_private',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_private" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _schemaVersionMeta = const VerificationMeta(
+    'schemaVersion',
+  );
+  @override
+  late final GeneratedColumn<int> schemaVersion = GeneratedColumn<int>(
+    'schema_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _ideaIdMeta = const VerificationMeta('ideaId');
+  @override
+  late final GeneratedColumn<String> ideaId = GeneratedColumn<String>(
+    'idea_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _matchedAtUtcMeta = const VerificationMeta(
+    'matchedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> matchedAtUtc = GeneratedColumn<DateTime>(
+    'matched_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAtUtc,
+    updatedAtUtc,
+    deletedAtUtc,
+    authorDeviceId,
+    isPrivate,
+    schemaVersion,
+    ideaId,
+    matchedAtUtc,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'date_matches';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DateMatch> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at_utc')) {
+      context.handle(
+        _createdAtUtcMeta,
+        createdAtUtc.isAcceptableOrUnknown(
+          data['created_at_utc']!,
+          _createdAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtUtcMeta);
+    }
+    if (data.containsKey('updated_at_utc')) {
+      context.handle(
+        _updatedAtUtcMeta,
+        updatedAtUtc.isAcceptableOrUnknown(
+          data['updated_at_utc']!,
+          _updatedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMeta);
+    }
+    if (data.containsKey('deleted_at_utc')) {
+      context.handle(
+        _deletedAtUtcMeta,
+        deletedAtUtc.isAcceptableOrUnknown(
+          data['deleted_at_utc']!,
+          _deletedAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('author_device_id')) {
+      context.handle(
+        _authorDeviceIdMeta,
+        authorDeviceId.isAcceptableOrUnknown(
+          data['author_device_id']!,
+          _authorDeviceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_authorDeviceIdMeta);
+    }
+    if (data.containsKey('is_private')) {
+      context.handle(
+        _isPrivateMeta,
+        isPrivate.isAcceptableOrUnknown(data['is_private']!, _isPrivateMeta),
+      );
+    }
+    if (data.containsKey('schema_version')) {
+      context.handle(
+        _schemaVersionMeta,
+        schemaVersion.isAcceptableOrUnknown(
+          data['schema_version']!,
+          _schemaVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('idea_id')) {
+      context.handle(
+        _ideaIdMeta,
+        ideaId.isAcceptableOrUnknown(data['idea_id']!, _ideaIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ideaIdMeta);
+    }
+    if (data.containsKey('matched_at_utc')) {
+      context.handle(
+        _matchedAtUtcMeta,
+        matchedAtUtc.isAcceptableOrUnknown(
+          data['matched_at_utc']!,
+          _matchedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_matchedAtUtcMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DateMatch map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DateMatch(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at_utc'],
+      )!,
+      updatedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at_utc'],
+      )!,
+      deletedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at_utc'],
+      ),
+      authorDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}author_device_id'],
+      )!,
+      isPrivate: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_private'],
+      )!,
+      schemaVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}schema_version'],
+      )!,
+      ideaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}idea_id'],
+      )!,
+      matchedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}matched_at_utc'],
+      )!,
+    );
+  }
+
+  @override
+  $DateMatchesTable createAlias(String alias) {
+    return $DateMatchesTable(attachedDatabase, alias);
+  }
+}
+
+class DateMatch extends DataClass implements Insertable<DateMatch> {
+  final String id;
+  final DateTime createdAtUtc;
+  final DateTime updatedAtUtc;
+  final DateTime? deletedAtUtc;
+  final String authorDeviceId;
+  final bool isPrivate;
+  final int schemaVersion;
+  final String ideaId;
+  final DateTime matchedAtUtc;
+  const DateMatch({
+    required this.id,
+    required this.createdAtUtc,
+    required this.updatedAtUtc,
+    this.deletedAtUtc,
+    required this.authorDeviceId,
+    required this.isPrivate,
+    required this.schemaVersion,
+    required this.ideaId,
+    required this.matchedAtUtc,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at_utc'] = Variable<DateTime>(createdAtUtc);
+    map['updated_at_utc'] = Variable<DateTime>(updatedAtUtc);
+    if (!nullToAbsent || deletedAtUtc != null) {
+      map['deleted_at_utc'] = Variable<DateTime>(deletedAtUtc);
+    }
+    map['author_device_id'] = Variable<String>(authorDeviceId);
+    map['is_private'] = Variable<bool>(isPrivate);
+    map['schema_version'] = Variable<int>(schemaVersion);
+    map['idea_id'] = Variable<String>(ideaId);
+    map['matched_at_utc'] = Variable<DateTime>(matchedAtUtc);
+    return map;
+  }
+
+  DateMatchesCompanion toCompanion(bool nullToAbsent) {
+    return DateMatchesCompanion(
+      id: Value(id),
+      createdAtUtc: Value(createdAtUtc),
+      updatedAtUtc: Value(updatedAtUtc),
+      deletedAtUtc: deletedAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAtUtc),
+      authorDeviceId: Value(authorDeviceId),
+      isPrivate: Value(isPrivate),
+      schemaVersion: Value(schemaVersion),
+      ideaId: Value(ideaId),
+      matchedAtUtc: Value(matchedAtUtc),
+    );
+  }
+
+  factory DateMatch.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DateMatch(
+      id: serializer.fromJson<String>(json['id']),
+      createdAtUtc: serializer.fromJson<DateTime>(json['createdAtUtc']),
+      updatedAtUtc: serializer.fromJson<DateTime>(json['updatedAtUtc']),
+      deletedAtUtc: serializer.fromJson<DateTime?>(json['deletedAtUtc']),
+      authorDeviceId: serializer.fromJson<String>(json['authorDeviceId']),
+      isPrivate: serializer.fromJson<bool>(json['isPrivate']),
+      schemaVersion: serializer.fromJson<int>(json['schemaVersion']),
+      ideaId: serializer.fromJson<String>(json['ideaId']),
+      matchedAtUtc: serializer.fromJson<DateTime>(json['matchedAtUtc']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAtUtc': serializer.toJson<DateTime>(createdAtUtc),
+      'updatedAtUtc': serializer.toJson<DateTime>(updatedAtUtc),
+      'deletedAtUtc': serializer.toJson<DateTime?>(deletedAtUtc),
+      'authorDeviceId': serializer.toJson<String>(authorDeviceId),
+      'isPrivate': serializer.toJson<bool>(isPrivate),
+      'schemaVersion': serializer.toJson<int>(schemaVersion),
+      'ideaId': serializer.toJson<String>(ideaId),
+      'matchedAtUtc': serializer.toJson<DateTime>(matchedAtUtc),
+    };
+  }
+
+  DateMatch copyWith({
+    String? id,
+    DateTime? createdAtUtc,
+    DateTime? updatedAtUtc,
+    Value<DateTime?> deletedAtUtc = const Value.absent(),
+    String? authorDeviceId,
+    bool? isPrivate,
+    int? schemaVersion,
+    String? ideaId,
+    DateTime? matchedAtUtc,
+  }) => DateMatch(
+    id: id ?? this.id,
+    createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+    updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+    deletedAtUtc: deletedAtUtc.present ? deletedAtUtc.value : this.deletedAtUtc,
+    authorDeviceId: authorDeviceId ?? this.authorDeviceId,
+    isPrivate: isPrivate ?? this.isPrivate,
+    schemaVersion: schemaVersion ?? this.schemaVersion,
+    ideaId: ideaId ?? this.ideaId,
+    matchedAtUtc: matchedAtUtc ?? this.matchedAtUtc,
+  );
+  DateMatch copyWithCompanion(DateMatchesCompanion data) {
+    return DateMatch(
+      id: data.id.present ? data.id.value : this.id,
+      createdAtUtc: data.createdAtUtc.present
+          ? data.createdAtUtc.value
+          : this.createdAtUtc,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+      deletedAtUtc: data.deletedAtUtc.present
+          ? data.deletedAtUtc.value
+          : this.deletedAtUtc,
+      authorDeviceId: data.authorDeviceId.present
+          ? data.authorDeviceId.value
+          : this.authorDeviceId,
+      isPrivate: data.isPrivate.present ? data.isPrivate.value : this.isPrivate,
+      schemaVersion: data.schemaVersion.present
+          ? data.schemaVersion.value
+          : this.schemaVersion,
+      ideaId: data.ideaId.present ? data.ideaId.value : this.ideaId,
+      matchedAtUtc: data.matchedAtUtc.present
+          ? data.matchedAtUtc.value
+          : this.matchedAtUtc,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DateMatch(')
+          ..write('id: $id, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('deletedAtUtc: $deletedAtUtc, ')
+          ..write('authorDeviceId: $authorDeviceId, ')
+          ..write('isPrivate: $isPrivate, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('ideaId: $ideaId, ')
+          ..write('matchedAtUtc: $matchedAtUtc')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAtUtc,
+    updatedAtUtc,
+    deletedAtUtc,
+    authorDeviceId,
+    isPrivate,
+    schemaVersion,
+    ideaId,
+    matchedAtUtc,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DateMatch &&
+          other.id == this.id &&
+          other.createdAtUtc == this.createdAtUtc &&
+          other.updatedAtUtc == this.updatedAtUtc &&
+          other.deletedAtUtc == this.deletedAtUtc &&
+          other.authorDeviceId == this.authorDeviceId &&
+          other.isPrivate == this.isPrivate &&
+          other.schemaVersion == this.schemaVersion &&
+          other.ideaId == this.ideaId &&
+          other.matchedAtUtc == this.matchedAtUtc);
+}
+
+class DateMatchesCompanion extends UpdateCompanion<DateMatch> {
+  final Value<String> id;
+  final Value<DateTime> createdAtUtc;
+  final Value<DateTime> updatedAtUtc;
+  final Value<DateTime?> deletedAtUtc;
+  final Value<String> authorDeviceId;
+  final Value<bool> isPrivate;
+  final Value<int> schemaVersion;
+  final Value<String> ideaId;
+  final Value<DateTime> matchedAtUtc;
+  final Value<int> rowid;
+  const DateMatchesCompanion({
+    this.id = const Value.absent(),
+    this.createdAtUtc = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.deletedAtUtc = const Value.absent(),
+    this.authorDeviceId = const Value.absent(),
+    this.isPrivate = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.ideaId = const Value.absent(),
+    this.matchedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DateMatchesCompanion.insert({
+    required String id,
+    required DateTime createdAtUtc,
+    required DateTime updatedAtUtc,
+    this.deletedAtUtc = const Value.absent(),
+    required String authorDeviceId,
+    this.isPrivate = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    required String ideaId,
+    required DateTime matchedAtUtc,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAtUtc = Value(createdAtUtc),
+       updatedAtUtc = Value(updatedAtUtc),
+       authorDeviceId = Value(authorDeviceId),
+       ideaId = Value(ideaId),
+       matchedAtUtc = Value(matchedAtUtc);
+  static Insertable<DateMatch> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAtUtc,
+    Expression<DateTime>? updatedAtUtc,
+    Expression<DateTime>? deletedAtUtc,
+    Expression<String>? authorDeviceId,
+    Expression<bool>? isPrivate,
+    Expression<int>? schemaVersion,
+    Expression<String>? ideaId,
+    Expression<DateTime>? matchedAtUtc,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (deletedAtUtc != null) 'deleted_at_utc': deletedAtUtc,
+      if (authorDeviceId != null) 'author_device_id': authorDeviceId,
+      if (isPrivate != null) 'is_private': isPrivate,
+      if (schemaVersion != null) 'schema_version': schemaVersion,
+      if (ideaId != null) 'idea_id': ideaId,
+      if (matchedAtUtc != null) 'matched_at_utc': matchedAtUtc,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DateMatchesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAtUtc,
+    Value<DateTime>? updatedAtUtc,
+    Value<DateTime?>? deletedAtUtc,
+    Value<String>? authorDeviceId,
+    Value<bool>? isPrivate,
+    Value<int>? schemaVersion,
+    Value<String>? ideaId,
+    Value<DateTime>? matchedAtUtc,
+    Value<int>? rowid,
+  }) {
+    return DateMatchesCompanion(
+      id: id ?? this.id,
+      createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      deletedAtUtc: deletedAtUtc ?? this.deletedAtUtc,
+      authorDeviceId: authorDeviceId ?? this.authorDeviceId,
+      isPrivate: isPrivate ?? this.isPrivate,
+      schemaVersion: schemaVersion ?? this.schemaVersion,
+      ideaId: ideaId ?? this.ideaId,
+      matchedAtUtc: matchedAtUtc ?? this.matchedAtUtc,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAtUtc.present) {
+      map['created_at_utc'] = Variable<DateTime>(createdAtUtc.value);
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<DateTime>(updatedAtUtc.value);
+    }
+    if (deletedAtUtc.present) {
+      map['deleted_at_utc'] = Variable<DateTime>(deletedAtUtc.value);
+    }
+    if (authorDeviceId.present) {
+      map['author_device_id'] = Variable<String>(authorDeviceId.value);
+    }
+    if (isPrivate.present) {
+      map['is_private'] = Variable<bool>(isPrivate.value);
+    }
+    if (schemaVersion.present) {
+      map['schema_version'] = Variable<int>(schemaVersion.value);
+    }
+    if (ideaId.present) {
+      map['idea_id'] = Variable<String>(ideaId.value);
+    }
+    if (matchedAtUtc.present) {
+      map['matched_at_utc'] = Variable<DateTime>(matchedAtUtc.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DateMatchesCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('deletedAtUtc: $deletedAtUtc, ')
+          ..write('authorDeviceId: $authorDeviceId, ')
+          ..write('isPrivate: $isPrivate, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('ideaId: $ideaId, ')
+          ..write('matchedAtUtc: $matchedAtUtc, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SosSessionsTable extends SosSessions
+    with TableInfo<$SosSessionsTable, SosSession> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SosSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtUtcMeta = const VerificationMeta(
+    'createdAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAtUtc = GeneratedColumn<DateTime>(
+    'created_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtUtcMeta = const VerificationMeta(
+    'updatedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAtUtc = GeneratedColumn<DateTime>(
+    'updated_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtUtcMeta = const VerificationMeta(
+    'deletedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAtUtc = GeneratedColumn<DateTime>(
+    'deleted_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _authorDeviceIdMeta = const VerificationMeta(
+    'authorDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> authorDeviceId = GeneratedColumn<String>(
+    'author_device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isPrivateMeta = const VerificationMeta(
+    'isPrivate',
+  );
+  @override
+  late final GeneratedColumn<bool> isPrivate = GeneratedColumn<bool>(
+    'is_private',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_private" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _schemaVersionMeta = const VerificationMeta(
+    'schemaVersion',
+  );
+  @override
+  late final GeneratedColumn<int> schemaVersion = GeneratedColumn<int>(
+    'schema_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _startedAtUtcMeta = const VerificationMeta(
+    'startedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startedAtUtc = GeneratedColumn<DateTime>(
+    'started_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _endsAtUtcMeta = const VerificationMeta(
+    'endsAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> endsAtUtc = GeneratedColumn<DateTime>(
+    'ends_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _completedAtUtcMeta = const VerificationMeta(
+    'completedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> completedAtUtc =
+      GeneratedColumn<DateTime>(
+        'completed_at_utc',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAtUtc,
+    updatedAtUtc,
+    deletedAtUtc,
+    authorDeviceId,
+    isPrivate,
+    schemaVersion,
+    startedAtUtc,
+    endsAtUtc,
+    completedAtUtc,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sos_sessions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SosSession> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at_utc')) {
+      context.handle(
+        _createdAtUtcMeta,
+        createdAtUtc.isAcceptableOrUnknown(
+          data['created_at_utc']!,
+          _createdAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtUtcMeta);
+    }
+    if (data.containsKey('updated_at_utc')) {
+      context.handle(
+        _updatedAtUtcMeta,
+        updatedAtUtc.isAcceptableOrUnknown(
+          data['updated_at_utc']!,
+          _updatedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMeta);
+    }
+    if (data.containsKey('deleted_at_utc')) {
+      context.handle(
+        _deletedAtUtcMeta,
+        deletedAtUtc.isAcceptableOrUnknown(
+          data['deleted_at_utc']!,
+          _deletedAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('author_device_id')) {
+      context.handle(
+        _authorDeviceIdMeta,
+        authorDeviceId.isAcceptableOrUnknown(
+          data['author_device_id']!,
+          _authorDeviceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_authorDeviceIdMeta);
+    }
+    if (data.containsKey('is_private')) {
+      context.handle(
+        _isPrivateMeta,
+        isPrivate.isAcceptableOrUnknown(data['is_private']!, _isPrivateMeta),
+      );
+    }
+    if (data.containsKey('schema_version')) {
+      context.handle(
+        _schemaVersionMeta,
+        schemaVersion.isAcceptableOrUnknown(
+          data['schema_version']!,
+          _schemaVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('started_at_utc')) {
+      context.handle(
+        _startedAtUtcMeta,
+        startedAtUtc.isAcceptableOrUnknown(
+          data['started_at_utc']!,
+          _startedAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ends_at_utc')) {
+      context.handle(
+        _endsAtUtcMeta,
+        endsAtUtc.isAcceptableOrUnknown(data['ends_at_utc']!, _endsAtUtcMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_endsAtUtcMeta);
+    }
+    if (data.containsKey('completed_at_utc')) {
+      context.handle(
+        _completedAtUtcMeta,
+        completedAtUtc.isAcceptableOrUnknown(
+          data['completed_at_utc']!,
+          _completedAtUtcMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SosSession map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SosSession(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at_utc'],
+      )!,
+      updatedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at_utc'],
+      )!,
+      deletedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at_utc'],
+      ),
+      authorDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}author_device_id'],
+      )!,
+      isPrivate: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_private'],
+      )!,
+      schemaVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}schema_version'],
+      )!,
+      startedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}started_at_utc'],
+      ),
+      endsAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ends_at_utc'],
+      )!,
+      completedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}completed_at_utc'],
+      ),
+    );
+  }
+
+  @override
+  $SosSessionsTable createAlias(String alias) {
+    return $SosSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class SosSession extends DataClass implements Insertable<SosSession> {
+  final String id;
+  final DateTime createdAtUtc;
+  final DateTime updatedAtUtc;
+  final DateTime? deletedAtUtc;
+  final String authorDeviceId;
+  final bool isPrivate;
+  final int schemaVersion;
+  final DateTime? startedAtUtc;
+
+  /// Timer source of truth: survives backgrounding without relying on ticks.
+  final DateTime endsAtUtc;
+  final DateTime? completedAtUtc;
+  const SosSession({
+    required this.id,
+    required this.createdAtUtc,
+    required this.updatedAtUtc,
+    this.deletedAtUtc,
+    required this.authorDeviceId,
+    required this.isPrivate,
+    required this.schemaVersion,
+    this.startedAtUtc,
+    required this.endsAtUtc,
+    this.completedAtUtc,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at_utc'] = Variable<DateTime>(createdAtUtc);
+    map['updated_at_utc'] = Variable<DateTime>(updatedAtUtc);
+    if (!nullToAbsent || deletedAtUtc != null) {
+      map['deleted_at_utc'] = Variable<DateTime>(deletedAtUtc);
+    }
+    map['author_device_id'] = Variable<String>(authorDeviceId);
+    map['is_private'] = Variable<bool>(isPrivate);
+    map['schema_version'] = Variable<int>(schemaVersion);
+    if (!nullToAbsent || startedAtUtc != null) {
+      map['started_at_utc'] = Variable<DateTime>(startedAtUtc);
+    }
+    map['ends_at_utc'] = Variable<DateTime>(endsAtUtc);
+    if (!nullToAbsent || completedAtUtc != null) {
+      map['completed_at_utc'] = Variable<DateTime>(completedAtUtc);
+    }
+    return map;
+  }
+
+  SosSessionsCompanion toCompanion(bool nullToAbsent) {
+    return SosSessionsCompanion(
+      id: Value(id),
+      createdAtUtc: Value(createdAtUtc),
+      updatedAtUtc: Value(updatedAtUtc),
+      deletedAtUtc: deletedAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAtUtc),
+      authorDeviceId: Value(authorDeviceId),
+      isPrivate: Value(isPrivate),
+      schemaVersion: Value(schemaVersion),
+      startedAtUtc: startedAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(startedAtUtc),
+      endsAtUtc: Value(endsAtUtc),
+      completedAtUtc: completedAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAtUtc),
+    );
+  }
+
+  factory SosSession.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SosSession(
+      id: serializer.fromJson<String>(json['id']),
+      createdAtUtc: serializer.fromJson<DateTime>(json['createdAtUtc']),
+      updatedAtUtc: serializer.fromJson<DateTime>(json['updatedAtUtc']),
+      deletedAtUtc: serializer.fromJson<DateTime?>(json['deletedAtUtc']),
+      authorDeviceId: serializer.fromJson<String>(json['authorDeviceId']),
+      isPrivate: serializer.fromJson<bool>(json['isPrivate']),
+      schemaVersion: serializer.fromJson<int>(json['schemaVersion']),
+      startedAtUtc: serializer.fromJson<DateTime?>(json['startedAtUtc']),
+      endsAtUtc: serializer.fromJson<DateTime>(json['endsAtUtc']),
+      completedAtUtc: serializer.fromJson<DateTime?>(json['completedAtUtc']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAtUtc': serializer.toJson<DateTime>(createdAtUtc),
+      'updatedAtUtc': serializer.toJson<DateTime>(updatedAtUtc),
+      'deletedAtUtc': serializer.toJson<DateTime?>(deletedAtUtc),
+      'authorDeviceId': serializer.toJson<String>(authorDeviceId),
+      'isPrivate': serializer.toJson<bool>(isPrivate),
+      'schemaVersion': serializer.toJson<int>(schemaVersion),
+      'startedAtUtc': serializer.toJson<DateTime?>(startedAtUtc),
+      'endsAtUtc': serializer.toJson<DateTime>(endsAtUtc),
+      'completedAtUtc': serializer.toJson<DateTime?>(completedAtUtc),
+    };
+  }
+
+  SosSession copyWith({
+    String? id,
+    DateTime? createdAtUtc,
+    DateTime? updatedAtUtc,
+    Value<DateTime?> deletedAtUtc = const Value.absent(),
+    String? authorDeviceId,
+    bool? isPrivate,
+    int? schemaVersion,
+    Value<DateTime?> startedAtUtc = const Value.absent(),
+    DateTime? endsAtUtc,
+    Value<DateTime?> completedAtUtc = const Value.absent(),
+  }) => SosSession(
+    id: id ?? this.id,
+    createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+    updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+    deletedAtUtc: deletedAtUtc.present ? deletedAtUtc.value : this.deletedAtUtc,
+    authorDeviceId: authorDeviceId ?? this.authorDeviceId,
+    isPrivate: isPrivate ?? this.isPrivate,
+    schemaVersion: schemaVersion ?? this.schemaVersion,
+    startedAtUtc: startedAtUtc.present ? startedAtUtc.value : this.startedAtUtc,
+    endsAtUtc: endsAtUtc ?? this.endsAtUtc,
+    completedAtUtc: completedAtUtc.present
+        ? completedAtUtc.value
+        : this.completedAtUtc,
+  );
+  SosSession copyWithCompanion(SosSessionsCompanion data) {
+    return SosSession(
+      id: data.id.present ? data.id.value : this.id,
+      createdAtUtc: data.createdAtUtc.present
+          ? data.createdAtUtc.value
+          : this.createdAtUtc,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+      deletedAtUtc: data.deletedAtUtc.present
+          ? data.deletedAtUtc.value
+          : this.deletedAtUtc,
+      authorDeviceId: data.authorDeviceId.present
+          ? data.authorDeviceId.value
+          : this.authorDeviceId,
+      isPrivate: data.isPrivate.present ? data.isPrivate.value : this.isPrivate,
+      schemaVersion: data.schemaVersion.present
+          ? data.schemaVersion.value
+          : this.schemaVersion,
+      startedAtUtc: data.startedAtUtc.present
+          ? data.startedAtUtc.value
+          : this.startedAtUtc,
+      endsAtUtc: data.endsAtUtc.present ? data.endsAtUtc.value : this.endsAtUtc,
+      completedAtUtc: data.completedAtUtc.present
+          ? data.completedAtUtc.value
+          : this.completedAtUtc,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SosSession(')
+          ..write('id: $id, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('deletedAtUtc: $deletedAtUtc, ')
+          ..write('authorDeviceId: $authorDeviceId, ')
+          ..write('isPrivate: $isPrivate, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('startedAtUtc: $startedAtUtc, ')
+          ..write('endsAtUtc: $endsAtUtc, ')
+          ..write('completedAtUtc: $completedAtUtc')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAtUtc,
+    updatedAtUtc,
+    deletedAtUtc,
+    authorDeviceId,
+    isPrivate,
+    schemaVersion,
+    startedAtUtc,
+    endsAtUtc,
+    completedAtUtc,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SosSession &&
+          other.id == this.id &&
+          other.createdAtUtc == this.createdAtUtc &&
+          other.updatedAtUtc == this.updatedAtUtc &&
+          other.deletedAtUtc == this.deletedAtUtc &&
+          other.authorDeviceId == this.authorDeviceId &&
+          other.isPrivate == this.isPrivate &&
+          other.schemaVersion == this.schemaVersion &&
+          other.startedAtUtc == this.startedAtUtc &&
+          other.endsAtUtc == this.endsAtUtc &&
+          other.completedAtUtc == this.completedAtUtc);
+}
+
+class SosSessionsCompanion extends UpdateCompanion<SosSession> {
+  final Value<String> id;
+  final Value<DateTime> createdAtUtc;
+  final Value<DateTime> updatedAtUtc;
+  final Value<DateTime?> deletedAtUtc;
+  final Value<String> authorDeviceId;
+  final Value<bool> isPrivate;
+  final Value<int> schemaVersion;
+  final Value<DateTime?> startedAtUtc;
+  final Value<DateTime> endsAtUtc;
+  final Value<DateTime?> completedAtUtc;
+  final Value<int> rowid;
+  const SosSessionsCompanion({
+    this.id = const Value.absent(),
+    this.createdAtUtc = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.deletedAtUtc = const Value.absent(),
+    this.authorDeviceId = const Value.absent(),
+    this.isPrivate = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.startedAtUtc = const Value.absent(),
+    this.endsAtUtc = const Value.absent(),
+    this.completedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SosSessionsCompanion.insert({
+    required String id,
+    required DateTime createdAtUtc,
+    required DateTime updatedAtUtc,
+    this.deletedAtUtc = const Value.absent(),
+    required String authorDeviceId,
+    this.isPrivate = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.startedAtUtc = const Value.absent(),
+    required DateTime endsAtUtc,
+    this.completedAtUtc = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAtUtc = Value(createdAtUtc),
+       updatedAtUtc = Value(updatedAtUtc),
+       authorDeviceId = Value(authorDeviceId),
+       endsAtUtc = Value(endsAtUtc);
+  static Insertable<SosSession> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAtUtc,
+    Expression<DateTime>? updatedAtUtc,
+    Expression<DateTime>? deletedAtUtc,
+    Expression<String>? authorDeviceId,
+    Expression<bool>? isPrivate,
+    Expression<int>? schemaVersion,
+    Expression<DateTime>? startedAtUtc,
+    Expression<DateTime>? endsAtUtc,
+    Expression<DateTime>? completedAtUtc,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (deletedAtUtc != null) 'deleted_at_utc': deletedAtUtc,
+      if (authorDeviceId != null) 'author_device_id': authorDeviceId,
+      if (isPrivate != null) 'is_private': isPrivate,
+      if (schemaVersion != null) 'schema_version': schemaVersion,
+      if (startedAtUtc != null) 'started_at_utc': startedAtUtc,
+      if (endsAtUtc != null) 'ends_at_utc': endsAtUtc,
+      if (completedAtUtc != null) 'completed_at_utc': completedAtUtc,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SosSessionsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAtUtc,
+    Value<DateTime>? updatedAtUtc,
+    Value<DateTime?>? deletedAtUtc,
+    Value<String>? authorDeviceId,
+    Value<bool>? isPrivate,
+    Value<int>? schemaVersion,
+    Value<DateTime?>? startedAtUtc,
+    Value<DateTime>? endsAtUtc,
+    Value<DateTime?>? completedAtUtc,
+    Value<int>? rowid,
+  }) {
+    return SosSessionsCompanion(
+      id: id ?? this.id,
+      createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      deletedAtUtc: deletedAtUtc ?? this.deletedAtUtc,
+      authorDeviceId: authorDeviceId ?? this.authorDeviceId,
+      isPrivate: isPrivate ?? this.isPrivate,
+      schemaVersion: schemaVersion ?? this.schemaVersion,
+      startedAtUtc: startedAtUtc ?? this.startedAtUtc,
+      endsAtUtc: endsAtUtc ?? this.endsAtUtc,
+      completedAtUtc: completedAtUtc ?? this.completedAtUtc,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAtUtc.present) {
+      map['created_at_utc'] = Variable<DateTime>(createdAtUtc.value);
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<DateTime>(updatedAtUtc.value);
+    }
+    if (deletedAtUtc.present) {
+      map['deleted_at_utc'] = Variable<DateTime>(deletedAtUtc.value);
+    }
+    if (authorDeviceId.present) {
+      map['author_device_id'] = Variable<String>(authorDeviceId.value);
+    }
+    if (isPrivate.present) {
+      map['is_private'] = Variable<bool>(isPrivate.value);
+    }
+    if (schemaVersion.present) {
+      map['schema_version'] = Variable<int>(schemaVersion.value);
+    }
+    if (startedAtUtc.present) {
+      map['started_at_utc'] = Variable<DateTime>(startedAtUtc.value);
+    }
+    if (endsAtUtc.present) {
+      map['ends_at_utc'] = Variable<DateTime>(endsAtUtc.value);
+    }
+    if (completedAtUtc.present) {
+      map['completed_at_utc'] = Variable<DateTime>(completedAtUtc.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SosSessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('deletedAtUtc: $deletedAtUtc, ')
+          ..write('authorDeviceId: $authorDeviceId, ')
+          ..write('isPrivate: $isPrivate, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('startedAtUtc: $startedAtUtc, ')
+          ..write('endsAtUtc: $endsAtUtc, ')
+          ..write('completedAtUtc: $completedAtUtc, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2378,6 +6441,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LoveMapAnswersTable loveMapAnswers = $LoveMapAnswersTable(this);
   late final $BatteryLogsTable batteryLogs = $BatteryLogsTable(this);
   late final $ImportantDatesTable importantDates = $ImportantDatesTable(this);
+  late final $CheckInsTable checkIns = $CheckInsTable(this);
+  late final $NvcDraftsTable nvcDrafts = $NvcDraftsTable(this);
+  late final $DateIdeasTable dateIdeas = $DateIdeasTable(this);
+  late final $DateSwipesTable dateSwipes = $DateSwipesTable(this);
+  late final $DateMatchesTable dateMatches = $DateMatchesTable(this);
+  late final $SosSessionsTable sosSessions = $SosSessionsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2387,6 +6456,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     loveMapAnswers,
     batteryLogs,
     importantDates,
+    checkIns,
+    nvcDrafts,
+    dateIdeas,
+    dateSwipes,
+    dateMatches,
+    sosSessions,
   ];
   @override
   DriftDatabaseOptions get options =>
@@ -3608,6 +7683,1967 @@ typedef $$ImportantDatesTableProcessedTableManager =
       ImportantDate,
       PrefetchHooks Function()
     >;
+typedef $$CheckInsTableCreateCompanionBuilder = CheckInsCompanion Function({
+  required String id,
+  required DateTime createdAtUtc,
+  required DateTime updatedAtUtc,
+  Value<DateTime?> deletedAtUtc,
+  required String authorDeviceId,
+  Value<bool> isPrivate,
+  Value<int> schemaVersion,
+  required String day,
+  required int moodScore,
+  required int energyScore,
+  Value<String?> note,
+  Value<DateTime?> sharedAtUtc,
+  Value<int> rowid,
+});
+typedef $$CheckInsTableUpdateCompanionBuilder = CheckInsCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAtUtc,
+  Value<DateTime> updatedAtUtc,
+  Value<DateTime?> deletedAtUtc,
+  Value<String> authorDeviceId,
+  Value<bool> isPrivate,
+  Value<int> schemaVersion,
+  Value<String> day,
+  Value<int> moodScore,
+  Value<int> energyScore,
+  Value<String?> note,
+  Value<DateTime?> sharedAtUtc,
+  Value<int> rowid,
+});
+
+class $$CheckInsTableFilterComposer
+    extends Composer<_$AppDatabase, $CheckInsTable> {
+  $$CheckInsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get authorDeviceId => $composableBuilder(
+    column: $table.authorDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isPrivate => $composableBuilder(
+    column: $table.isPrivate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get moodScore => $composableBuilder(
+    column: $table.moodScore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get energyScore => $composableBuilder(
+    column: $table.energyScore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get sharedAtUtc => $composableBuilder(
+    column: $table.sharedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CheckInsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CheckInsTable> {
+  $$CheckInsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get authorDeviceId => $composableBuilder(
+    column: $table.authorDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isPrivate => $composableBuilder(
+    column: $table.isPrivate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get moodScore => $composableBuilder(
+    column: $table.moodScore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get energyScore => $composableBuilder(
+    column: $table.energyScore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get sharedAtUtc => $composableBuilder(
+    column: $table.sharedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CheckInsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CheckInsTable> {
+  $$CheckInsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get authorDeviceId => $composableBuilder(
+    column: $table.authorDeviceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isPrivate =>
+      $composableBuilder(column: $table.isPrivate, builder: (column) => column);
+
+  GeneratedColumn<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<int> get moodScore =>
+      $composableBuilder(column: $table.moodScore, builder: (column) => column);
+
+  GeneratedColumn<int> get energyScore => $composableBuilder(
+    column: $table.energyScore,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get sharedAtUtc => $composableBuilder(
+    column: $table.sharedAtUtc,
+    builder: (column) => column,
+  );
+}
+
+class $$CheckInsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CheckInsTable,
+          CheckIn,
+          $$CheckInsTableFilterComposer,
+          $$CheckInsTableOrderingComposer,
+          $$CheckInsTableAnnotationComposer,
+          $$CheckInsTableCreateCompanionBuilder,
+          $$CheckInsTableUpdateCompanionBuilder,
+          (CheckIn, BaseReferences<_$AppDatabase, $CheckInsTable, CheckIn>),
+          CheckIn,
+          PrefetchHooks Function()
+        > {
+  $$CheckInsTableTableManager(_$AppDatabase db, $CheckInsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CheckInsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CheckInsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CheckInsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAtUtc = const Value.absent(),
+                Value<DateTime> updatedAtUtc = const Value.absent(),
+                Value<DateTime?> deletedAtUtc = const Value.absent(),
+                Value<String> authorDeviceId = const Value.absent(),
+                Value<bool> isPrivate = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                Value<String> day = const Value.absent(),
+                Value<int> moodScore = const Value.absent(),
+                Value<int> energyScore = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<DateTime?> sharedAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CheckInsCompanion(
+                id: id,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                deletedAtUtc: deletedAtUtc,
+                authorDeviceId: authorDeviceId,
+                isPrivate: isPrivate,
+                schemaVersion: schemaVersion,
+                day: day,
+                moodScore: moodScore,
+                energyScore: energyScore,
+                note: note,
+                sharedAtUtc: sharedAtUtc,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime createdAtUtc,
+                required DateTime updatedAtUtc,
+                Value<DateTime?> deletedAtUtc = const Value.absent(),
+                required String authorDeviceId,
+                Value<bool> isPrivate = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                required String day,
+                required int moodScore,
+                required int energyScore,
+                Value<String?> note = const Value.absent(),
+                Value<DateTime?> sharedAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CheckInsCompanion.insert(
+                id: id,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                deletedAtUtc: deletedAtUtc,
+                authorDeviceId: authorDeviceId,
+                isPrivate: isPrivate,
+                schemaVersion: schemaVersion,
+                day: day,
+                moodScore: moodScore,
+                energyScore: energyScore,
+                note: note,
+                sharedAtUtc: sharedAtUtc,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CheckInsTable, CheckIn>(table),
+                  BaseReferences<_$AppDatabase, $CheckInsTable, CheckIn>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CheckInsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CheckInsTable,
+      CheckIn,
+      $$CheckInsTableFilterComposer,
+      $$CheckInsTableOrderingComposer,
+      $$CheckInsTableAnnotationComposer,
+      $$CheckInsTableCreateCompanionBuilder,
+      $$CheckInsTableUpdateCompanionBuilder,
+      (CheckIn, BaseReferences<_$AppDatabase, $CheckInsTable, CheckIn>),
+      CheckIn,
+      PrefetchHooks Function()
+    >;
+typedef $$NvcDraftsTableCreateCompanionBuilder = NvcDraftsCompanion Function({
+  required String id,
+  required DateTime createdAtUtc,
+  required DateTime updatedAtUtc,
+  Value<DateTime?> deletedAtUtc,
+  required String authorDeviceId,
+  Value<bool> isPrivate,
+  Value<int> schemaVersion,
+  Value<String> observation,
+  Value<String> feeling,
+  Value<String> need,
+  Value<String> request,
+  Value<int> step,
+  Value<DateTime?> sentAtUtc,
+  Value<int> rowid,
+});
+typedef $$NvcDraftsTableUpdateCompanionBuilder = NvcDraftsCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAtUtc,
+  Value<DateTime> updatedAtUtc,
+  Value<DateTime?> deletedAtUtc,
+  Value<String> authorDeviceId,
+  Value<bool> isPrivate,
+  Value<int> schemaVersion,
+  Value<String> observation,
+  Value<String> feeling,
+  Value<String> need,
+  Value<String> request,
+  Value<int> step,
+  Value<DateTime?> sentAtUtc,
+  Value<int> rowid,
+});
+
+class $$NvcDraftsTableFilterComposer
+    extends Composer<_$AppDatabase, $NvcDraftsTable> {
+  $$NvcDraftsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get authorDeviceId => $composableBuilder(
+    column: $table.authorDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isPrivate => $composableBuilder(
+    column: $table.isPrivate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get observation => $composableBuilder(
+    column: $table.observation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get feeling => $composableBuilder(
+    column: $table.feeling,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get need => $composableBuilder(
+    column: $table.need,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get request => $composableBuilder(
+    column: $table.request,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get step => $composableBuilder(
+    column: $table.step,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get sentAtUtc => $composableBuilder(
+    column: $table.sentAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$NvcDraftsTableOrderingComposer
+    extends Composer<_$AppDatabase, $NvcDraftsTable> {
+  $$NvcDraftsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get authorDeviceId => $composableBuilder(
+    column: $table.authorDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isPrivate => $composableBuilder(
+    column: $table.isPrivate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get observation => $composableBuilder(
+    column: $table.observation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get feeling => $composableBuilder(
+    column: $table.feeling,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get need => $composableBuilder(
+    column: $table.need,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get request => $composableBuilder(
+    column: $table.request,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get step => $composableBuilder(
+    column: $table.step,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get sentAtUtc => $composableBuilder(
+    column: $table.sentAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$NvcDraftsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $NvcDraftsTable> {
+  $$NvcDraftsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get authorDeviceId => $composableBuilder(
+    column: $table.authorDeviceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isPrivate =>
+      $composableBuilder(column: $table.isPrivate, builder: (column) => column);
+
+  GeneratedColumn<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get observation => $composableBuilder(
+    column: $table.observation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get feeling =>
+      $composableBuilder(column: $table.feeling, builder: (column) => column);
+
+  GeneratedColumn<String> get need =>
+      $composableBuilder(column: $table.need, builder: (column) => column);
+
+  GeneratedColumn<String> get request =>
+      $composableBuilder(column: $table.request, builder: (column) => column);
+
+  GeneratedColumn<int> get step =>
+      $composableBuilder(column: $table.step, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get sentAtUtc =>
+      $composableBuilder(column: $table.sentAtUtc, builder: (column) => column);
+}
+
+class $$NvcDraftsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $NvcDraftsTable,
+          NvcDraft,
+          $$NvcDraftsTableFilterComposer,
+          $$NvcDraftsTableOrderingComposer,
+          $$NvcDraftsTableAnnotationComposer,
+          $$NvcDraftsTableCreateCompanionBuilder,
+          $$NvcDraftsTableUpdateCompanionBuilder,
+          (NvcDraft, BaseReferences<_$AppDatabase, $NvcDraftsTable, NvcDraft>),
+          NvcDraft,
+          PrefetchHooks Function()
+        > {
+  $$NvcDraftsTableTableManager(_$AppDatabase db, $NvcDraftsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$NvcDraftsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$NvcDraftsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$NvcDraftsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAtUtc = const Value.absent(),
+                Value<DateTime> updatedAtUtc = const Value.absent(),
+                Value<DateTime?> deletedAtUtc = const Value.absent(),
+                Value<String> authorDeviceId = const Value.absent(),
+                Value<bool> isPrivate = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                Value<String> observation = const Value.absent(),
+                Value<String> feeling = const Value.absent(),
+                Value<String> need = const Value.absent(),
+                Value<String> request = const Value.absent(),
+                Value<int> step = const Value.absent(),
+                Value<DateTime?> sentAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => NvcDraftsCompanion(
+                id: id,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                deletedAtUtc: deletedAtUtc,
+                authorDeviceId: authorDeviceId,
+                isPrivate: isPrivate,
+                schemaVersion: schemaVersion,
+                observation: observation,
+                feeling: feeling,
+                need: need,
+                request: request,
+                step: step,
+                sentAtUtc: sentAtUtc,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime createdAtUtc,
+                required DateTime updatedAtUtc,
+                Value<DateTime?> deletedAtUtc = const Value.absent(),
+                required String authorDeviceId,
+                Value<bool> isPrivate = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                Value<String> observation = const Value.absent(),
+                Value<String> feeling = const Value.absent(),
+                Value<String> need = const Value.absent(),
+                Value<String> request = const Value.absent(),
+                Value<int> step = const Value.absent(),
+                Value<DateTime?> sentAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => NvcDraftsCompanion.insert(
+                id: id,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                deletedAtUtc: deletedAtUtc,
+                authorDeviceId: authorDeviceId,
+                isPrivate: isPrivate,
+                schemaVersion: schemaVersion,
+                observation: observation,
+                feeling: feeling,
+                need: need,
+                request: request,
+                step: step,
+                sentAtUtc: sentAtUtc,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$NvcDraftsTable, NvcDraft>(table),
+                  BaseReferences<_$AppDatabase, $NvcDraftsTable, NvcDraft>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$NvcDraftsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $NvcDraftsTable,
+      NvcDraft,
+      $$NvcDraftsTableFilterComposer,
+      $$NvcDraftsTableOrderingComposer,
+      $$NvcDraftsTableAnnotationComposer,
+      $$NvcDraftsTableCreateCompanionBuilder,
+      $$NvcDraftsTableUpdateCompanionBuilder,
+      (NvcDraft, BaseReferences<_$AppDatabase, $NvcDraftsTable, NvcDraft>),
+      NvcDraft,
+      PrefetchHooks Function()
+    >;
+typedef $$DateIdeasTableCreateCompanionBuilder = DateIdeasCompanion Function({
+  required String id,
+  required DateTime createdAtUtc,
+  required DateTime updatedAtUtc,
+  Value<DateTime?> deletedAtUtc,
+  required String authorDeviceId,
+  Value<bool> isPrivate,
+  Value<int> schemaVersion,
+  required String title,
+  required String category,
+  Value<int> costTier,
+  required int durationMin,
+  Value<bool> isCustom,
+  Value<int> rowid,
+});
+typedef $$DateIdeasTableUpdateCompanionBuilder = DateIdeasCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAtUtc,
+  Value<DateTime> updatedAtUtc,
+  Value<DateTime?> deletedAtUtc,
+  Value<String> authorDeviceId,
+  Value<bool> isPrivate,
+  Value<int> schemaVersion,
+  Value<String> title,
+  Value<String> category,
+  Value<int> costTier,
+  Value<int> durationMin,
+  Value<bool> isCustom,
+  Value<int> rowid,
+});
+
+class $$DateIdeasTableFilterComposer
+    extends Composer<_$AppDatabase, $DateIdeasTable> {
+  $$DateIdeasTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get authorDeviceId => $composableBuilder(
+    column: $table.authorDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isPrivate => $composableBuilder(
+    column: $table.isPrivate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get costTier => $composableBuilder(
+    column: $table.costTier,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get durationMin => $composableBuilder(
+    column: $table.durationMin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isCustom => $composableBuilder(
+    column: $table.isCustom,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DateIdeasTableOrderingComposer
+    extends Composer<_$AppDatabase, $DateIdeasTable> {
+  $$DateIdeasTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get authorDeviceId => $composableBuilder(
+    column: $table.authorDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isPrivate => $composableBuilder(
+    column: $table.isPrivate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get costTier => $composableBuilder(
+    column: $table.costTier,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get durationMin => $composableBuilder(
+    column: $table.durationMin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isCustom => $composableBuilder(
+    column: $table.isCustom,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DateIdeasTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DateIdeasTable> {
+  $$DateIdeasTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get authorDeviceId => $composableBuilder(
+    column: $table.authorDeviceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isPrivate =>
+      $composableBuilder(column: $table.isPrivate, builder: (column) => column);
+
+  GeneratedColumn<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<int> get costTier =>
+      $composableBuilder(column: $table.costTier, builder: (column) => column);
+
+  GeneratedColumn<int> get durationMin => $composableBuilder(
+    column: $table.durationMin,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isCustom =>
+      $composableBuilder(column: $table.isCustom, builder: (column) => column);
+}
+
+class $$DateIdeasTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DateIdeasTable,
+          DateIdea,
+          $$DateIdeasTableFilterComposer,
+          $$DateIdeasTableOrderingComposer,
+          $$DateIdeasTableAnnotationComposer,
+          $$DateIdeasTableCreateCompanionBuilder,
+          $$DateIdeasTableUpdateCompanionBuilder,
+          (DateIdea, BaseReferences<_$AppDatabase, $DateIdeasTable, DateIdea>),
+          DateIdea,
+          PrefetchHooks Function()
+        > {
+  $$DateIdeasTableTableManager(_$AppDatabase db, $DateIdeasTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DateIdeasTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DateIdeasTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DateIdeasTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAtUtc = const Value.absent(),
+                Value<DateTime> updatedAtUtc = const Value.absent(),
+                Value<DateTime?> deletedAtUtc = const Value.absent(),
+                Value<String> authorDeviceId = const Value.absent(),
+                Value<bool> isPrivate = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<int> costTier = const Value.absent(),
+                Value<int> durationMin = const Value.absent(),
+                Value<bool> isCustom = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DateIdeasCompanion(
+                id: id,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                deletedAtUtc: deletedAtUtc,
+                authorDeviceId: authorDeviceId,
+                isPrivate: isPrivate,
+                schemaVersion: schemaVersion,
+                title: title,
+                category: category,
+                costTier: costTier,
+                durationMin: durationMin,
+                isCustom: isCustom,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime createdAtUtc,
+                required DateTime updatedAtUtc,
+                Value<DateTime?> deletedAtUtc = const Value.absent(),
+                required String authorDeviceId,
+                Value<bool> isPrivate = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                required String title,
+                required String category,
+                Value<int> costTier = const Value.absent(),
+                required int durationMin,
+                Value<bool> isCustom = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DateIdeasCompanion.insert(
+                id: id,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                deletedAtUtc: deletedAtUtc,
+                authorDeviceId: authorDeviceId,
+                isPrivate: isPrivate,
+                schemaVersion: schemaVersion,
+                title: title,
+                category: category,
+                costTier: costTier,
+                durationMin: durationMin,
+                isCustom: isCustom,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DateIdeasTable, DateIdea>(table),
+                  BaseReferences<_$AppDatabase, $DateIdeasTable, DateIdea>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DateIdeasTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DateIdeasTable,
+      DateIdea,
+      $$DateIdeasTableFilterComposer,
+      $$DateIdeasTableOrderingComposer,
+      $$DateIdeasTableAnnotationComposer,
+      $$DateIdeasTableCreateCompanionBuilder,
+      $$DateIdeasTableUpdateCompanionBuilder,
+      (DateIdea, BaseReferences<_$AppDatabase, $DateIdeasTable, DateIdea>),
+      DateIdea,
+      PrefetchHooks Function()
+    >;
+typedef $$DateSwipesTableCreateCompanionBuilder = DateSwipesCompanion Function({
+  required String id,
+  required DateTime createdAtUtc,
+  required DateTime updatedAtUtc,
+  Value<DateTime?> deletedAtUtc,
+  required String authorDeviceId,
+  Value<bool> isPrivate,
+  Value<int> schemaVersion,
+  required String ideaId,
+  required String verdict,
+  Value<int> rowid,
+});
+typedef $$DateSwipesTableUpdateCompanionBuilder = DateSwipesCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAtUtc,
+  Value<DateTime> updatedAtUtc,
+  Value<DateTime?> deletedAtUtc,
+  Value<String> authorDeviceId,
+  Value<bool> isPrivate,
+  Value<int> schemaVersion,
+  Value<String> ideaId,
+  Value<String> verdict,
+  Value<int> rowid,
+});
+
+class $$DateSwipesTableFilterComposer
+    extends Composer<_$AppDatabase, $DateSwipesTable> {
+  $$DateSwipesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get authorDeviceId => $composableBuilder(
+    column: $table.authorDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isPrivate => $composableBuilder(
+    column: $table.isPrivate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ideaId => $composableBuilder(
+    column: $table.ideaId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get verdict => $composableBuilder(
+    column: $table.verdict,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DateSwipesTableOrderingComposer
+    extends Composer<_$AppDatabase, $DateSwipesTable> {
+  $$DateSwipesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get authorDeviceId => $composableBuilder(
+    column: $table.authorDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isPrivate => $composableBuilder(
+    column: $table.isPrivate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ideaId => $composableBuilder(
+    column: $table.ideaId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get verdict => $composableBuilder(
+    column: $table.verdict,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DateSwipesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DateSwipesTable> {
+  $$DateSwipesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get authorDeviceId => $composableBuilder(
+    column: $table.authorDeviceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isPrivate =>
+      $composableBuilder(column: $table.isPrivate, builder: (column) => column);
+
+  GeneratedColumn<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ideaId =>
+      $composableBuilder(column: $table.ideaId, builder: (column) => column);
+
+  GeneratedColumn<String> get verdict =>
+      $composableBuilder(column: $table.verdict, builder: (column) => column);
+}
+
+class $$DateSwipesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DateSwipesTable,
+          DateSwipe,
+          $$DateSwipesTableFilterComposer,
+          $$DateSwipesTableOrderingComposer,
+          $$DateSwipesTableAnnotationComposer,
+          $$DateSwipesTableCreateCompanionBuilder,
+          $$DateSwipesTableUpdateCompanionBuilder,
+          (
+            DateSwipe,
+            BaseReferences<_$AppDatabase, $DateSwipesTable, DateSwipe>,
+          ),
+          DateSwipe,
+          PrefetchHooks Function()
+        > {
+  $$DateSwipesTableTableManager(_$AppDatabase db, $DateSwipesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DateSwipesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DateSwipesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DateSwipesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAtUtc = const Value.absent(),
+                Value<DateTime> updatedAtUtc = const Value.absent(),
+                Value<DateTime?> deletedAtUtc = const Value.absent(),
+                Value<String> authorDeviceId = const Value.absent(),
+                Value<bool> isPrivate = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                Value<String> ideaId = const Value.absent(),
+                Value<String> verdict = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DateSwipesCompanion(
+                id: id,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                deletedAtUtc: deletedAtUtc,
+                authorDeviceId: authorDeviceId,
+                isPrivate: isPrivate,
+                schemaVersion: schemaVersion,
+                ideaId: ideaId,
+                verdict: verdict,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime createdAtUtc,
+                required DateTime updatedAtUtc,
+                Value<DateTime?> deletedAtUtc = const Value.absent(),
+                required String authorDeviceId,
+                Value<bool> isPrivate = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                required String ideaId,
+                required String verdict,
+                Value<int> rowid = const Value.absent(),
+              }) => DateSwipesCompanion.insert(
+                id: id,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                deletedAtUtc: deletedAtUtc,
+                authorDeviceId: authorDeviceId,
+                isPrivate: isPrivate,
+                schemaVersion: schemaVersion,
+                ideaId: ideaId,
+                verdict: verdict,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DateSwipesTable, DateSwipe>(table),
+                  BaseReferences<_$AppDatabase, $DateSwipesTable, DateSwipe>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DateSwipesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DateSwipesTable,
+      DateSwipe,
+      $$DateSwipesTableFilterComposer,
+      $$DateSwipesTableOrderingComposer,
+      $$DateSwipesTableAnnotationComposer,
+      $$DateSwipesTableCreateCompanionBuilder,
+      $$DateSwipesTableUpdateCompanionBuilder,
+      (DateSwipe, BaseReferences<_$AppDatabase, $DateSwipesTable, DateSwipe>),
+      DateSwipe,
+      PrefetchHooks Function()
+    >;
+typedef $$DateMatchesTableCreateCompanionBuilder =
+    DateMatchesCompanion Function({
+      required String id,
+      required DateTime createdAtUtc,
+      required DateTime updatedAtUtc,
+      Value<DateTime?> deletedAtUtc,
+      required String authorDeviceId,
+      Value<bool> isPrivate,
+      Value<int> schemaVersion,
+      required String ideaId,
+      required DateTime matchedAtUtc,
+      Value<int> rowid,
+    });
+typedef $$DateMatchesTableUpdateCompanionBuilder =
+    DateMatchesCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAtUtc,
+      Value<DateTime> updatedAtUtc,
+      Value<DateTime?> deletedAtUtc,
+      Value<String> authorDeviceId,
+      Value<bool> isPrivate,
+      Value<int> schemaVersion,
+      Value<String> ideaId,
+      Value<DateTime> matchedAtUtc,
+      Value<int> rowid,
+    });
+
+class $$DateMatchesTableFilterComposer
+    extends Composer<_$AppDatabase, $DateMatchesTable> {
+  $$DateMatchesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get authorDeviceId => $composableBuilder(
+    column: $table.authorDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isPrivate => $composableBuilder(
+    column: $table.isPrivate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ideaId => $composableBuilder(
+    column: $table.ideaId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get matchedAtUtc => $composableBuilder(
+    column: $table.matchedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DateMatchesTableOrderingComposer
+    extends Composer<_$AppDatabase, $DateMatchesTable> {
+  $$DateMatchesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get authorDeviceId => $composableBuilder(
+    column: $table.authorDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isPrivate => $composableBuilder(
+    column: $table.isPrivate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ideaId => $composableBuilder(
+    column: $table.ideaId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get matchedAtUtc => $composableBuilder(
+    column: $table.matchedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DateMatchesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DateMatchesTable> {
+  $$DateMatchesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get authorDeviceId => $composableBuilder(
+    column: $table.authorDeviceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isPrivate =>
+      $composableBuilder(column: $table.isPrivate, builder: (column) => column);
+
+  GeneratedColumn<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ideaId =>
+      $composableBuilder(column: $table.ideaId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get matchedAtUtc => $composableBuilder(
+    column: $table.matchedAtUtc,
+    builder: (column) => column,
+  );
+}
+
+class $$DateMatchesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DateMatchesTable,
+          DateMatch,
+          $$DateMatchesTableFilterComposer,
+          $$DateMatchesTableOrderingComposer,
+          $$DateMatchesTableAnnotationComposer,
+          $$DateMatchesTableCreateCompanionBuilder,
+          $$DateMatchesTableUpdateCompanionBuilder,
+          (
+            DateMatch,
+            BaseReferences<_$AppDatabase, $DateMatchesTable, DateMatch>,
+          ),
+          DateMatch,
+          PrefetchHooks Function()
+        > {
+  $$DateMatchesTableTableManager(_$AppDatabase db, $DateMatchesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DateMatchesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DateMatchesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DateMatchesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAtUtc = const Value.absent(),
+                Value<DateTime> updatedAtUtc = const Value.absent(),
+                Value<DateTime?> deletedAtUtc = const Value.absent(),
+                Value<String> authorDeviceId = const Value.absent(),
+                Value<bool> isPrivate = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                Value<String> ideaId = const Value.absent(),
+                Value<DateTime> matchedAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DateMatchesCompanion(
+                id: id,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                deletedAtUtc: deletedAtUtc,
+                authorDeviceId: authorDeviceId,
+                isPrivate: isPrivate,
+                schemaVersion: schemaVersion,
+                ideaId: ideaId,
+                matchedAtUtc: matchedAtUtc,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime createdAtUtc,
+                required DateTime updatedAtUtc,
+                Value<DateTime?> deletedAtUtc = const Value.absent(),
+                required String authorDeviceId,
+                Value<bool> isPrivate = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                required String ideaId,
+                required DateTime matchedAtUtc,
+                Value<int> rowid = const Value.absent(),
+              }) => DateMatchesCompanion.insert(
+                id: id,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                deletedAtUtc: deletedAtUtc,
+                authorDeviceId: authorDeviceId,
+                isPrivate: isPrivate,
+                schemaVersion: schemaVersion,
+                ideaId: ideaId,
+                matchedAtUtc: matchedAtUtc,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DateMatchesTable, DateMatch>(table),
+                  BaseReferences<_$AppDatabase, $DateMatchesTable, DateMatch>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DateMatchesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DateMatchesTable,
+      DateMatch,
+      $$DateMatchesTableFilterComposer,
+      $$DateMatchesTableOrderingComposer,
+      $$DateMatchesTableAnnotationComposer,
+      $$DateMatchesTableCreateCompanionBuilder,
+      $$DateMatchesTableUpdateCompanionBuilder,
+      (DateMatch, BaseReferences<_$AppDatabase, $DateMatchesTable, DateMatch>),
+      DateMatch,
+      PrefetchHooks Function()
+    >;
+typedef $$SosSessionsTableCreateCompanionBuilder =
+    SosSessionsCompanion Function({
+      required String id,
+      required DateTime createdAtUtc,
+      required DateTime updatedAtUtc,
+      Value<DateTime?> deletedAtUtc,
+      required String authorDeviceId,
+      Value<bool> isPrivate,
+      Value<int> schemaVersion,
+      Value<DateTime?> startedAtUtc,
+      required DateTime endsAtUtc,
+      Value<DateTime?> completedAtUtc,
+      Value<int> rowid,
+    });
+typedef $$SosSessionsTableUpdateCompanionBuilder =
+    SosSessionsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAtUtc,
+      Value<DateTime> updatedAtUtc,
+      Value<DateTime?> deletedAtUtc,
+      Value<String> authorDeviceId,
+      Value<bool> isPrivate,
+      Value<int> schemaVersion,
+      Value<DateTime?> startedAtUtc,
+      Value<DateTime> endsAtUtc,
+      Value<DateTime?> completedAtUtc,
+      Value<int> rowid,
+    });
+
+class $$SosSessionsTableFilterComposer
+    extends Composer<_$AppDatabase, $SosSessionsTable> {
+  $$SosSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get authorDeviceId => $composableBuilder(
+    column: $table.authorDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isPrivate => $composableBuilder(
+    column: $table.isPrivate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startedAtUtc => $composableBuilder(
+    column: $table.startedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get endsAtUtc => $composableBuilder(
+    column: $table.endsAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get completedAtUtc => $composableBuilder(
+    column: $table.completedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SosSessionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SosSessionsTable> {
+  $$SosSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get authorDeviceId => $composableBuilder(
+    column: $table.authorDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isPrivate => $composableBuilder(
+    column: $table.isPrivate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startedAtUtc => $composableBuilder(
+    column: $table.startedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get endsAtUtc => $composableBuilder(
+    column: $table.endsAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get completedAtUtc => $composableBuilder(
+    column: $table.completedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SosSessionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SosSessionsTable> {
+  $$SosSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get authorDeviceId => $composableBuilder(
+    column: $table.authorDeviceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isPrivate =>
+      $composableBuilder(column: $table.isPrivate, builder: (column) => column);
+
+  GeneratedColumn<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get startedAtUtc => $composableBuilder(
+    column: $table.startedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get endsAtUtc =>
+      $composableBuilder(column: $table.endsAtUtc, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get completedAtUtc => $composableBuilder(
+    column: $table.completedAtUtc,
+    builder: (column) => column,
+  );
+}
+
+class $$SosSessionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SosSessionsTable,
+          SosSession,
+          $$SosSessionsTableFilterComposer,
+          $$SosSessionsTableOrderingComposer,
+          $$SosSessionsTableAnnotationComposer,
+          $$SosSessionsTableCreateCompanionBuilder,
+          $$SosSessionsTableUpdateCompanionBuilder,
+          (
+            SosSession,
+            BaseReferences<_$AppDatabase, $SosSessionsTable, SosSession>,
+          ),
+          SosSession,
+          PrefetchHooks Function()
+        > {
+  $$SosSessionsTableTableManager(_$AppDatabase db, $SosSessionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SosSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SosSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SosSessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAtUtc = const Value.absent(),
+                Value<DateTime> updatedAtUtc = const Value.absent(),
+                Value<DateTime?> deletedAtUtc = const Value.absent(),
+                Value<String> authorDeviceId = const Value.absent(),
+                Value<bool> isPrivate = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                Value<DateTime?> startedAtUtc = const Value.absent(),
+                Value<DateTime> endsAtUtc = const Value.absent(),
+                Value<DateTime?> completedAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SosSessionsCompanion(
+                id: id,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                deletedAtUtc: deletedAtUtc,
+                authorDeviceId: authorDeviceId,
+                isPrivate: isPrivate,
+                schemaVersion: schemaVersion,
+                startedAtUtc: startedAtUtc,
+                endsAtUtc: endsAtUtc,
+                completedAtUtc: completedAtUtc,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime createdAtUtc,
+                required DateTime updatedAtUtc,
+                Value<DateTime?> deletedAtUtc = const Value.absent(),
+                required String authorDeviceId,
+                Value<bool> isPrivate = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                Value<DateTime?> startedAtUtc = const Value.absent(),
+                required DateTime endsAtUtc,
+                Value<DateTime?> completedAtUtc = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SosSessionsCompanion.insert(
+                id: id,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                deletedAtUtc: deletedAtUtc,
+                authorDeviceId: authorDeviceId,
+                isPrivate: isPrivate,
+                schemaVersion: schemaVersion,
+                startedAtUtc: startedAtUtc,
+                endsAtUtc: endsAtUtc,
+                completedAtUtc: completedAtUtc,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SosSessionsTable, SosSession>(table),
+                  BaseReferences<_$AppDatabase, $SosSessionsTable, SosSession>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SosSessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SosSessionsTable,
+      SosSession,
+      $$SosSessionsTableFilterComposer,
+      $$SosSessionsTableOrderingComposer,
+      $$SosSessionsTableAnnotationComposer,
+      $$SosSessionsTableCreateCompanionBuilder,
+      $$SosSessionsTableUpdateCompanionBuilder,
+      (
+        SosSession,
+        BaseReferences<_$AppDatabase, $SosSessionsTable, SosSession>,
+      ),
+      SosSession,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3620,4 +9656,16 @@ class $AppDatabaseManager {
       $$BatteryLogsTableTableManager(_db, _db.batteryLogs);
   $$ImportantDatesTableTableManager get importantDates =>
       $$ImportantDatesTableTableManager(_db, _db.importantDates);
+  $$CheckInsTableTableManager get checkIns =>
+      $$CheckInsTableTableManager(_db, _db.checkIns);
+  $$NvcDraftsTableTableManager get nvcDrafts =>
+      $$NvcDraftsTableTableManager(_db, _db.nvcDrafts);
+  $$DateIdeasTableTableManager get dateIdeas =>
+      $$DateIdeasTableTableManager(_db, _db.dateIdeas);
+  $$DateSwipesTableTableManager get dateSwipes =>
+      $$DateSwipesTableTableManager(_db, _db.dateSwipes);
+  $$DateMatchesTableTableManager get dateMatches =>
+      $$DateMatchesTableTableManager(_db, _db.dateMatches);
+  $$SosSessionsTableTableManager get sosSessions =>
+      $$SosSessionsTableTableManager(_db, _db.sosSessions);
 }

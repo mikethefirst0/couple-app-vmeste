@@ -37,9 +37,12 @@ class SyncService {
   /// plaintext fallback.
   Future<Uint8List> exportEncryptedPackage() async {
     final secret = await _requireSecret();
-    final records = await repository.allRecords(includePrivate: false);
+    final records = await repository.exportableRecords();
     if (records.any((record) => record.isPrivate)) {
       throw StateError('Private records must never be exported.');
+    }
+    if (records.any((record) => !SyncEntityTypes.isExportableRecord(record))) {
+      throw StateError('Non-exportable records must never be exported.');
     }
 
     final package = SyncPackage(
@@ -123,6 +126,17 @@ class SyncService {
           }
           if (!SyncEntityTypes.all.contains(incoming.entityType)) {
             skipped++;
+            continue;
+          }
+          // Defence in depth: never import local-only/private-by-default
+          // Wave 2 records (DateSwipe, SosSession, unsent NvcDraft,
+          // unshared CheckIn, built-in DateIdea) from a peer package.
+          if (!SyncEntityTypes.isExportableRecord(incoming)) {
+            if (incoming.entityType == SyncEntityTypes.dateIdea) {
+              skipped++;
+            } else {
+              skippedPrivate++;
+            }
             continue;
           }
 

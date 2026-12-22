@@ -68,3 +68,20 @@
 - Системная кнопка «Назад» на вторичной вкладке возвращает на «Сегодня» через `PopScope`.
 - Android-метаданные MVP: `android:label="Вместе"`, `applicationId`/`namespace` `com.coupleapp.vmeste`, `MainActivity` в `com.coupleapp.vmeste`, `allowBackup=false` и `fullBackupContent=false`. Release-подпись остаётся на debug-ключе до настройки отдельного keystore перед публикацией.
 - `bash scripts/verify-task.sh 07-fix-and-mvp-release` завершён успешно: 119 тестов, accessibility, goldens и debug APK `build/app/outputs/flutter-apk/app-debug.apk`.
+
+## Реализация w2-01 (модель данных и миграция Волны 2)
+
+- Схема drift повышена с `schemaVersion = 1` до `2`. `onUpgrade` создаёт только новые таблицы `CheckIns`, `NvcDrafts`, `DateIdeas`, `DateSwipes`, `DateMatches`, `SosSessions`; таблицы и записи Волны 1 не пересоздаются и сохраняются (подтверждено тестом миграции с legacy v1 БД).
+- Новые синхронизируемые сущности используют общие поля `id`, `createdAtUtc`, `updatedAtUtc`, `deletedAtUtc` (tombstone), `authorDeviceId`, `isPrivate`; в `SyncRecord` они отображаются в существующие `authorId`/`visibility` без изменения формата пакета `protocolVersion = 1`.
+- Приватность по умолчанию: `NvcDraft` и `CheckIn` хранятся приватными до явной отправки/шаринга (`sentAtUtc`/`sharedAtUtc`), `DateSwipe` и `SosSession` всегда приватные и локальные. Экспорт пары использует запрос `exportableRecords()`, который не выбирает таблицы `DateSwipes`/`SosSessions` и отфильтровывает неотправленные черновики, нерасшаренные чек-ины и встроенные идеи; импорт дополнительно отклоняет такие записи из чужого пакета.
+- Новые зависимости не добавлялись; пакеты не менялись. `flutter pub add` не требовался.
+
+## Подтверждение w2-01, попытка 2/3
+
+- Прочитана диагностика `.autopilot/last_diag.txt` (устаревший таймаут фазы 03); воспроизводимого блокера кода нет, полный прогон тестов и `scripts/verify-wave2.sh w2-01-data-model-migration` завершаются штатно.
+- `dart format lib test` — без изменений; `dart analyze` — No issues found; `flutter test` — 124 теста пройдено.
+
+## Подтверждение w2-01, попытка 3/3
+
+- Таймаут предыдущей попытки (900 с) не воспроизводится: полный `flutter test` — ~28 с, `bash scripts/verify-wave2.sh w2-01-data-model-migration` — ~111 с и `=== [VERIFY W2 OK] ===`.
+- Итог: `dart format lib test` без изменений, `dart analyze` без замечаний, 124 теста пройдено. Решения по схеме и приватности Волны 2 сохранены без изменений.

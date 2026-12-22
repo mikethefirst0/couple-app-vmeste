@@ -17,6 +17,18 @@
 - [x] 06-audit-readonly
 - [x] 07-fix-and-mvp-release
 
+## Phases Progress (Волна 2)
+
+- [x] w2-01-data-model-migration
+- [ ] w2-02-daily-checkin
+- [ ] w2-03-nvc-trainer
+- [ ] w2-04-sos-mode
+- [ ] w2-05-thought-of-day
+- [ ] w2-06-date-generator
+- [ ] w2-07-integration-a11y-qa
+- [ ] w2-08-audit-readonly
+- [ ] w2-09-fix-and-release
+
 ## Key Files Map (путь -> назначение)
 
 - `docs/DECISIONS.md` — подтверждённые решения по продукту, синхронизации и зафиксированный в фазе 01 стек анимаций и импорт Material для Flutter 3.50.3.
@@ -24,11 +36,11 @@
 - `docs/AUDIT.md` — read-only аудит фазы 06: 9 находок (D-01…D-09; P0 — 0, P1 — 4, P2 — 5), подтверждённые сильные стороны и список ручных проверок перед физическим гейтом.
 - `lib/main.dart` — точка входа `MyApp`: по умолчанию запускает локальное приложение `CoupleApp`; параметр `home` сохранён для spike-экрана и его тестов.
 - `lib/core/motion/motion.dart` — фасад пространственных и эффектных токенов Motor (`spatialFast/Default/Slow`, `effectsFast/Default`), `MotionSpringController` для прерываемых жестов с передачей velocity, `MotionHaptics`, `MotionLifecycle` и поддержка `MediaQuery.disableAnimationsOf(context)`.
-- `lib/core/db/app_database.dart` — drift-БД с таблицами `GratitudeEntries`, `LoveMapAnswers`, `BatteryLogs`, `ImportantDates` и общими системными полями `id`, `authorId`, `updatedAtUtc`, `deletedAtUtc`, `visibility`, `schemaVersion`.
-- `lib/core/db/sync_repository.dart` — локальные операции CRUD/soft-delete, маппинг drift-строк в `SyncRecord`, проекция очков Дерева тепла по уникальным `entityId`, доменная валидация payload (диапазон батарейки 0..100, напоминание -1..365, непустые/ограниченные строки, даты и ID).
-- `lib/core/sync/sync_models.dart` — `SyncRecord`, `SyncPackage`, `MergeResolver` (LWW по `updatedAtUtc`, tie-breaker по `authorId`/каноническому payload, tombstone при равенстве), `ImportReport`.
+- `lib/core/db/app_database.dart` — drift-БД: таблицы Волны 1 (`GratitudeEntries`, `LoveMapAnswers`, `BatteryLogs`, `ImportantDates`) с общими полями `id`, `authorId`, `updatedAtUtc`, `deletedAtUtc`, `visibility`, `schemaVersion`; таблицы Волны 2 (`CheckIns`, `NvcDrafts`, `DateIdeas`, `DateSwipes`, `DateMatches`, `SosSessions`) с `createdAtUtc`, `updatedAtUtc`, `deletedAtUtc`, `authorDeviceId`, `isPrivate`; `schemaVersion = 2` и миграция `onUpgrade` с сохранением данных Волны 1.
+- `lib/core/db/sync_repository.dart` — локальные операции CRUD/soft-delete, маппинг drift-строк в `SyncRecord` (включая 6 сущностей Волны 2), проекция очков Дерева тепла по уникальным `entityId`, доменная валидация payload, upsert чек-ина «один на автора и день», `exportableRecords()` на уровне запросов исключает `DateSwipes`/`SosSessions`, неотправленные `NvcDrafts`, нерасшаренные `CheckIns` и встроенные `DateIdeas`.
+- `lib/core/sync/sync_models.dart` — `SyncRecord`, `SyncPackage`, `MergeResolver` (LWW по `updatedAtUtc`, tie-breaker по `authorId`/каноническому payload, tombstone при равенстве), `ImportReport`, типы сущностей Волны 2 и правило `SyncEntityTypes.isExportableRecord`.
 - `lib/core/sync/sync_crypto.dart` — AES-256-GCM конверт: 12-байтовый случайный nonce, 16-байтовый MAC, AAD с `pairId` и версией протокола.
-- `lib/core/sync/sync_service.dart` — экспорт только `shared`-записей, импорт в одной SQLite-транзакции, идемпотентность, жёсткая ошибка `MissingSyncKeyException` без ключа, проверка `pairId`/`protocolVersion`, отклонение `private`-записей из чужого пакета, обновление партнёра до транзакции и оборачивание ошибок payload в `InvalidSyncPackageException`.
+- `lib/core/sync/sync_service.dart` — экспорт только `exportableRecords()` (private, локальные и неотправленные не покидают устройство), импорт в одной SQLite-транзакции, идемпотентность, жёсткая ошибка `MissingSyncKeyException` без ключа, проверка `pairId`/`protocolVersion`, отклонение `private`/неэкспортируемых записей из чужого пакета, обновление партнёра до транзакции и оборачивание ошибок payload в `InvalidSyncPackageException`.
 - `lib/core/sync/sync_share_channel.dart` — единственный канал синхронизации MVP: зашифрованный файл `.couplepkg` через системный share-sheet `share_plus`.
 - `lib/core/pairing/pairing_models.dart` — формат `coupleapp://pair?...` (QR и копируемый LDR-код), генерация/валидация 256-битного ключа.
 - `lib/core/pairing/pairing_store.dart` — `SecurePairingStore` поверх `flutter_secure_storage` (ключ никогда не пишется в SQLite), строгая валидация повреждённой identity без `TypeError`/`FormatException`, и `InMemoryPairingStore` для тестов.
@@ -75,6 +87,7 @@
 - `test/sync/merge_and_idempotency_test.dart` — правила детерминированного слияния, tie-breaker, tombstone, все 4 типа сущностей, отклонение private/чужого pairId/версии.
 - `test/pairing/pairing_test.dart` — генерация и разбор QR/LDR-кода, принятие приглашения, невалидные коды, unpair.
 - `test/sync/sync_test_helpers.dart` — две изолированные in-memory drift-БД для моделирования двух устройств.
+- `test/wave2/data_model_migration_test.dart` — тесты Волны 2: миграция со `schemaVersion = 1` с сохранением данных Волны 1, идемпотентный повторный импорт, tombstones, запрет утечки private/локальных сущностей (`NvcDraft`, `DateSwipe`, `SosSession`, нерасшаренный `CheckIn`, встроенный `DateIdea`), один чек-ин на автора и день, жёсткая ошибка без ключа.
 - `test/widget_test.dart` — smoke/widget-проверка интерактивного spike-экрана.
 - `test/accessibility/spike_accessibility_test.dart` — проверки контраста, tap targets, reduce motion и масштаба шрифта 200%.
 - `pubspec.yaml` — зависимости, добавленные через `flutter pub add`: `motor`, `flutter_animate`, `material_ui`, `drift`, `drift_flutter`, `cryptography`, `flutter_secure_storage`, `share_plus`, `qr_flutter`, `mobile_scanner`, `uuid`, `path_provider`; dev: `drift_dev`, `build_runner`.
@@ -180,6 +193,23 @@
 
 Фаза 07 выполнялась в корневом приложении `couple_app`; вложенный шаблон `love_map_app` не изменялся.
 
+## Проверки фазы w2-01 (попытка 2/3)
+
+- [x] Прочитаны `AGENTS.md`, `docs/DECISIONS.md`, `docs/BLUEPRINT.md`, `docs/BLUEPRINT_WAVE2.md`, `docs/STATE.md`, `prompts/phases-wave2.json`, `scripts/verify-wave2.sh` и `.autopilot/last_diag.txt`.
+- [x] Реализован раздел 2 `docs/BLUEPRINT_WAVE2.md`: таблицы drift `CheckIns`, `NvcDrafts`, `DateIdeas`, `DateSwipes`, `DateMatches`, `SosSessions` с `id`, `createdAtUtc`, `updatedAtUtc`, `deletedAtUtc`, `authorDeviceId`, `isPrivate`; `schemaVersion` повышен с 1 до 2; `onUpgrade` создаёт новые таблицы без изменения данных Волны 1.
+- [x] Кодек синхронизации расширен новыми сущностями; `exportableRecords()` исключает `DateSwipes` и `SosSessions` на уровне запроса, `NvcDraft` до `sentAtUtc`, `CheckIn` до `sharedAtUtc` и встроенные `DateIdea`; импорт дополнительно отклоняет такие записи из чужого пакета.
+- [x] Добавлен `test/wave2/data_model_migration_test.dart`: миграция с legacy v1 БД, идемпотентный повторный импорт, tombstone, утечка private/локальных данных, один чек-ин на автора и день, жёсткая ошибка без ключа и защита от smuggling.
+- [x] `dart format lib test` — без изменений; `dart analyze` — No issues found; `flutter test` — 124 теста пройдено (включая все тесты Волны 1).
+- [x] Новые пакеты не требовались; зависимости не менялись.
+
+## Проверки фазы w2-01 (попытка 3/3)
+
+- [x] Прочитана `.autopilot/last_diag.txt` (таймаут 900s предыдущей попытки); воспроизводимого блокера кода или зависания нет: полный `flutter test` завершается за ~28 с, `bash scripts/verify-wave2.sh w2-01-data-model-migration` — за ~111 с.
+- [x] Повторно проверены `dart format lib test` (без изменений), `dart analyze` (No issues found), `flutter test` (124 теста) и `bash scripts/verify-wave2.sh w2-01-data-model-migration` (`=== [VERIFY W2 OK] ===`).
+- [x] Изменения кода и тестов Волны 2 сохранены без регрессий; новые зависимости не добавлялись.
+
+Фаза w2-01 выполнялась в корневом приложении `couple_app`; вложенный шаблон `love_map_app` не изменялся.
+
 ## Blockers
 
-- Активных блокеров фазы 07 нет. Замечание WSL/CRLF фазы 01 остаётся закрытым: `scripts/verify-task.sh` успешно выполняется через WSL `bash` и напрямую через Git Bash.
+- Активных блокеров нет. Замечание WSL/CRLF фазы 01 остаётся закрытым: `scripts/verify-task.sh` успешно выполняется через WSL `bash` и напрямую через Git Bash. Таймаут предыдущей попытки w2-01 не воспроизводится: штатный прогон `verify-wave2.sh` занимает около двух минут.

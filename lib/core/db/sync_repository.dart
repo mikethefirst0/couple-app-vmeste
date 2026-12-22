@@ -7,7 +7,8 @@ import 'app_database.dart';
 /// Local-first storage for every synchronisable entity.
 ///
 /// Maps drift rows to [SyncRecord] and back. All timestamps are normalised to
-/// UTC; `visibility` is stored as the enum name (`shared` / `private`).
+/// UTC; Wave 1 tables store `visibility` as the enum name (`shared` /
+/// `private`), Wave 2 tables store the equivalent `isPrivate` flag.
 class SyncRepository {
   SyncRepository(this._db, {Uuid? uuid, DateTime Function()? now})
     : _uuid = uuid ?? const Uuid(),
@@ -24,7 +25,14 @@ class SyncRepository {
   static const int _maxAnswerLength = 300;
   static const int _maxNoteLength = 280;
   static const int _maxTitleLength = 60;
+  static const int _maxIdeaTitleLength = 120;
+  static const int _maxCategoryLength = 60;
+  static const int _maxDraftTextLength = 2000;
+  static const int _maxVerdictLength = 16;
   static const int _maxReminderDaysBefore = 365;
+  static const int _maxIdeaDurationMinutes = 1440;
+  static const int _maxCheckInDayLength = 10;
+  static final RegExp _dayPattern = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
 
   Future<List<SyncRecord>> allRecords({bool includePrivate = true}) async {
     final records = <SyncRecord>[
@@ -32,15 +40,67 @@ class SyncRepository {
       ...(await _db.select(_db.loveMapAnswers).get()).map(_mapLoveMap),
       ...(await _db.select(_db.batteryLogs).get()).map(_mapBattery),
       ...(await _db.select(_db.importantDates).get()).map(_mapImportantDate),
+      ...(await _db.select(_db.checkIns).get()).map(_mapCheckIn),
+      ...(await _db.select(_db.nvcDrafts).get()).map(_mapNvcDraft),
+      ...(await _db.select(_db.dateIdeas).get()).map(_mapDateIdea),
+      ...(await _db.select(_db.dateSwipes).get()).map(_mapDateSwipe),
+      ...(await _db.select(_db.dateMatches).get()).map(_mapDateMatch),
+      ...(await _db.select(_db.sosSessions).get()).map(_mapSosSession),
     ];
     final filtered = includePrivate
         ? records
-        : records.where((record) => !record.isPrivate).toList(growable: false);
-    filtered.sort((a, b) {
-      final byType = a.entityType.compareTo(b.entityType);
-      return byType != 0 ? byType : a.id.compareTo(b.id);
-    });
+        : records
+              .where(
+                (record) =>
+                    !record.isPrivate &&
+                    SyncEntityTypes.isExportableRecord(record),
+              )
+              .toList(growable: false);
+    filtered.sort(_compareRecords);
     return filtered;
+  }
+
+  /// Returns only records that may enter the encrypted pair package.
+  ///
+  /// `DateSwipes` and `SosSessions` are excluded at query level: those tables
+  /// are never selected here at all. Unsent `NvcDrafts`, unshared `CheckIns`
+  /// and built-in `DateIdeas` are filtered in their queries as well.
+  Future<List<SyncRecord>> exportableRecords() async {
+    final records = <SyncRecord>[
+      ...(await _db.select(_db.gratitudeEntries).get()).map(_mapGratitude),
+      ...(await _db.select(_db.loveMapAnswers).get()).map(_mapLoveMap),
+      ...(await _db.select(_db.batteryLogs).get()).map(_mapBattery),
+      ...(await _db.select(_db.importantDates).get()).map(_mapImportantDate),
+      ...(await (_db.select(
+        _db.checkIns,
+      )..where((table) => table.sharedAtUtc.isNotNull())).get()).map(
+        _mapCheckIn,
+      ),
+      ...(await (_db.select(
+        _db.nvcDrafts,
+      )..where((table) => table.sentAtUtc.isNotNull())).get()).map(
+        _mapNvcDraft,
+      ),
+      ...(await (_db.select(
+        _db.dateIdeas,
+      )..where((table) => table.isCustom.equals(true))).get()).map(
+        _mapDateIdea,
+      ),
+      ...(await _db.select(_db.dateMatches).get()).map(_mapDateMatch),
+    ];
+    final filtered = records
+        .where(
+          (record) =>
+              !record.isPrivate && SyncEntityTypes.isExportableRecord(record),
+        )
+        .toList(growable: false);
+    filtered.sort(_compareRecords);
+    return filtered;
+  }
+
+  int _compareRecords(SyncRecord a, SyncRecord b) {
+    final byType = a.entityType.compareTo(b.entityType);
+    return byType != 0 ? byType : a.id.compareTo(b.id);
   }
 
   Future<SyncRecord?> find(String entityType, String id) async {
@@ -65,6 +125,36 @@ class SyncRepository {
           _db.importantDates,
         )..where((table) => table.id.equals(id))).getSingleOrNull();
         return row == null ? null : _mapImportantDate(row);
+      case SyncEntityTypes.checkIn:
+        final row = await (_db.select(
+          _db.checkIns,
+        )..where((table) => table.id.equals(id))).getSingleOrNull();
+        return row == null ? null : _mapCheckIn(row);
+      case SyncEntityTypes.nvcDraft:
+        final row = await (_db.select(
+          _db.nvcDrafts,
+        )..where((table) => table.id.equals(id))).getSingleOrNull();
+        return row == null ? null : _mapNvcDraft(row);
+      case SyncEntityTypes.dateIdea:
+        final row = await (_db.select(
+          _db.dateIdeas,
+        )..where((table) => table.id.equals(id))).getSingleOrNull();
+        return row == null ? null : _mapDateIdea(row);
+      case SyncEntityTypes.dateSwipe:
+        final row = await (_db.select(
+          _db.dateSwipes,
+        )..where((table) => table.id.equals(id))).getSingleOrNull();
+        return row == null ? null : _mapDateSwipe(row);
+      case SyncEntityTypes.dateMatch:
+        final row = await (_db.select(
+          _db.dateMatches,
+        )..where((table) => table.id.equals(id))).getSingleOrNull();
+        return row == null ? null : _mapDateMatch(row);
+      case SyncEntityTypes.sosSession:
+        final row = await (_db.select(
+          _db.sosSessions,
+        )..where((table) => table.id.equals(id))).getSingleOrNull();
+        return row == null ? null : _mapSosSession(row);
       default:
         throw InvalidSyncRecordException('Unknown entityType: $entityType');
     }
@@ -176,6 +266,204 @@ class SyncRepository {
                 dateUtc: dateUtc,
                 reminderDaysBefore: Value(reminder),
                 createdAtUtc: _requiredDate(record.data, 'createdAtUtc'),
+              ),
+            );
+      case SyncEntityTypes.checkIn:
+        final day = _requiredString(record.data, 'day');
+        if (!_isValidDay(day)) {
+          throw const InvalidSyncRecordException('Invalid "day"');
+        }
+        final sharedAtUtc = _optionalDate(record.data, 'sharedAtUtc');
+        // Mood and note stay private until explicitly shared.
+        final isPrivate = sharedAtUtc == null ? true : record.isPrivate;
+        await _db
+            .into(_db.checkIns)
+            .insertOnConflictUpdate(
+              CheckInsCompanion.insert(
+                id: record.id,
+                createdAtUtc:
+                    _optionalDate(record.data, 'createdAtUtc') ?? updatedAt,
+                updatedAtUtc: updatedAt,
+                deletedAtUtc: Value(deletedAt),
+                authorDeviceId: record.authorId,
+                isPrivate: Value(isPrivate),
+                schemaVersion: Value(record.schemaVersion),
+                day: day,
+                moodScore: _requiredIntInRange(record.data, 'moodScore', 1, 5),
+                energyScore: _requiredIntInRange(
+                  record.data,
+                  'energyScore',
+                  1,
+                  5,
+                ),
+                note: Value(
+                  _optionalBoundedString(record.data, 'note', _maxNoteLength),
+                ),
+                sharedAtUtc: Value(sharedAtUtc),
+              ),
+            );
+      case SyncEntityTypes.nvcDraft:
+        final sentAtUtc = _optionalDate(record.data, 'sentAtUtc');
+        final step = _optionalInt(record.data, 'step') ?? 0;
+        if (step < 0 || step > 3) {
+          throw const InvalidSyncRecordException('Invalid "step"');
+        }
+        // Drafts are private until `sentAtUtc` is set.
+        final isPrivate = sentAtUtc == null ? true : record.isPrivate;
+        await _db
+            .into(_db.nvcDrafts)
+            .insertOnConflictUpdate(
+              NvcDraftsCompanion.insert(
+                id: record.id,
+                createdAtUtc:
+                    _optionalDate(record.data, 'createdAtUtc') ?? updatedAt,
+                updatedAtUtc: updatedAt,
+                deletedAtUtc: Value(deletedAt),
+                authorDeviceId: record.authorId,
+                isPrivate: Value(isPrivate),
+                schemaVersion: Value(record.schemaVersion),
+                observation: Value(
+                  _optionalBoundedString(
+                        record.data,
+                        'observation',
+                        _maxDraftTextLength,
+                      ) ??
+                      '',
+                ),
+                feeling: Value(
+                  _optionalBoundedString(
+                        record.data,
+                        'feeling',
+                        _maxDraftTextLength,
+                      ) ??
+                      '',
+                ),
+                need: Value(
+                  _optionalBoundedString(
+                        record.data,
+                        'need',
+                        _maxDraftTextLength,
+                      ) ??
+                      '',
+                ),
+                request: Value(
+                  _optionalBoundedString(
+                        record.data,
+                        'request',
+                        _maxDraftTextLength,
+                      ) ??
+                      '',
+                ),
+                step: Value(step),
+                sentAtUtc: Value(sentAtUtc),
+              ),
+            );
+      case SyncEntityTypes.dateIdea:
+        final isCustom = _optionalBool(record.data, 'isCustom') ?? false;
+        await _db
+            .into(_db.dateIdeas)
+            .insertOnConflictUpdate(
+              DateIdeasCompanion.insert(
+                id: record.id,
+                createdAtUtc:
+                    _optionalDate(record.data, 'createdAtUtc') ?? updatedAt,
+                updatedAtUtc: updatedAt,
+                deletedAtUtc: Value(deletedAt),
+                authorDeviceId: record.authorId,
+                isPrivate: Value(record.isPrivate),
+                schemaVersion: Value(record.schemaVersion),
+                title: _requiredBoundedString(
+                  record.data,
+                  'title',
+                  _maxIdeaTitleLength,
+                ),
+                category: _requiredBoundedString(
+                  record.data,
+                  'category',
+                  _maxCategoryLength,
+                ),
+                costTier: Value(
+                  _requiredIntInRange(record.data, 'costTier', 0, 3),
+                ),
+                durationMin: _requiredIntInRange(
+                  record.data,
+                  'durationMin',
+                  0,
+                  _maxIdeaDurationMinutes,
+                ),
+                isCustom: Value(isCustom),
+              ),
+            );
+      case SyncEntityTypes.dateSwipe:
+        final verdict = _requiredBoundedString(
+          record.data,
+          'verdict',
+          _maxVerdictLength,
+        );
+        if (verdict != 'like' && verdict != 'skip') {
+          throw const InvalidSyncRecordException('Invalid "verdict"');
+        }
+        // Swipes are always private and never exported.
+        await _db
+            .into(_db.dateSwipes)
+            .insertOnConflictUpdate(
+              DateSwipesCompanion.insert(
+                id: record.id,
+                createdAtUtc:
+                    _optionalDate(record.data, 'createdAtUtc') ?? updatedAt,
+                updatedAtUtc: updatedAt,
+                deletedAtUtc: Value(deletedAt),
+                authorDeviceId: record.authorId,
+                isPrivate: const Value(true),
+                schemaVersion: Value(record.schemaVersion),
+                ideaId: _requiredBoundedString(
+                  record.data,
+                  'ideaId',
+                  _maxIdLength,
+                ),
+                verdict: verdict,
+              ),
+            );
+      case SyncEntityTypes.dateMatch:
+        await _db
+            .into(_db.dateMatches)
+            .insertOnConflictUpdate(
+              DateMatchesCompanion.insert(
+                id: record.id,
+                createdAtUtc:
+                    _optionalDate(record.data, 'createdAtUtc') ?? updatedAt,
+                updatedAtUtc: updatedAt,
+                deletedAtUtc: Value(deletedAt),
+                authorDeviceId: record.authorId,
+                isPrivate: Value(record.isPrivate),
+                schemaVersion: Value(record.schemaVersion),
+                ideaId: _requiredBoundedString(
+                  record.data,
+                  'ideaId',
+                  _maxIdLength,
+                ),
+                matchedAtUtc: _requiredDate(record.data, 'matchedAtUtc'),
+              ),
+            );
+      case SyncEntityTypes.sosSession:
+        // SOS sessions stay strictly local and are never exported.
+        await _db
+            .into(_db.sosSessions)
+            .insertOnConflictUpdate(
+              SosSessionsCompanion.insert(
+                id: record.id,
+                createdAtUtc:
+                    _optionalDate(record.data, 'createdAtUtc') ?? updatedAt,
+                updatedAtUtc: updatedAt,
+                deletedAtUtc: Value(deletedAt),
+                authorDeviceId: record.authorId,
+                isPrivate: const Value(true),
+                schemaVersion: Value(record.schemaVersion),
+                startedAtUtc: Value(_optionalDate(record.data, 'startedAtUtc')),
+                endsAtUtc: _requiredDate(record.data, 'endsAtUtc'),
+                completedAtUtc: Value(
+                  _optionalDate(record.data, 'completedAtUtc'),
+                ),
               ),
             );
       default:
@@ -313,6 +601,301 @@ class SyncRepository {
     return record;
   }
 
+  // ---------------------------------------------------------------------------
+  // Wave 2 entity helpers (BLUEPRINT_WAVE2 §2)
+  // ---------------------------------------------------------------------------
+
+  Future<SyncRecord?> findCheckInForDay({
+    required String authorDeviceId,
+    required String day,
+  }) async {
+    final rows =
+        await (_db.select(_db.checkIns)..where(
+              (table) =>
+                  table.authorDeviceId.equals(authorDeviceId) &
+                  table.day.equals(day),
+            ))
+            .get();
+    if (rows.isEmpty) return null;
+    rows.sort((a, b) {
+      final byUpdated = a.updatedAtUtc.compareTo(b.updatedAtUtc);
+      return byUpdated != 0 ? byUpdated : a.id.compareTo(b.id);
+    });
+    return _mapCheckIn(rows.last);
+  }
+
+  /// One check-in per author and local day; repeated saves edit the same row.
+  Future<SyncRecord> saveCheckIn({
+    required String authorDeviceId,
+    required String day,
+    required int moodScore,
+    required int energyScore,
+    String? note,
+    DateTime? sharedAtUtc,
+    String? id,
+    RecordVisibility? visibility,
+    DateTime? at,
+  }) async {
+    final existing = await findCheckInForDay(
+      authorDeviceId: authorDeviceId,
+      day: day,
+    );
+    final now = (at ?? _now()).toUtc();
+    final stamp = existing != null && !now.isAfter(existing.updatedAtUtc)
+        ? existing.updatedAtUtc.add(const Duration(microseconds: 1))
+        : now;
+    final createdAt = existing == null
+        ? stamp
+        : _optionalDate(existing.data, 'createdAtUtc') ?? stamp;
+    final existingSharedAt = existing == null
+        ? null
+        : _optionalDate(existing.data, 'sharedAtUtc');
+    final effectiveSharedAt = sharedAtUtc?.toUtc() ?? existingSharedAt;
+    final effectiveVisibility =
+        visibility ??
+        (effectiveSharedAt == null
+            ? RecordVisibility.private
+            : RecordVisibility.shared);
+    final record = SyncRecord(
+      entityType: SyncEntityTypes.checkIn,
+      id: existing?.id ?? id ?? _uuid.v4(),
+      authorId: authorDeviceId,
+      updatedAtUtc: stamp,
+      visibility: effectiveVisibility,
+      data: {
+        'day': day,
+        'moodScore': moodScore,
+        'energyScore': energyScore,
+        'note': note,
+        'sharedAtUtc': effectiveSharedAt?.toIso8601String(),
+        'createdAtUtc': createdAt.toIso8601String(),
+      },
+    );
+    await write(record);
+    return record;
+  }
+
+  Future<SyncRecord> createCheckIn({
+    required String authorDeviceId,
+    required String day,
+    required int moodScore,
+    required int energyScore,
+    String? note,
+    DateTime? sharedAtUtc,
+    String? id,
+    RecordVisibility? visibility,
+    DateTime? at,
+  }) {
+    return saveCheckIn(
+      authorDeviceId: authorDeviceId,
+      day: day,
+      moodScore: moodScore,
+      energyScore: energyScore,
+      note: note,
+      sharedAtUtc: sharedAtUtc,
+      id: id,
+      visibility: visibility,
+      at: at,
+    );
+  }
+
+  Future<SyncRecord> createNvcDraft({
+    required String authorDeviceId,
+    String observation = '',
+    String feeling = '',
+    String need = '',
+    String request = '',
+    int step = 0,
+    String? id,
+    DateTime? at,
+  }) async {
+    final now = (at ?? _now()).toUtc();
+    final record = SyncRecord(
+      entityType: SyncEntityTypes.nvcDraft,
+      id: id ?? _uuid.v4(),
+      authorId: authorDeviceId,
+      updatedAtUtc: now,
+      visibility: RecordVisibility.private,
+      data: {
+        'observation': observation,
+        'feeling': feeling,
+        'need': need,
+        'request': request,
+        'step': step,
+        'sentAtUtc': null,
+        'createdAtUtc': now.toIso8601String(),
+      },
+    );
+    await write(record);
+    return record;
+  }
+
+  Future<SyncRecord> saveNvcDraft({
+    required String authorDeviceId,
+    String observation = '',
+    String feeling = '',
+    String need = '',
+    String request = '',
+    int step = 0,
+    String? id,
+    DateTime? at,
+  }) async {
+    final existing = id == null
+        ? null
+        : await find(SyncEntityTypes.nvcDraft, id);
+    if (existing == null) {
+      return createNvcDraft(
+        authorDeviceId: authorDeviceId,
+        observation: observation,
+        feeling: feeling,
+        need: need,
+        request: request,
+        step: step,
+        id: id,
+        at: at,
+      );
+    }
+    final now = (at ?? _now()).toUtc();
+    final stamp = _stampAfter(existing, now);
+    final record = existing.copyWith(
+      updatedAtUtc: stamp,
+      data: {
+        ...existing.data,
+        'observation': observation,
+        'feeling': feeling,
+        'need': need,
+        'request': request,
+        'step': step,
+      },
+    );
+    await write(record);
+    return record;
+  }
+
+  Future<SyncRecord> sendNvcDraft(String id, {DateTime? at}) async {
+    final existing = await find(SyncEntityTypes.nvcDraft, id);
+    if (existing == null || existing.isDeleted) {
+      throw const InvalidSyncRecordException('NVC draft not found');
+    }
+    final now = (at ?? _now()).toUtc();
+    final sentAt = (at ?? _now()).toUtc();
+    final data = Map<String, Object?>.from(existing.data)
+      ..['sentAtUtc'] = sentAt.toIso8601String();
+    final record = existing.copyWith(
+      updatedAtUtc: _stampAfter(existing, now),
+      visibility: RecordVisibility.shared,
+      data: Map.unmodifiable(data),
+    );
+    await write(record);
+    return record;
+  }
+
+  Future<SyncRecord> createDateIdea({
+    required String authorDeviceId,
+    required String title,
+    required String category,
+    required int costTier,
+    required int durationMin,
+    bool isCustom = true,
+    String? id,
+    RecordVisibility visibility = RecordVisibility.shared,
+    DateTime? at,
+  }) async {
+    final now = (at ?? _now()).toUtc();
+    final record = SyncRecord(
+      entityType: SyncEntityTypes.dateIdea,
+      id: id ?? _uuid.v4(),
+      authorId: authorDeviceId,
+      updatedAtUtc: now,
+      visibility: visibility,
+      data: {
+        'title': title,
+        'category': category,
+        'costTier': costTier,
+        'durationMin': durationMin,
+        'isCustom': isCustom,
+        'createdAtUtc': now.toIso8601String(),
+      },
+    );
+    await write(record);
+    return record;
+  }
+
+  Future<SyncRecord> createDateSwipe({
+    required String authorDeviceId,
+    required String ideaId,
+    required String verdict,
+    String? id,
+    DateTime? at,
+  }) async {
+    final now = (at ?? _now()).toUtc();
+    final record = SyncRecord(
+      entityType: SyncEntityTypes.dateSwipe,
+      id: id ?? _uuid.v4(),
+      authorId: authorDeviceId,
+      updatedAtUtc: now,
+      visibility: RecordVisibility.private,
+      data: {
+        'ideaId': ideaId,
+        'verdict': verdict,
+        'createdAtUtc': now.toIso8601String(),
+      },
+    );
+    await write(record);
+    return record;
+  }
+
+  Future<SyncRecord> createDateMatch({
+    required String authorDeviceId,
+    required String ideaId,
+    required DateTime matchedAtUtc,
+    String? id,
+    RecordVisibility visibility = RecordVisibility.shared,
+    DateTime? at,
+  }) async {
+    final now = (at ?? _now()).toUtc();
+    final record = SyncRecord(
+      entityType: SyncEntityTypes.dateMatch,
+      id: id ?? _uuid.v4(),
+      authorId: authorDeviceId,
+      updatedAtUtc: now,
+      visibility: visibility,
+      data: {
+        'ideaId': ideaId,
+        'matchedAtUtc': matchedAtUtc.toUtc().toIso8601String(),
+        'createdAtUtc': now.toIso8601String(),
+      },
+    );
+    await write(record);
+    return record;
+  }
+
+  Future<SyncRecord> createSosSession({
+    required String authorDeviceId,
+    required DateTime endsAtUtc,
+    DateTime? startedAtUtc,
+    DateTime? completedAtUtc,
+    String? id,
+    DateTime? at,
+  }) async {
+    final now = (at ?? _now()).toUtc();
+    final record = SyncRecord(
+      entityType: SyncEntityTypes.sosSession,
+      id: id ?? _uuid.v4(),
+      authorId: authorDeviceId,
+      updatedAtUtc: now,
+      visibility: RecordVisibility.private,
+      data: {
+        'startedAtUtc': (startedAtUtc ?? now).toUtc().toIso8601String(),
+        'endsAtUtc': endsAtUtc.toUtc().toIso8601String(),
+        'completedAtUtc': completedAtUtc?.toUtc().toIso8601String(),
+        'createdAtUtc': now.toIso8601String(),
+      },
+    );
+    await write(record);
+    return record;
+  }
+
   /// Projection used for the non-punitive warmth tree: one point per unique
   /// live shared entity id. Editing or re-importing never adds points.
   Future<int> warmthPoints() async {
@@ -394,10 +977,138 @@ class SyncRepository {
     );
   }
 
+  SyncRecord _mapCheckIn(CheckIn row) {
+    return SyncRecord(
+      entityType: SyncEntityTypes.checkIn,
+      id: row.id,
+      authorId: row.authorDeviceId,
+      updatedAtUtc: row.updatedAtUtc.toUtc(),
+      deletedAtUtc: row.deletedAtUtc?.toUtc(),
+      visibility: _parseWave2Visibility(row.isPrivate),
+      schemaVersion: row.schemaVersion,
+      data: {
+        'day': row.day,
+        'moodScore': row.moodScore,
+        'energyScore': row.energyScore,
+        'note': row.note,
+        'sharedAtUtc': row.sharedAtUtc?.toUtc().toIso8601String(),
+        'createdAtUtc': row.createdAtUtc.toUtc().toIso8601String(),
+      },
+    );
+  }
+
+  SyncRecord _mapNvcDraft(NvcDraft row) {
+    return SyncRecord(
+      entityType: SyncEntityTypes.nvcDraft,
+      id: row.id,
+      authorId: row.authorDeviceId,
+      updatedAtUtc: row.updatedAtUtc.toUtc(),
+      deletedAtUtc: row.deletedAtUtc?.toUtc(),
+      visibility: _parseWave2Visibility(row.isPrivate),
+      schemaVersion: row.schemaVersion,
+      data: {
+        'observation': row.observation,
+        'feeling': row.feeling,
+        'need': row.need,
+        'request': row.request,
+        'step': row.step,
+        'sentAtUtc': row.sentAtUtc?.toUtc().toIso8601String(),
+        'createdAtUtc': row.createdAtUtc.toUtc().toIso8601String(),
+      },
+    );
+  }
+
+  SyncRecord _mapDateIdea(DateIdea row) {
+    return SyncRecord(
+      entityType: SyncEntityTypes.dateIdea,
+      id: row.id,
+      authorId: row.authorDeviceId,
+      updatedAtUtc: row.updatedAtUtc.toUtc(),
+      deletedAtUtc: row.deletedAtUtc?.toUtc(),
+      visibility: _parseWave2Visibility(row.isPrivate),
+      schemaVersion: row.schemaVersion,
+      data: {
+        'title': row.title,
+        'category': row.category,
+        'costTier': row.costTier,
+        'durationMin': row.durationMin,
+        'isCustom': row.isCustom,
+        'createdAtUtc': row.createdAtUtc.toUtc().toIso8601String(),
+      },
+    );
+  }
+
+  SyncRecord _mapDateSwipe(DateSwipe row) {
+    return SyncRecord(
+      entityType: SyncEntityTypes.dateSwipe,
+      id: row.id,
+      authorId: row.authorDeviceId,
+      updatedAtUtc: row.updatedAtUtc.toUtc(),
+      deletedAtUtc: row.deletedAtUtc?.toUtc(),
+      visibility: _parseWave2Visibility(row.isPrivate),
+      schemaVersion: row.schemaVersion,
+      data: {
+        'ideaId': row.ideaId,
+        'verdict': row.verdict,
+        'createdAtUtc': row.createdAtUtc.toUtc().toIso8601String(),
+      },
+    );
+  }
+
+  SyncRecord _mapDateMatch(DateMatch row) {
+    return SyncRecord(
+      entityType: SyncEntityTypes.dateMatch,
+      id: row.id,
+      authorId: row.authorDeviceId,
+      updatedAtUtc: row.updatedAtUtc.toUtc(),
+      deletedAtUtc: row.deletedAtUtc?.toUtc(),
+      visibility: _parseWave2Visibility(row.isPrivate),
+      schemaVersion: row.schemaVersion,
+      data: {
+        'ideaId': row.ideaId,
+        'matchedAtUtc': row.matchedAtUtc.toUtc().toIso8601String(),
+        'createdAtUtc': row.createdAtUtc.toUtc().toIso8601String(),
+      },
+    );
+  }
+
+  SyncRecord _mapSosSession(SosSession row) {
+    return SyncRecord(
+      entityType: SyncEntityTypes.sosSession,
+      id: row.id,
+      authorId: row.authorDeviceId,
+      updatedAtUtc: row.updatedAtUtc.toUtc(),
+      deletedAtUtc: row.deletedAtUtc?.toUtc(),
+      visibility: _parseWave2Visibility(row.isPrivate),
+      schemaVersion: row.schemaVersion,
+      data: {
+        'startedAtUtc': row.startedAtUtc?.toUtc().toIso8601String(),
+        'endsAtUtc': row.endsAtUtc.toUtc().toIso8601String(),
+        'completedAtUtc': row.completedAtUtc?.toUtc().toIso8601String(),
+        'createdAtUtc': row.createdAtUtc.toUtc().toIso8601String(),
+      },
+    );
+  }
+
   RecordVisibility _parseVisibility(String raw) {
     return raw == RecordVisibility.private.name
         ? RecordVisibility.private
         : RecordVisibility.shared;
+  }
+
+  RecordVisibility _parseWave2Visibility(bool isPrivate) {
+    return isPrivate ? RecordVisibility.private : RecordVisibility.shared;
+  }
+
+  bool _isValidDay(String value) {
+    if (value.length != _maxCheckInDayLength) return false;
+    final match = _dayPattern.firstMatch(value);
+    if (match == null) return false;
+    final year = int.parse(match.group(1)!);
+    final month = int.parse(match.group(2)!);
+    final day = int.parse(match.group(3)!);
+    final date = DateTime.utc(year, month, day);
+    return date.year == year && date.month == month && date.day == day;
   }
 
   void _validateCommonFields(SyncRecord record) {
@@ -415,6 +1126,13 @@ class SyncRepository {
     if (record.schemaVersion < 1) {
       throw const InvalidSyncRecordException('Invalid "schemaVersion"');
     }
+  }
+
+  DateTime _stampAfter(SyncRecord existing, DateTime now) {
+    final stamp = now.toUtc();
+    final previous = existing.updatedAtUtc.toUtc();
+    if (stamp.isAfter(previous)) return stamp;
+    return previous.add(const Duration(microseconds: 1));
   }
 
   String _requiredBoundedString(
@@ -488,10 +1206,33 @@ class SyncRepository {
     return value;
   }
 
+  bool? _optionalBool(Map<String, Object?> data, String key) {
+    final value = data[key];
+    if (value == null) return null;
+    if (value is bool) return value;
+    if (value is int) return value != 0;
+    throw InvalidSyncRecordException('Invalid "$key"');
+  }
+
   DateTime _requiredDate(Map<String, Object?> data, String key) {
     final value = data[key];
+    if (value is DateTime) return value.toUtc();
     if (value is! String) {
       throw InvalidSyncRecordException('Missing or invalid "$key"');
+    }
+    final parsed = DateTime.tryParse(value);
+    if (parsed == null) {
+      throw InvalidSyncRecordException('Invalid "$key"');
+    }
+    return parsed.toUtc();
+  }
+
+  DateTime? _optionalDate(Map<String, Object?> data, String key) {
+    final value = data[key];
+    if (value == null) return null;
+    if (value is DateTime) return value.toUtc();
+    if (value is! String || value.isEmpty) {
+      throw InvalidSyncRecordException('Invalid "$key"');
     }
     final parsed = DateTime.tryParse(value);
     if (parsed == null) {

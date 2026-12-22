@@ -15,7 +15,56 @@ abstract final class SyncEntityTypes {
   static const String battery = 'battery';
   static const String importantDate = 'importantDate';
 
-  static const Set<String> all = {gratitude, loveMap, battery, importantDate};
+  // Wave 2 entities (BLUEPRINT_WAVE2 §2).
+  static const String checkIn = 'checkIn';
+  static const String nvcDraft = 'nvcDraft';
+  static const String dateIdea = 'dateIdea';
+  static const String dateSwipe = 'dateSwipe';
+  static const String dateMatch = 'dateMatch';
+  static const String sosSession = 'sosSession';
+
+  static const Set<String> all = {
+    gratitude,
+    loveMap,
+    battery,
+    importantDate,
+    checkIn,
+    nvcDraft,
+    dateIdea,
+    dateSwipe,
+    dateMatch,
+    sosSession,
+  };
+
+  /// Entities that must never leave the device through the pair package.
+  static const Set<String> localOnly = {dateSwipe, sosSession};
+
+  /// Whether a record is allowed into the encrypted pair package.
+  ///
+  /// Private records, local-only entities, unsent NVC drafts, unshared
+  /// check-ins and built-in date ideas are all excluded.
+  static bool isExportableRecord(SyncRecord record) {
+    if (record.isPrivate) return false;
+    switch (record.entityType) {
+      case dateSwipe:
+      case sosSession:
+        return false;
+      case nvcDraft:
+        return _hasTimestamp(record.data['sentAtUtc']);
+      case checkIn:
+        return _hasTimestamp(record.data['sharedAtUtc']);
+      case dateIdea:
+        return record.data['isCustom'] == true;
+      default:
+        return all.contains(record.entityType);
+    }
+  }
+
+  static bool _hasTimestamp(Object? value) {
+    if (value is DateTime) return true;
+    if (value is! String || value.trim().isEmpty) return false;
+    return DateTime.tryParse(value) != null;
+  }
 }
 
 class InvalidSyncRecordException implements Exception {
