@@ -1,0 +1,185 @@
+# Project State
+
+## Roadmap по волнам
+
+- Волна 1 (MVP): онбординг + дисклеймер, сопряжение по QR, 1 канал синхронизации, дизайн-система и анимационный слой, главный экран, «Карта любви», «Батарейка дня», благодарности, важные даты, награды без давления.
+- Волна 2: чек-ин, ННО, SOS-режим, переводчик.
+- Волна 3: Fair Play, 18+, цикл, виджеты рабочего стола, Firebase, второй канал синхронизации при необходимости.
+
+## Phases Progress (Волна 1)
+
+- [x] 00-grillme
+- [x] 01-core-and-ui-spike
+- [x] 02-single-channel-sync
+- [x] 03-design-system-and-motion
+- [x] 04-mvp-core-features
+- [x] 05-a11y-offline-qa
+- [x] 06-audit-readonly
+- [x] 07-fix-and-mvp-release
+
+## Key Files Map (путь -> назначение)
+
+- `docs/DECISIONS.md` — подтверждённые решения по продукту, синхронизации и зафиксированный в фазе 01 стек анимаций и импорт Material для Flutter 3.50.3.
+- `docs/STATE.md` — статус фаз, карта ключевых файлов и ссылки на принятые решения.
+- `docs/AUDIT.md` — read-only аудит фазы 06: 9 находок (D-01…D-09; P0 — 0, P1 — 4, P2 — 5), подтверждённые сильные стороны и список ручных проверок перед физическим гейтом.
+- `lib/main.dart` — точка входа `MyApp`: по умолчанию запускает локальное приложение `CoupleApp`; параметр `home` сохранён для spike-экрана и его тестов.
+- `lib/core/motion/motion.dart` — фасад пространственных и эффектных токенов Motor (`spatialFast/Default/Slow`, `effectsFast/Default`), `MotionSpringController` для прерываемых жестов с передачей velocity, `MotionHaptics`, `MotionLifecycle` и поддержка `MediaQuery.disableAnimationsOf(context)`.
+- `lib/core/db/app_database.dart` — drift-БД с таблицами `GratitudeEntries`, `LoveMapAnswers`, `BatteryLogs`, `ImportantDates` и общими системными полями `id`, `authorId`, `updatedAtUtc`, `deletedAtUtc`, `visibility`, `schemaVersion`.
+- `lib/core/db/sync_repository.dart` — локальные операции CRUD/soft-delete, маппинг drift-строк в `SyncRecord`, проекция очков Дерева тепла по уникальным `entityId`, доменная валидация payload (диапазон батарейки 0..100, напоминание -1..365, непустые/ограниченные строки, даты и ID).
+- `lib/core/sync/sync_models.dart` — `SyncRecord`, `SyncPackage`, `MergeResolver` (LWW по `updatedAtUtc`, tie-breaker по `authorId`/каноническому payload, tombstone при равенстве), `ImportReport`.
+- `lib/core/sync/sync_crypto.dart` — AES-256-GCM конверт: 12-байтовый случайный nonce, 16-байтовый MAC, AAD с `pairId` и версией протокола.
+- `lib/core/sync/sync_service.dart` — экспорт только `shared`-записей, импорт в одной SQLite-транзакции, идемпотентность, жёсткая ошибка `MissingSyncKeyException` без ключа, проверка `pairId`/`protocolVersion`, отклонение `private`-записей из чужого пакета, обновление партнёра до транзакции и оборачивание ошибок payload в `InvalidSyncPackageException`.
+- `lib/core/sync/sync_share_channel.dart` — единственный канал синхронизации MVP: зашифрованный файл `.couplepkg` через системный share-sheet `share_plus`.
+- `lib/core/pairing/pairing_models.dart` — формат `coupleapp://pair?...` (QR и копируемый LDR-код), генерация/валидация 256-битного ключа.
+- `lib/core/pairing/pairing_store.dart` — `SecurePairingStore` поверх `flutter_secure_storage` (ключ никогда не пишется в SQLite), строгая валидация повреждённой identity без `TypeError`/`FormatException`, и `InMemoryPairingStore` для тестов.
+- `lib/core/pairing/pairing_service.dart` — создание приглашения, принятие кода, хранение и очистка секрета пары.
+- `lib/features/pairing/pairing_qr_view.dart` — виджет QR-кода и копируемого LDR-кода.
+- `lib/features/pairing/pairing_scanner_view.dart` — сканер QR-кода через `mobile_scanner` с освобождением контроллера.
+- `lib/core/theme/app_tokens.dart` — семантические токены `AppColors` (Light/Dark), градиенты, автоматический контрастный scrim `contrastScrimFor`, спейсинг/радиусы.
+- `lib/core/theme/app_theme.dart` — темы Material 3 Expressive Light/Dark, `ThemeExtension<AppColors>` и contrast-safe `InputDecorationThemeData` для всех состояний полей ввода.
+- `lib/shared/widgets/gradient_card.dart` — `GradientCard`: скругление 24, автоконтрастный scrim, пружинное сжатие 0.97, Hero и семантика.
+- `lib/shared/widgets/swipe_deck.dart` — `SwipeDeck`: три слоя карточек, наклон ±12°, передача velocity в пружину, 3D-переворот ответа/партнёра, reduce-motion cross-fade.
+- `lib/shared/widgets/battery_gauge.dart` — `BatteryGauge`: плавная заливка CustomPainter в `RepaintBoundary`, интерполяция терракота→мёд→шалфей, тап/перетаскивание, `onChangeEnd`, хаптика на порогах.
+- `lib/shared/widgets/ring_timer.dart` — `RingTimer`: дуга таймера в `RepaintBoundary`, пресеты 6с/20с/20м, пульсирующий ореол с отключением по reduce motion.
+- `lib/shared/widgets/growth_tree.dart` — `GrowthTreeView`: 5 стадий Дерева тепла, плавные переходы, ограниченное конфетти, семантика.
+- `lib/shared/widgets/empty_state.dart` — `EmptyState`: тёплая иллюстрация, поддержка и одна целевая кнопка.
+- `lib/app/app_controller.dart` — единый `ChangeNotifier`-контроллер Волны 1: онбординг, благодарности/отклики/удаление, ответы Карты любви, батарейка дня, важные даты, напоминания, сопряжение, экспорт/импорт, личный бэкап, настройки; ошибки чтения pairing изолируются в `pairingError` без блокировки локальных данных.
+- `lib/app/app_dependencies.dart`, `app_scope.dart`, `app_routes.dart`, `view_models.dart` — сборка зависимостей и in-memory тестового контура, `InheritedNotifier`-скоуп, именованные маршруты, разбор `SyncRecord` в UI-модели.
+- `lib/app/couple_app.dart` — корневой `CoupleApp`: выбор онбординга/оболочки, `MotionLifecycle` и `MediaQuery.disableAnimations`, нижняя навигация из 4 вкладок (`Сегодня`, `Карта`, `Даты`, `Пара`) с `PopScope`-возвратом на «Сегодня» по системной кнопке «Назад».
+- `lib/core/profile/profile_models.dart`, `profile_store.dart` — профиль (`RelationshipStage`, валидация имени 2–40, флаг дисклеймера) и secure/in-memory хранилище.
+- `lib/core/preferences/app_preferences.dart` — настройки темы, анимаций и вибрации в защищённом хранилище.
+- `lib/core/dates/date_math.dart` — локальные календарные операции, хранение даты в UTC-полдень, ежегодный перенос, счётчик дней.
+- `lib/core/reminders/local_reminder_scheduler.dart` — планировщик локальных напоминаний с учётом часового пояса (напоминание в 09:00 за N дней до даты, due/upcoming).
+- `lib/core/rewards/growth_stage.dart` — пороги 0/4/10/18/30 некарающих стадий роста и следующая цель.
+- `lib/core/sync/personal_backup.dart` — личный бэкап с приватными записями: PBKDF2-HMAC-SHA256 (120 000 итераций, 16-байтовая соль) + AES-256-GCM, отдельный пароль пользователя, проверка метаданных (`protocolVersion`, `pairId=personal-backup`, `senderMemberId=local`) до транзакции.
+- `lib/features/onboarding/onboarding_screen.dart` — 3 шага онбординга: имя, этап отношений, обязательные дисклеймер/приватность и согласие.
+- `lib/features/home/ambient_header.dart` — живая амбиентная шапка (`CustomPainter` в `RepaintBoundary`, три размытых пятна, время суток + батарейка, статичный кадр и остановка тикера при reduce motion/фоне).
+- `lib/features/home/home_screen.dart` — «Сегодня»: шапка, баннер непарности, Дерево тепла, батарейки свои/партнёра, быстрая благодарность с «Только для меня», лента-превью/`EmptyState`, ближайшая дата, напоминания.
+- `lib/features/gratitude/gratitude_journal_screen.dart` — дневник благодарностей с фильтрами Все/Мои/Партнёра, откликами и удалением.
+- `lib/features/love_maps/love_map_questions.dart`, `love_maps_screen.dart` — банк вопросов и экран «Карта любви» на `SwipeDeck` с bottom sheet ответа, скрытым ответом партнёра до своего и 3D-сравнением.
+- `lib/features/dates/important_dates_screen.dart` — важные даты: список, обратный отсчёт, добавление/редактирование/удаление, выбор напоминания, блок due/upcoming.
+- `lib/features/pair_sync/pair_sync_screen.dart` — «Пара и синк»: согласие и QR/LDR-приглашение, ввод/сканер кода, отвязка, экспорт/шаринг и импорт зашифрованного пакета с отчётом и понятными ошибками, личный бэкап, настройки.
+- `lib/shared/utils/formatters.dart` — форматирование дат, обратного отсчёта, смещения напоминаний.
+- `android/app/src/main/AndroidManifest.xml`, `android/app/build.gradle.kts`, `android/app/src/main/kotlin/com/coupleapp/vmeste/MainActivity.kt` — пользовательское имя «Вместе», `applicationId`/`namespace` `com.coupleapp.vmeste`, отключён Android backup (`allowBackup=false`, `fullBackupContent=false`), release-подпись требует отдельного keystore перед публикацией.
+- `test/phase04/app_controller_test.dart`, `date_and_reminder_test.dart`, `widget_flow_test.dart` — unit/widget-покрытие Волны 1: онбординг, благодарности, батарейка, Карта любви, даты, напоминания, стадии роста, сопряжение, жёсткие ошибки синка, личный бэкап, настройки и UI-потоки.
+- `test/phase07/audit_fixes_test.dart` — регрессии фазы 07: повреждённые pairing identity/профиль не блокируют запуск, отклонение невалидных payload с атомарным импортом, проверка метаданных личного бэкапа, контраст семантических токенов обеих тем.
+- `test/accessibility/phase07_a11y_test.dart` — контраст/tap targets состояний напоминания и успешного бэкапа в Light и Dark темах (включая сфокусированные поля ввода).
+- `test/phase07/navigation_test.dart` — возврат системной кнопкой «Назад» с вторичной вкладки на «Сегодня».
+- `test/accessibility/phase04_a11y_test.dart` — контраст/tap targets всех экранов Волны 1, 200% шрифт без overflow, reduce motion и отсутствие оставшихся тикеров.
+- `test/accessibility/phase05_a11y_lifecycle_test.dart` — disableAnimations на всех 6 экранах Волны 1, остановка амбиентного тикера в фоне/возобновление, освобождение `AnimationController` и `MotionSpringController` при размонтировании.
+- `test/goldens/widgets_golden_test.dart`, `home_golden_test.dart` — golden-тесты общих виджетов и главного экрана в Light/Dark.
+- `test/helpers/app_test_helpers.dart` — in-memory drift-стенд, фиксируемые часы, seed профиля/настроек/секрета пары и обёртки `pumpScreen`/`pumpCoupleApp`.
+- `build.yaml` — опция drift `store_date_time_values_as_text` для сохранения микросекунд UTC.
+- `test/sync/offline_gap_3_weeks_test.dart` — тест «offline gap 3 weeks»: 21 день независимых правок и удалений на двух устройствах, сходимость, tombstones, приватность, идемпотентный повторный импорт.
+- `test/sync/sync_crypto_and_security_test.dart` — round-trip AES-256-GCM, случайные nonce, подмена/wrong key, жёсткая ошибка при отсутствии ключа.
+- `test/sync/merge_and_idempotency_test.dart` — правила детерминированного слияния, tie-breaker, tombstone, все 4 типа сущностей, отклонение private/чужого pairId/версии.
+- `test/pairing/pairing_test.dart` — генерация и разбор QR/LDR-кода, принятие приглашения, невалидные коды, unpair.
+- `test/sync/sync_test_helpers.dart` — две изолированные in-memory drift-БД для моделирования двух устройств.
+- `test/widget_test.dart` — smoke/widget-проверка интерактивного spike-экрана.
+- `test/accessibility/spike_accessibility_test.dart` — проверки контраста, tap targets, reduce motion и масштаба шрифта 200%.
+- `pubspec.yaml` — зависимости, добавленные через `flutter pub add`: `motor`, `flutter_animate`, `material_ui`, `drift`, `drift_flutter`, `cryptography`, `flutter_secure_storage`, `share_plus`, `qr_flutter`, `mobile_scanner`, `uuid`, `path_provider`; dev: `drift_dev`, `build_runner`.
+- `scripts/verify-task.sh` — штатная проверка форматирования, анализа, тестов и условий выбранной фазы, окончания строк LF; при запуске под WSL перезапускается через Git Bash, чтобы использовать Windows Flutter SDK без CRLF-ошибок его sh-обёрток.
+- `.gitattributes` — правило `*.sh text eol=lf`, защищающее Bash-скрипты от CRLF при checkout на Windows.
+
+## Decisions (пополняется после grillme и в ходе фаз)
+
+- Семь решений предпроектного интервью зафиксированы в `docs/DECISIONS.md`.
+- Для Фазы 01 выбран стек `motor` + `flutter_animate` поверх Material 3 Expressive.
+- Spike использует Material библиотеку из установленного Flutter 3.50.3 по импорту `package:material_ui/material_ui.dart`.
+- Фаза 02: БД на `drift` + `drift_flutter`; шифрование пакета `cryptography` (`AesGcm.with256bits()`, nonce 12 байт, MAC 16 байт); ключ хранится только в `flutter_secure_storage`; QR-код через `qr_flutter`, сканирование через `mobile_scanner`; единственный канал синхронизации — системный share-sheet `share_plus` с файлом `.couplepkg` (решение 2 из `docs/DECISIONS.md`).
+- `custom_lint` удалён через `flutter pub remove` (не использовался и требовал analyzer ^8, несовместимый с `drift_dev` 2.36 / analyzer 14); `build_runner` обновлён через `flutter pub add --dev build_runner` до 2.17.2.
+- `sqlite3` 3.9.3 (native assets через `drift_flutter`) работает в `flutter test` без ручной установки DLL; `flutter build apk --debug` успешно собирает проект с `mobile_scanner` и `flutter_secure_storage`.
+
+## Проверки фазы 01
+
+- [x] Прочитаны AGENTS.md, DECISIONS.md, BLUEPRINT.md и STATE.md.
+- [x] Проверен локальный стабильный Flutter 3.50.3, Dart 3.14.3 и импорт Material по исходнику SDK и анализатору.
+- [x] Через Context7 повторно проверены Motor и flutter_animate. Отдельные версии Motor 2.0.0 и Flutter 3.50.3 не индексированы, возвращена актуальная документация. Рекомендация импорта material_ui также найдена в документации Flutter и подтверждена исходником локального SDK.
+- [x] Через `flutter pub add` установлены motor 2.0.0, flutter_animate 4.5.2 и прямая зависимость material_ui 1.14.0. Существующие остальные зависимости сохранены. Новые пакеты синхронизации и БД оставлены фазе 02.
+- [x] Реализован демонстрационный экран. Кнопка переключает размер иллюстрации, данные и награды не начисляются и не сохраняются.
+- [x] Токены Motion соответствуют числам BLUEPRINT, эффекты появления ограничены первыми шестью элементами с шагом 40 мс, reduce motion отключает анимации, MotionLifecycle выключает тикеры вне resumed.
+- [x] `dart format lib test` — без изменений при заключительном запуске.
+- [x] `dart analyze` — No issues found.
+- [x] `flutter test` — 5 тестов пройдено, заключительный запуск без предупреждений. Проверены пружина и смена направления, параметры физики, фон/размонтирование, контраст, tap targets, шрифт 200% и reduce motion.
+- [x] `flutter build apk --debug` — успешная повторная Android-сборка итогового исходного кода. Артефакт `build/app/outputs/flutter-apk/app-debug.apk`.
+- [x] Прочитана `.autopilot/last_diag.txt` попытки 1. Устранена конкретная ошибка `set: pipefail\r: invalid option name` нормализацией `scripts/verify-task.sh` в LF. В `.gitattributes` закреплены LF для `*.sh`.
+- [x] Штатный `scripts/verify-task.sh 01-core-and-ui-spike` успешно выполнен через `C:/Program Files/Git/bin/bash.exe`, включая повторный запуск после `flutter pub add motor flutter_animate material_ui`. Код завершения 0, форматирование без изменений, анализ без замечаний, 5 тестов пройдены.
+
+- [x] Контрольный прогон попытки 1/3: `flutter --version` — Flutter 3.50.3 / Dart 3.14.3; импорт Material подтверждён (`material_ui`); `flutter pub add motor flutter_animate material_ui` — зависимости актуальны; `scripts/verify-task.sh 01-core-and-ui-spike` — OK; `flutter build apk --debug` — успешная сборка; `dart analyze` — без замечаний; `flutter test` — 5 тестов пройдено.
+- [x] Попытка 2/3: прочитана `.autopilot/last_diag.txt`; конкретная ошибка `shared.sh: line 5: $'\r': command not found` воспроизведена под системным WSL `bash` и устранена автоматическим делегированием `scripts/verify-task.sh` в Git Bash. `flutter --version` — Flutter 3.50.3 / Dart 3.14.3; Context7 подтвердил API `motor`, `flutter_animate` и импорт `package:material_ui/material_ui.dart`; `flutter pub add motor flutter_animate material_ui` — зависимости актуальны; `bash scripts/verify-task.sh 01-core-and-ui-spike` — OK (WSL и Git Bash); `dart analyze` — без замечаний; `flutter test` — 5 тестов пройдено; `flutter build apk --debug` — успешная сборка.
+
+Фаза выполнялась в корневом приложении `couple_app`. Вложенный шаблон `love_map_app` сохранён без изменений. Проверки на физических устройствах, FPS и golden-тесты в этой фазе не выполнялись.
+
+## Проверки фазы 02
+
+- [x] Прочитаны `AGENTS.md`, `docs/DECISIONS.md`, `docs/BLUEPRINT.md`, `docs/STATE.md`, `prompts/phases.json`, `scripts/verify-task.sh`; `.autopilot/last_diag.txt` отсутствовал.
+- [x] Через `flutter pub add` добавлены `drift`, `drift_flutter`, `cryptography`, `flutter_secure_storage`, `share_plus`, `qr_flutter`, `mobile_scanner`, `uuid`, `path_provider`; dev: `drift_dev`; обновлён `build_runner` через `flutter pub add --dev`.
+- [x] Через Context7 проверены API `drift`/`drift_flutter` (tables, `driftDatabase`, `NativeDatabase.memory()`), `cryptography` (`AesGcm.with256bits()`, `SecretBox`), `flutter_secure_storage`, `share_plus` (`SharePlus.instance.share(ShareParams(files: ...))`), `mobile_scanner` и `qr_flutter`.
+- [x] Сгенерирован `lib/core/db/app_database.g.dart` командой `dart run build_runner build`.
+- [x] Реализованы drift-БД, репозиторий, AES-256-GCM конверт, детерминированное слияние с tombstones, идемпотентный импорт в транзакции, жёсткая ошибка при отсутствии ключа, фильтрация `private`-записей на экспорте и импорте, QR/LDR-сопряжение и единственный канал `share_plus`.
+- [x] Добавлены тесты `offline gap 3 weeks` / `21 days` / `tombstone` / `private`, криптографии, отсутствия ключа, слияния и QR-сопряжения. Всего 31 тест, все проходят.
+- [x] `dart format lib test` — без изменений; `dart analyze` — No issues found.
+- [x] `bash scripts/verify-task.sh 02-single-channel-sync` — OK: форматирование, анализатор, все 31 тест и фильтр по имени (5 тестов) пройдены.
+- [x] `flutter build apk --debug` — успешная Android-сборка с новыми плагинами; артефакт `build/app/outputs/flutter-apk/app-debug.apk`.
+- [x] В `android/app/src/main/AndroidManifest.xml` добавлено разрешение `CAMERA` для `mobile_scanner`; `minSdk` остаётся `flutter.minSdkVersion` (установленный Flutter задаёт значение >= 23, требуемого плагином).
+
+Фаза 02 выполнялась в корневом приложении `couple_app`; вложенный шаблон `love_map_app` не изменялся. Проверки на физических устройствах, FPS и golden-тесты в этой фазе не выполнялись.
+
+## Проверки фазы 04
+
+- [x] Прочитаны `AGENTS.md`, `docs/DECISIONS.md`, `docs/BLUEPRINT.md`, `docs/STATE.md`; скоуп ограничен функциями Волны 1 из BLUEPRINT.
+- [x] Реализованы экраны Волны 1 на дизайн-токенах, фасаде `Motion` и 6 общих виджетах: онбординг с обязательными дисклеймером/приватностью и согласием, «Сегодня» с амбиентной шапкой, Деревом тепла, «Батарейкой дня», быстрой благодарностью и ближайшей датой, «Карта любви» на `SwipeDeck`, дневник благодарностей с фильтрами и откликами, важные даты с напоминаниями, «Пара и синк» с QR/LDR-сопряжением, экспортом/импортом `.couplepkg`, личным бэкапом и настройками.
+- [x] Локальные напоминания реализованы без стороннего плагина уведомлений: чистый Dart-планировщик с учётом часового пояса (09:00 за N дней, ежегодный перенос) и блоком due/upcoming в интерфейсе. Личный бэкап шифруется отдельным паролем: PBKDF2-HMAC-SHA256 (120 000 итераций, 16-байтовая соль) + AES-256-GCM.
+- [x] Очки Дерева тепла вычисляются проекцией по уникальным живым shared-сущностям: приватные записи не участвуют, редактирование и повторный импорт не накручивают баллы; стадии 0/4/10/18/30 без штрафов.
+- [x] Добавлены unit/widget-тесты (`test/phase04/`), тесты доступности всех экранов Волны 1 (`test/accessibility/phase04_a11y_test.dart`) и golden-тесты главного экрана Light/Dark (`test/goldens/home_golden_test.dart`).
+- [x] `dart format lib test` — без изменений; `dart analyze` — No issues found.
+- [x] `flutter test` — 99 тестов пройдено.
+- [x] `bash scripts/verify-task.sh 04-mvp-core-features` — OK: форматирование, анализатор, все 99 тестов и accessibility-прогон.
+
+Фаза 04 выполнялась в корневом приложении `couple_app`; вложенный шаблон `love_map_app` не изменялся. Проверки на физических устройствах и FPS относятся к фазе 05.
+
+## Проверки фазы 05
+
+- [x] Расширено покрытие `test/accessibility/` на все экраны Волны 1: `ensureSemantics`, `textContrastGuideline`, `labeledTapTargetGuideline`, `androidTapTargetGuideline`, `TextScaler.linear(2.0)` без overflow и `disableAnimations` (включая статичный рендер и отсутствие оставшихся тикеров после размонтирования).
+- [x] Добавлены тесты жизненного цикла тикеров: амбиентная шапка «Сегодня» останавливает `AnimationController` в `inactive`/`hidden`/`paused`, возобновляет в `resumed` и освобождает ресурсы при unmount; `RingTimer` освобождает `AnimationController` при unmount.
+- [x] Повторно прогнан тест 3-недельного офлайн-разрыва (`offline gap 3 weeks`, 21 день независимых правок и удалений на двух устройствах): сходимость, tombstones, приватность, идемпотентный повторный импорт.
+- [x] `dart format lib test` — без изменений; `dart analyze` — No issues found.
+- [x] `flutter test` — 107 тестов пройдено.
+- [x] `bash scripts/verify-task.sh 05-a11y-offline-qa` — OK: форматирование, анализатор, 107 тестов, 31 accessibility-тест, 12 golden-тестов и 1 тест офлайн-разрыва.
+
+Фаза 05 выполнялась в корневом приложении `couple_app`; вложенный шаблон `love_map_app` не изменялся. Проверки FPS на физических устройствах остаются для финальной приёмки.
+
+## Проверки фазы 06
+
+- [x] Проведён строго read-only аудит `lib/`, `test/`, `android/`, `docs/` без изменения исходного кода приложения.
+- [x] Создан `docs/AUDIT.md`: ID `D-01`…`D-09` (P0 — 0, P1 — 4, P2 — 5), статусы `[ПОДТВЕРЖДЕНО СБОРКОЙ]` и `[ПРОВЕРИТЬ ЛОКАЛЬНО]`, счётчики совпадают с числом записей.
+- [x] Ключевые находки P1: повреждённая identity пары (D-01) и профиль (D-02) могут блокировать запуск; импорт не валидирует доменные поля payload (D-03); недостаточный контраст акцентного текста в Light-теме (D-04).
+- [x] Зафиксированы сильные стороны: AES-256-GCM без plaintext-fallback, единый канал `.couplepkg`, private-фильтрация, детерминированное слияние/tombstones, идемпотентность, проекция очков, Motion/reduce-motion/тикеры/RepaintBoundary, 200% масштаб текста.
+- [x] `bash scripts/verify-task.sh 06-audit-readonly` — OK: форматирование без изменений, `dart analyze` без замечаний, 107 тестов пройдено.
+- [ ] Ручные проверки на устройстве (камера, share-sheet, FPS, Android backup, физический 2-устройственный гейт) отмечены в `docs/AUDIT.md` как `[ПРОВЕРИТЬ ЛОКАЛЬНО]`.
+
+Фаза 06 выполнялась в корневом приложении `couple_app`; исходники приложения и вложенный шаблон `love_map_app` не изменялись.
+
+## Проверки фазы 07
+
+- [x] Исправлены все P0/P1 из `docs/AUDIT.md` (P0 — 0, P1 — 4) и P2 D-05…D-09:
+  - **D-01:** `SecurePairingStore.read()` валидирует JSON/типы и преобразует любое повреждение identity в `MissingSyncKeyException`; `AppController.initialize()` изолирует ошибку pairing в `pairingError` и не блокирует запуск приложения.
+  - **D-02:** `UserProfile.fromJson()` не использует небезопасный `as String?`, а `SecureProfileStore.read()` при любом повреждении возвращает `null` (безопасный повтор онбординга вместо `initializationError`).
+  - **D-03:** `SyncRepository.write()` централизованно валидирует доменные поля (`level` 0..100, `reminderDaysBefore` -1..365, непустые/ограниченные строки, диапазон дат, ID/authorId/schemaVersion); `InvalidSyncRecordException` оборачивается в `InvalidSyncPackageException`/`PersonalBackupException`, транзакция откатывается атомарно.
+  - **D-04:** убраны неконтрастные акцентные текстовые цвета (`okStyle`, напоминание на «Сегодня»); добавлен `InputDecorationThemeData` с ink-цветами для label/floating/helper/hint во всех состояниях (включая фокус).
+  - **D-05:** `PersonalBackupService.restoreBackup()` проверяет `protocolVersion`, `pairId=personal-backup`, `senderMemberId=local` до записи в БД.
+  - **D-06:** обновление `partnerMemberId`/`partnerDisplayName` выполняется до SQLite-транзакции импорта, чтобы ошибка secure storage не давала ложный частичный успех.
+  - **D-07:** `AppShell` использует `PopScope`: системная «Назад» на вторичной вкладке возвращает на «Сегодня».
+  - **D-08:** `android:label="Вместе"`, `applicationId`/`namespace` `com.coupleapp.vmeste`, `MainActivity.kt` перенесён, отключён Android backup (`allowBackup=false`, `fullBackupContent=false`), release-подпись задокументирована как требующая отдельного keystore.
+  - **D-09:** добавлены a11y-тесты Light/Dark для due-напоминания и успешного бэкапа (с фокусом поля ввода), а также регрессионные тесты `test/phase07/`.
+- [x] `dart format lib test` — без изменений; `dart analyze` — No issues found.
+- [x] `flutter test` — 119 тестов пройдено (включая 35 accessibility и 12 golden).
+- [x] `bash scripts/verify-task.sh 07-fix-and-mvp-release` — `=== [VERIFY OK] ===`: 119 тестов, accessibility, goldens, успешная Android debug-сборка.
+- [x] APK: `build/app/outputs/flutter-apk/app-debug.apk`.
+- [ ] Ручные проверки на физическом устройстве из `docs/AUDIT.md` (`[ПРОВЕРИТЬ ЛОКАЛЬНО]`: QR-камера, share-sheet, FPS, Android backup, физический 2-устройственный гейт).
+
+Фаза 07 выполнялась в корневом приложении `couple_app`; вложенный шаблон `love_map_app` не изменялся.
+
+## Blockers
+
+- Активных блокеров фазы 07 нет. Замечание WSL/CRLF фазы 01 остаётся закрытым: `scripts/verify-task.sh` успешно выполняется через WSL `bash` и напрямую через Git Bash.

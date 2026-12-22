@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.app.couple_app"
+    namespace = "com.coupleapp.vmeste"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,10 +15,10 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.app.couple_app"
+        applicationId = "com.coupleapp.vmeste"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
+        // Flutter's default minSdk satisfies mobile_scanner's API 23.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
@@ -31,8 +31,8 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
+            // Local release builds use debug keys; configure a dedicated
+            // release keystore before publishing the MVP.
             signingConfig = signingConfigs.getByName("debug")
         }
     }

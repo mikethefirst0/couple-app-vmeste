@@ -46,3 +46,14 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+.autopilot/
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.jks
+android/key.properties
+build/
+.dart_tool/
