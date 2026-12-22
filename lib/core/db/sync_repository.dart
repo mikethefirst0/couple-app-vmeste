@@ -17,6 +17,15 @@ class SyncRepository {
   final Uuid _uuid;
   final DateTime Function() _now;
 
+  static const int _maxIdLength = 128;
+  static const int _maxGratitudeLength = 280;
+  static const int _maxReactionLength = 280;
+  static const int _maxQuestionIdLength = 128;
+  static const int _maxAnswerLength = 300;
+  static const int _maxNoteLength = 280;
+  static const int _maxTitleLength = 60;
+  static const int _maxReminderDaysBefore = 365;
+
   Future<List<SyncRecord>> allRecords({bool includePrivate = true}) async {
     final records = <SyncRecord>[
       ...(await _db.select(_db.gratitudeEntries).get()).map(_mapGratitude),
@@ -62,6 +71,7 @@ class SyncRepository {
   }
 
   Future<void> write(SyncRecord record) async {
+    _validateCommonFields(record);
     final updatedAt = record.updatedAtUtc.toUtc();
     final deletedAt = record.deletedAtUtc?.toUtc();
     final visibility = record.visibility.name;
@@ -78,9 +88,17 @@ class SyncRepository {
                 deletedAtUtc: Value(deletedAt),
                 visibility: Value(visibility),
                 schemaVersion: Value(record.schemaVersion),
-                body: _requiredString(record.data, 'text'),
+                body: _requiredBoundedString(
+                  record.data,
+                  'text',
+                  _maxGratitudeLength,
+                ),
                 partnerReaction: Value(
-                  _optionalString(record.data, 'reaction'),
+                  _optionalBoundedString(
+                    record.data,
+                    'reaction',
+                    _maxReactionLength,
+                  ),
                 ),
                 createdAtUtc: _requiredDate(record.data, 'createdAtUtc'),
               ),
@@ -96,8 +114,16 @@ class SyncRepository {
                 deletedAtUtc: Value(deletedAt),
                 visibility: Value(visibility),
                 schemaVersion: Value(record.schemaVersion),
-                questionId: _requiredString(record.data, 'questionId'),
-                answer: _requiredString(record.data, 'answer'),
+                questionId: _requiredBoundedString(
+                  record.data,
+                  'questionId',
+                  _maxQuestionIdLength,
+                ),
+                answer: _requiredBoundedString(
+                  record.data,
+                  'answer',
+                  _maxAnswerLength,
+                ),
                 createdAtUtc: _requiredDate(record.data, 'createdAtUtc'),
               ),
             );
@@ -112,12 +138,26 @@ class SyncRepository {
                 deletedAtUtc: Value(deletedAt),
                 visibility: Value(visibility),
                 schemaVersion: Value(record.schemaVersion),
-                level: _requiredInt(record.data, 'level'),
-                note: Value(_optionalString(record.data, 'note')),
+                level: _requiredIntInRange(record.data, 'level', 0, 100),
+                note: Value(
+                  _optionalBoundedString(record.data, 'note', _maxNoteLength),
+                ),
                 loggedAtUtc: _requiredDate(record.data, 'loggedAtUtc'),
               ),
             );
       case SyncEntityTypes.importantDate:
+        final dateUtc = _requiredDate(record.data, 'dateUtc');
+        if (dateUtc.year < 1900 || dateUtc.year > 2200) {
+          throw const InvalidSyncRecordException(
+            'Date is outside the supported range',
+          );
+        }
+        final reminder = _optionalInt(record.data, 'reminderDaysBefore') ?? 0;
+        if (reminder < -1 || reminder > _maxReminderDaysBefore) {
+          throw const InvalidSyncRecordException(
+            'Invalid "reminderDaysBefore"',
+          );
+        }
         await _db
             .into(_db.importantDates)
             .insertOnConflictUpdate(
@@ -128,11 +168,13 @@ class SyncRepository {
                 deletedAtUtc: Value(deletedAt),
                 visibility: Value(visibility),
                 schemaVersion: Value(record.schemaVersion),
-                title: _requiredString(record.data, 'title'),
-                dateUtc: _requiredDate(record.data, 'dateUtc'),
-                reminderDaysBefore: Value(
-                  _optionalInt(record.data, 'reminderDaysBefore') ?? 0,
+                title: _requiredBoundedString(
+                  record.data,
+                  'title',
+                  _maxTitleLength,
                 ),
+                dateUtc: dateUtc,
+                reminderDaysBefore: Value(reminder),
                 createdAtUtc: _requiredDate(record.data, 'createdAtUtc'),
               ),
             );
@@ -356,6 +398,60 @@ class SyncRepository {
     return raw == RecordVisibility.private.name
         ? RecordVisibility.private
         : RecordVisibility.shared;
+  }
+
+  void _validateCommonFields(SyncRecord record) {
+    if (!SyncEntityTypes.all.contains(record.entityType)) {
+      throw InvalidSyncRecordException(
+        'Unknown entityType: ${record.entityType}',
+      );
+    }
+    if (record.id.isEmpty || record.id.length > _maxIdLength) {
+      throw const InvalidSyncRecordException('Invalid "id"');
+    }
+    if (record.authorId.isEmpty || record.authorId.length > _maxIdLength) {
+      throw const InvalidSyncRecordException('Invalid "authorId"');
+    }
+    if (record.schemaVersion < 1) {
+      throw const InvalidSyncRecordException('Invalid "schemaVersion"');
+    }
+  }
+
+  String _requiredBoundedString(
+    Map<String, Object?> data,
+    String key,
+    int maxLength,
+  ) {
+    final value = _requiredString(data, key);
+    if (value.trim().isEmpty || value.length > maxLength) {
+      throw InvalidSyncRecordException('Invalid "$key"');
+    }
+    return value;
+  }
+
+  String? _optionalBoundedString(
+    Map<String, Object?> data,
+    String key,
+    int maxLength,
+  ) {
+    final value = _optionalString(data, key);
+    if (value != null && value.length > maxLength) {
+      throw InvalidSyncRecordException('Invalid "$key"');
+    }
+    return value;
+  }
+
+  int _requiredIntInRange(
+    Map<String, Object?> data,
+    String key,
+    int min,
+    int max,
+  ) {
+    final value = _requiredInt(data, key);
+    if (value < min || value > max) {
+      throw InvalidSyncRecordException('Invalid "$key"');
+    }
+    return value;
   }
 
   String _requiredString(Map<String, Object?> data, String key) {

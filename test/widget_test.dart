@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('spring moves and reverses without resetting', (tester) async {
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(const MyApp(home: MotionSpikeScreen()));
     await tester.pumpAndSettle();
     final tree = find.byIcon(Icons.park_rounded);
     final initialSize = tester.getRect(tree).width;
@@ -26,7 +26,7 @@ void main() {
     tester,
   ) async {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(const MyApp(home: MotionSpikeScreen()));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Проверить пружину'));
     await tester.pump();

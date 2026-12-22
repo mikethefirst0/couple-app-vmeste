@@ -48,12 +48,20 @@ class SecurePairingStore implements PairingStore {
       );
     }
 
-    final dynamic identity = jsonDecode(identityRaw);
-    if (identity is! Map) {
+    final Object? decodedIdentity;
+    try {
+      decodedIdentity = jsonDecode(identityRaw);
+    } on FormatException {
+      throw const MissingSyncKeyException(
+        'Stored pairing identity is corrupted.',
+      );
+    }
+    if (decodedIdentity is! Map) {
       throw const MissingSyncKeyException(
         'Stored pairing identity is invalid.',
       );
     }
+    final identity = decodedIdentity;
     final pairId = identity['pairId'];
     final memberId = identity['memberId'];
     if (pairId is! String ||
@@ -65,12 +73,23 @@ class SecurePairingStore implements PairingStore {
       );
     }
 
+    String? optionalString(String key) {
+      final value = identity[key];
+      if (value == null) return null;
+      if (value is! String) {
+        throw const MissingSyncKeyException(
+          'Stored pairing identity is invalid.',
+        );
+      }
+      return value;
+    }
+
     return PairingSecret(
       pairId: pairId,
       memberId: memberId,
-      displayName: identity['displayName'] as String?,
-      partnerMemberId: identity['partnerMemberId'] as String?,
-      partnerDisplayName: identity['partnerDisplayName'] as String?,
+      displayName: optionalString('displayName'),
+      partnerMemberId: optionalString('partnerMemberId'),
+      partnerDisplayName: optionalString('partnerDisplayName'),
       keyBytes: List.unmodifiable(keyBytes),
     );
   }

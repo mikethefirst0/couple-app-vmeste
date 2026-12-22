@@ -77,9 +77,14 @@ class SyncService {
     if (decoded is! Map) {
       throw const InvalidSyncPackageException('Package must be an object');
     }
-    final package = SyncPackage.fromJson(
-      decoded.map((key, value) => MapEntry(key.toString(), value)),
-    );
+    final SyncPackage package;
+    try {
+      package = SyncPackage.fromJson(
+        decoded.map((key, value) => MapEntry(key.toString(), value)),
+      );
+    } on InvalidSyncRecordException catch (error) {
+      throw InvalidSyncPackageException(error.message);
+    }
     if (package.protocolVersion != syncProtocolVersion) {
       throw InvalidSyncPackageException(
         'Unsupported protocol version: ${package.protocolVersion}',
@@ -89,45 +94,8 @@ class SyncService {
       throw const InvalidSyncPackageException('Package pairId mismatch');
     }
 
-    final report = await _db.transaction(() async {
-      var added = 0;
-      var updated = 0;
-      var skipped = 0;
-      var skippedPrivate = 0;
-
-      for (final incoming in package.records) {
-        // Defence in depth: a malformed peer package must not inject private
-        // records into this device.
-        if (incoming.visibility == RecordVisibility.private) {
-          skippedPrivate++;
-          continue;
-        }
-        if (!SyncEntityTypes.all.contains(incoming.entityType)) {
-          skipped++;
-          continue;
-        }
-
-        final local = await repository.find(incoming.entityType, incoming.id);
-        switch (resolver.decide(incoming: incoming, local: local)) {
-          case MergeOutcome.added:
-            await repository.write(incoming);
-            added++;
-          case MergeOutcome.updated:
-            await repository.write(incoming);
-            updated++;
-          case MergeOutcome.skipped:
-            skipped++;
-        }
-      }
-
-      return ImportReport(
-        added: added,
-        updated: updated,
-        skipped: skipped,
-        skippedPrivate: skippedPrivate,
-      );
-    });
-
+    // Persist learned partner metadata before touching the database so a
+    // secure-storage failure cannot report an error after a committed import.
     if (secret.partnerMemberId == null &&
         package.senderMemberId != secret.memberId) {
       await pairingStore.write(
@@ -136,6 +104,50 @@ class SyncService {
           partnerDisplayName: package.senderDisplayName,
         ),
       );
+    }
+
+    final ImportReport report;
+    try {
+      report = await _db.transaction(() async {
+        var added = 0;
+        var updated = 0;
+        var skipped = 0;
+        var skippedPrivate = 0;
+
+        for (final incoming in package.records) {
+          // Defence in depth: a malformed peer package must not inject private
+          // records into this device.
+          if (incoming.visibility == RecordVisibility.private) {
+            skippedPrivate++;
+            continue;
+          }
+          if (!SyncEntityTypes.all.contains(incoming.entityType)) {
+            skipped++;
+            continue;
+          }
+
+          final local = await repository.find(incoming.entityType, incoming.id);
+          switch (resolver.decide(incoming: incoming, local: local)) {
+            case MergeOutcome.added:
+              await repository.write(incoming);
+              added++;
+            case MergeOutcome.updated:
+              await repository.write(incoming);
+              updated++;
+            case MergeOutcome.skipped:
+              skipped++;
+          }
+        }
+
+        return ImportReport(
+          added: added,
+          updated: updated,
+          skipped: skipped,
+          skippedPrivate: skippedPrivate,
+        );
+      });
+    } on InvalidSyncRecordException catch (error) {
+      throw InvalidSyncPackageException(error.message);
     }
 
     return report;

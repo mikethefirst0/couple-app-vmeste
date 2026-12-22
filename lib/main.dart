@@ -1,28 +1,35 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app/app_controller.dart';
+import 'app/app_dependencies.dart';
+import 'app/couple_app.dart';
 import 'core/motion/motion.dart';
+import 'core/theme/app_theme.dart';
 
 void main() => runApp(const MyApp());
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.home, this.controller, this.dependencies});
+
+  /// Legacy spike/preview entry point. When provided, the old MaterialApp shell
+  /// wraps [home]; by default the Wave 1 local-first app is shown.
+  final Widget? home;
+  final AppController? controller;
+  final AppDependencies? dependencies;
 
   @override
   Widget build(BuildContext context) {
-    const terracotta = Color(0xFFC86D51);
-    return MaterialApp(
-      title: 'Вместе',
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: terracotta,
-          surface: const Color(0xFFFAF6F0),
-        ),
-        scaffoldBackgroundColor: const Color(0xFFFAF6F0),
-      ),
-      builder: (context, child) => MotionLifecycle(child: child!),
-      home: const MotionSpikeScreen(),
-    );
+    if (home != null) {
+      return MaterialApp(
+        title: 'Вместе',
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: ThemeMode.system,
+        builder: (context, child) => MotionLifecycle(child: child!),
+        home: home,
+      );
+    }
+    return CoupleApp(controller: controller, dependencies: dependencies);
   }
 }
 
