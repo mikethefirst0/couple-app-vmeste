@@ -143,7 +143,7 @@ echo "=== [VERIFY W2 OK] Task: ${TASK_ID} ==="
     "id": "w2-01-data-model-migration",
     "agent": "build",
     "model": "apiship/gpt-6.3-astra#high",
-    "timeout_sec": 900,
+    "timeout_sec": 3600,
     "verify_cmd": "bash scripts/verify-wave2.sh w2-01-data-model-migration",
     "prompt": "Прочитай AGENTS.md, docs/DECISIONS.md, docs/BLUEPRINT.md, docs/BLUEPRINT_WAVE2.md и docs/STATE.md. Реализуй раздел 2 BLUEPRINT_WAVE2: новые таблицы drift CheckIn, NvcDraft, DateIdea, DateSwipe, DateMatch, SosSession с полями id, createdAtUtc, updatedAtUtc, deletedAtUtc, authorDeviceId, isPrivate; повысь schemaVersion и напиши миграцию с сохранением данных Волны 1. Расширь кодек синхронизации новыми сущностями, исключи из экспорта NvcDraft до sentAtUtc, DateSwipe и SosSession. Тесты: миграция со старой БД, идемпотентный повторный импорт, tombstone, утечка приватных данных, жёсткая ошибка без ключа. Пакеты только через flutter pub add. Обнови docs/STATE.md и docs/DECISIONS.md."
   },
@@ -151,7 +151,7 @@ echo "=== [VERIFY W2 OK] Task: ${TASK_ID} ==="
     "id": "w2-02-daily-checkin",
     "agent": "build",
     "model": "apiship/gpt-6.3-astra#high",
-    "timeout_sec": 900,
+    "timeout_sec": 3600,
     "verify_cmd": "bash scripts/verify-wave2.sh w2-02-daily-checkin",
     "prompt": "Реализуй раздел 3 docs/BLUEPRINT_WAVE2.md: CheckInScreen на токенах и Motion, одна запись на автора и день, переключатель 'Поделиться', карточка 'Вы сегодня' на Главной без числового сравнения партнёров, вклад в Дерево тепла один раз в сутки без штрафов за пропуск. Анимации по таблице раздела 3 с учётом MediaQuery.disableAnimationsOf. Widget-тесты, golden Light и Dark. Обнови docs/STATE.md."
   },
@@ -159,7 +159,7 @@ echo "=== [VERIFY W2 OK] Task: ${TASK_ID} ==="
     "id": "w2-03-nvc-trainer",
     "agent": "build",
     "model": "apiship/gpt-6.3-astra#high",
-    "timeout_sec": 900,
+    "timeout_sec": 3600,
     "verify_cmd": "bash scripts/verify-wave2.sh w2-03-nvc-trainer",
     "prompt": "Реализуй раздел 4 docs/BLUEPRINT_WAVE2.md: NvcTrainerScreen, 4 шага (наблюдение, чувство, потребность, просьба), приватный черновик до явной отправки, мягкая подсветка слов-оценок без блокировки, shared-axis переход между шагами с запасным кроссфейдом при reduce motion. Без очков, таймеров и давящих формулировок. Тесты: приватность черновика, отправка создаёт read-only копию у партнёра, A11y. Обнови docs/STATE.md."
   },
@@ -167,7 +167,7 @@ echo "=== [VERIFY W2 OK] Task: ${TASK_ID} ==="
     "id": "w2-04-sos-mode",
     "agent": "build",
     "model": "apiship/gpt-6.3-astra#high",
-    "timeout_sec": 900,
+    "timeout_sec": 3600,
     "verify_cmd": "bash scripts/verify-wave2.sh w2-04-sos-mode",
     "prompt": "Реализуй раздел 5 docs/BLUEPRINT_WAVE2.md: SosScreen с 20-минутным таймером на endsAtUtc (восстановление после фона), дыхание 4 с вдох и 6 с выдох на RingTimer, фон sosSurface с плавным переходом, не менее 12 фраз-ремонтов, сообщение партнёру одним касанием, NotTherapyScreen с чтением assets/help/contacts.json. Не придумывай телефоны: добавь только 112 и запись с TODO_OWNER_VERIFY, у каждой записи поле verifiedAt. SosSession не синхронизируется. Reduce motion: статичный круг и текстовый отсчёт. Тесты: таймер после фона, контакты, A11y, golden Light и Dark. Обнови docs/STATE.md."
   },
@@ -175,7 +175,7 @@ echo "=== [VERIFY W2 OK] Task: ${TASK_ID} ==="
     "id": "w2-05-thought-of-day",
     "agent": "build",
     "model": "apiship/gpt-6.3-astra#medium",
-    "timeout_sec": 600,
+    "timeout_sec": 3600,
     "verify_cmd": "bash scripts/verify-wave2.sh w2-05-thought-of-day",
     "prompt": "Реализуй раздел 7 docs/BLUEPRINT_WAVE2.md: карточка 'Мысль дня' на Главной из assets/thoughts/thoughts.json, детерминированный выбор по дате и seed пары без сети. Заполняй файл только записями, для которых можешь указать реальные source, url, license и checkedAt из первоисточника; если подтверждённых записей меньше 90, создай столько, сколько можешь подтвердить, и перечисли нехватку в docs/STATE.md как задачу владельцу. Тест на полноту полей и отсутствие дублей. Обнови docs/STATE.md."
   },
@@ -183,7 +183,7 @@ echo "=== [VERIFY W2 OK] Task: ${TASK_ID} ==="
     "id": "w2-06-date-generator",
     "agent": "build",
     "model": "apiship/gpt-6.3-astra#high",
-    "timeout_sec": 900,
+    "timeout_sec": 3600,
     "verify_cmd": "bash scripts/verify-wave2.sh w2-06-date-generator",
     "prompt": "Реализуй раздел 6 docs/BLUEPRINT_WAVE2.md: DateIdeasScreen на SwipeDeck, каталог assets/dates/ideas.json не менее 60 идей с фильтрами, приватные свайпы, матчинг через HMAC-SHA256 лайков (ключ пары, ideaId) с вычислением пересечения локально, действие 'Запланировать' создаёт важную дату Волны 1. Анимация совпадения: Spatial slow, свечение matchGlow, без конфетти. Тесты: отказы не раскрываются, пересечение корректно, идемпотентность при повторном обмене. Пакеты только через flutter pub add. Обнови docs/STATE.md."
   },
@@ -191,7 +191,7 @@ echo "=== [VERIFY W2 OK] Task: ${TASK_ID} ==="
     "id": "w2-07-integration-a11y-qa",
     "agent": "build",
     "model": "apiship/gpt-6.3-astra#medium",
-    "timeout_sec": 900,
+    "timeout_sec": 3600,
     "verify_cmd": "bash scripts/verify-wave2.sh w2-07-integration-a11y-qa",
     "prompt": "Интеграция раздела 8 docs/BLUEPRINT_WAVE2.md: быстрые действия на Главной, кнопка SOS в 1 касание, не более 5 пунктов нижней навигации, маршруты и deep links уведомлений. Расширь test/accessibility на все новые экраны (textContrastGuideline, labeledTapTargetGuideline, androidTapTargetGuideline, TextScaler.linear(2.0), disableAnimations). Прогони все тесты Волны 1 и тест 3-недельного офлайн-разрыва с новыми сущностями. Проверь освобождение контроллеров и остановку тикеров в фоне. Обнови docs/STATE.md."
   },
@@ -199,7 +199,7 @@ echo "=== [VERIFY W2 OK] Task: ${TASK_ID} ==="
     "id": "w2-08-audit-readonly",
     "agent": "auditor",
     "model": "apiship/gpt-6.3-astra#high",
-    "timeout_sec": 900,
+    "timeout_sec": 3600,
     "verify_cmd": "bash scripts/verify-wave2.sh w2-08-audit-readonly",
     "prompt": "Проведи строго read-only аудит Волны 2 по docs/BLUEPRINT_WAVE2.md: утечки приватных данных (NvcDraft, DateSwipe, SosSession), корректность миграции и слияния, производительность и физика анимаций, A11y, утечки памяти, достоверность контента и контактов помощи. Запиши docs/AUDIT_WAVE2.md с ID W2-D-01..., приоритетами P0/P1/P2 и пометками [ПОДТВЕРЖДЕНО СБОРКОЙ] или [ПРОВЕРИТЬ ЛОКАЛЬНО]. Обнови docs/STATE.md."
   },
@@ -207,7 +207,7 @@ echo "=== [VERIFY W2 OK] Task: ${TASK_ID} ==="
     "id": "w2-09-fix-and-release",
     "agent": "build",
     "model": "apiship/gpt-6.3-astra#high",
-    "timeout_sec": 900,
+    "timeout_sec": 3600,
     "verify_cmd": "bash scripts/verify-wave2.sh w2-09-fix-and-release",
     "prompt": "Исправь все P0 и P1 из docs/AUDIT_WAVE2.md без регрессий Волны 1. Добейся exit 0 от scripts/verify-wave2.sh w2-09-fix-and-release, включая debug APK. Запиши путь к APK и исправленные ID в docs/STATE.md."
   }
@@ -249,6 +249,13 @@ Get-Content docs\STATE.md -Tail 40
 ```
 
 4. После фазы w2-08 прочитайте `docs/AUDIT_WAVE2.md` сами: пункты с пометкой `[ПРОВЕРИТЬ ЛОКАЛЬНО]` проверяются на телефоне, а не агентом.
+
+### Новая сессия при исчерпании контекста
+
+- В `opencode.jsonc` автоматическая компакция отключена: `"compaction": { "auto": false, "background": false }`.
+- `scripts/opencode-autopilot.ps1` распознаёт ошибку переполнения контекста (`ContextOverflowError`, `context_length_exceeded`, `maximum context length` и т.п.) и автоматически перезапускает `opencode run` в новой сессии без `--continue`/`--session`.
+- Перед работой агент читает `docs/STATE.md`, а после каждого логического шага обновляет его; новая сессия продолжает по `docs/STATE.md` и текущему `git diff`, не переделывая готовое.
+- Число рестартов контекста на одну попытку фазы задаётся `-MaxContextRestarts` (по умолчанию 5). Каждый рестарт учитывается в `-MaxCallsPerRun`.
 
 ## Шаг W2-6. Задачи владельца, которые агент выполнить не может
 

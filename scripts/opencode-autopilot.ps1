@@ -4,6 +4,7 @@ param(
   [string]$PhasesFile = "prompts\phases.json",
   [string]$DefaultModel = "apiship/gpt-6.3-astra#high",
   [int]$MaxPhaseTries = 3,
+  [int]$MaxContextRestarts = 5,
   [int]$MaxCallsPerRun = 10,
   [int]$DefaultTimeoutSec = 900,
   [switch]$AllowDirtyResume,
@@ -54,6 +55,39 @@ function Invoke-WithTimeout {
   }
 }
 
+function Test-ContextLimitFailure {
+  param([string]$StdOut, [string]$StdErr)
+  $parts = @()
+  if (-not [string]::IsNullOrWhiteSpace($StdErr)) {
+    $parts += $StdErr
+  }
+  if (-not [string]::IsNullOrWhiteSpace($StdOut)) {
+    $tailLength = [Math]::Min($StdOut.Length, 4000)
+    $parts += $StdOut.Substring($StdOut.Length - $tailLength)
+  }
+  $text = $parts -join "`n"
+  if ([string]::IsNullOrWhiteSpace($text)) { return $false }
+
+  $patterns = @(
+    'ContextOverflowError',
+    'context_length_exceeded',
+    'context_window_exceeded',
+    'maximum context length',
+    'context window exceeded',
+    'context window exceeds',
+    'context length exceeded',
+    'prompt is too long',
+    'input is too long',
+    'request too large',
+    'too many tokens',
+    'token limit (exceeded|reached)'
+  )
+  foreach ($pattern in $patterns) {
+    if ($text -match $pattern) { return $true }
+  }
+  return $false
+}
+
 try {
   $oc = (Get-Command opencode -ErrorAction Stop).Source
   $git = (Get-Command git -ErrorAction Stop).Source
@@ -87,11 +121,10 @@ try {
     $verified = $false
     while ($tries -lt $MaxPhaseTries -and -not $verified) {
       if ($callsMade -ge $MaxCallsPerRun) {
-        throw "[BUDGET STOP] Достигнут лимит вызовов за прогон ($MaxCallsPerRun). Проверьте 'opencode stats'."
+        throw "[BUDGET STOP] Достигнут лимит вызовов за прогон ($MaxCallsPerRun). Прогресс сохранён в docs/STATE.md; перезапустите автопилот. Проверьте 'opencode stats'."
       }
 
       $tries++
-      $callsMade++
       Set-Content -Path $triesFile -Value $tries
 
       $retryContext = ""
@@ -104,11 +137,10 @@ try {
       $prompt = @"
 Выполни фазу '$($phase.id)' автономно (попытка $tries/$MaxPhaseTries).
 Строго соблюдай AGENTS.md, docs/DECISIONS.md и docs/BLUEPRINT.md.
+Перед началом прочитай docs/STATE.md и проверь, не выполнена ли часть фазы предыдущей сессией.
+По ходу фазы после каждого завершённого логического шага обновляй docs/STATE.md (что сделано, какие файлы изменены, следующий шаг), чтобы новая сессия могла продолжить работу без потерь.
 Задача: $($phase.prompt)$retryContext
 "@
-
-      $log = Join-Path $LogDir "$($phase.id)-try$tries-$(Get-Date -Format 'yyyyMMdd-HHmmss').log"
-      Write-Host "[RUN] $($phase.id) try $tries/$MaxPhaseTries | agent=$phaseAgent | model=$phaseModel" -ForegroundColor Cyan
 
       if ($DryRun) {
         Write-Host "[DRY] $prompt"
@@ -116,17 +148,52 @@ try {
         break
       }
 
-      $res = Invoke-WithTimeout -FilePath $oc -Arguments @(
-        "run", "--standalone", "--auto", "--model", $phaseModel, "--agent", $phaseAgent, $prompt
-      ) -TimeoutSec $timeout
+      $contextRestarts = 0
+      $sessionPrompt = $prompt
+      $res = $null
+      while ($true) {
+        if ($callsMade -ge $MaxCallsPerRun) {
+          throw "[BUDGET STOP] Достигнут лимит вызовов за прогон ($MaxCallsPerRun). Прогресс сохранён в docs/STATE.md; перезапустите автопилот. Проверьте 'opencode stats'."
+        }
+        $callsMade++
 
-      $res.StdOut | Set-Content $log -Encoding UTF8
-      $res.StdErr | Add-Content $log -Encoding UTF8
+        $logSuffix = if ($contextRestarts -gt 0) { "-ctx$contextRestarts" } else { "" }
+        $log = Join-Path $LogDir "$($phase.id)-try$tries$logSuffix-$(Get-Date -Format 'yyyyMMdd-HHmmss-fff').log"
+        Write-Host "[RUN] $($phase.id) try $tries/$MaxPhaseTries ctx $contextRestarts/$MaxContextRestarts | agent=$phaseAgent | model=$phaseModel" -ForegroundColor Cyan
 
-      if ($res.ExitCode -ne 0) {
-        $diag = "Phase: $($phase.id)`nExit: $($res.ExitCode)`n$($res.StdErr)"
+        $res = Invoke-WithTimeout -FilePath $oc -Arguments @(
+          "run", "--standalone", "--auto", "--model", $phaseModel, "--agent", $phaseAgent, $sessionPrompt
+        ) -TimeoutSec $timeout
+
+        $res.StdOut | Set-Content $log -Encoding UTF8
+        $res.StdErr | Add-Content $log -Encoding UTF8
+
+        if ($res.ExitCode -eq 0) { break }
+
+        if (Test-ContextLimitFailure -StdOut $res.StdOut -StdErr $res.StdErr) {
+          if ($contextRestarts -lt $MaxContextRestarts) {
+            $contextRestarts++
+            Write-Warning "[CONTEXT] $($phase.id): контекст сессии исчерпан. Запускаю новую сессию ($contextRestarts/$MaxContextRestarts) с продолжением по docs/STATE.md..."
+            $sessionPrompt = @"
+Продолжи фазу '$($phase.id)' в новой сессии: контекст предыдущей сессии исчерпан (рестарт контекста $contextRestarts/$MaxContextRestarts, попытка $tries/$MaxPhaseTries).
+Строго соблюдай AGENTS.md, docs/DECISIONS.md и docs/BLUEPRINT.md.
+Сначала прочитай docs/STATE.md, затем проверь git status и git diff и продолжи с места остановки, не переделывая уже готовое.
+Лог предыдущей сессии: $log (при необходимости посмотри его последние строки).
+После каждого логического шага обновляй docs/STATE.md (что сделано, какие файлы изменены, следующий шаг), чтобы новая сессия могла продолжить работу.
+Задача: $($phase.prompt)
+"@
+            continue
+          }
+          Write-Warning "[CONTEXT] $($phase.id): исчерпан лимит рестартов контекста ($MaxContextRestarts)."
+        }
+
+        $diag = "Phase: $($phase.id)`nExit: $($res.ExitCode)`nLog: $log`n$($res.StdErr)"
         Set-Content -Path $DiagFile -Value $diag -Encoding UTF8
         Write-Warning "[FAIL] OpenCode exit $($res.ExitCode). Повтор..."
+        break
+      }
+
+      if ($res.ExitCode -ne 0) {
         continue
       }
 
