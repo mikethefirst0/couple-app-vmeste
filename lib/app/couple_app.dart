@@ -7,10 +7,11 @@ import '../core/theme/app_theme.dart';
 import '../features/check_in/check_in_screen.dart';
 import '../features/dates/important_dates_screen.dart';
 import '../features/gratitude/gratitude_journal_screen.dart';
+import '../features/home/home_screen.dart';
 import '../features/love_maps/love_maps_screen.dart';
+import '../features/nvc/nvc_trainer_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/pair_sync/pair_sync_screen.dart';
-import '../features/home/home_screen.dart';
 import 'app_controller.dart';
 import 'app_dependencies.dart';
 import 'app_routes.dart';
@@ -111,6 +112,7 @@ class _CoupleAppState extends State<CoupleApp> {
               AppRoutes.sync: (_) => const AppShell(initialIndex: 3),
               AppRoutes.gratitudes: (_) => const GratitudeJournalScreen(),
               AppRoutes.checkIn: (_) => const CheckInScreen(),
+              AppRoutes.nvcTrainer: (_) => const NvcTrainerScreen(),
             },
           );
         },

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -39,6 +41,14 @@ abstract final class Motion {
 
   /// Soft warm halo flash after saving a check-in (BLUEPRINT_WAVE2 section 3).
   static const Duration saveGlowDuration = Duration(milliseconds: 600);
+
+  /// NVC step shared-axis slide distance in logical pixels
+  /// (BLUEPRINT_WAVE2 section 4).
+  static const double sharedAxisOffset = 24;
+
+  /// Effects-only fade/slide when a sent NVC card leaves the editor
+  /// (BLUEPRINT_WAVE2 section 4).
+  static const Duration sendAwayDuration = Duration(milliseconds: 300);
 
   /// Curves for non-spatial effects. Effects never overshoot.
   static const Curve effectsCurve = Curves.easeOut;
@@ -202,6 +212,151 @@ class MotionSpringController extends ChangeNotifier {
     _controller.removeListener(_handleTick);
     _controller.dispose();
     super.dispose();
+  }
+}
+
+/// Shared-axis step transition between NVC trainer steps
+/// (BLUEPRINT_WAVE2 section 4).
+///
+/// Spatial mode slides the outgoing and incoming content by
+/// [Motion.sharedAxisOffset] horizontally with a fade driven by
+/// [Motion.spatialDefault]. Under reduce motion it falls back to a
+/// [Motion.fastFade] cross-fade instead of a spatial spring.
+class MotionSharedAxisSwitcher extends StatefulWidget {
+  const MotionSharedAxisSwitcher({
+    super.key,
+    required this.transitionKey,
+    required this.direction,
+    required this.child,
+  });
+
+  final Object transitionKey;
+  final int direction;
+  final Widget child;
+
+  @override
+  State<MotionSharedAxisSwitcher> createState() =>
+      _MotionSharedAxisSwitcherState();
+}
+
+class _MotionSharedAxisSwitcherState extends State<MotionSharedAxisSwitcher>
+    with SingleTickerProviderStateMixin {
+  MotionSpringController? _progress;
+  late Object _currentKey;
+  late Widget _currentChild;
+  Widget? _previousChild;
+  int _direction = 1;
+  bool _initialized = false;
+  bool _reduced = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduced = Motion.isReduced(context);
+    _reduced = reduced;
+    if (!_initialized) {
+      _initialized = true;
+      _currentKey = widget.transitionKey;
+      _currentChild = widget.child;
+      _direction = widget.direction;
+      _progress = MotionSpringController(
+        vsync: this,
+        motion: Motion.spatialDefault,
+        initialValue: 1,
+        reduced: reduced,
+      );
+    } else {
+      _progress?.reduced = reduced;
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant MotionSharedAxisSwitcher oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.transitionKey != _currentKey) {
+      final previous = _currentChild;
+      _currentKey = widget.transitionKey;
+      _currentChild = widget.child;
+      _direction = widget.direction >= 0 ? 1 : -1;
+      if (_reduced) {
+        _previousChild = null;
+        _progress?.jumpTo(1);
+      } else {
+        _previousChild = previous;
+        final progress = _progress!;
+        progress.jumpTo(0);
+        unawaited(
+          progress.animateTo(1).then((_) {
+            if (!mounted) return;
+            setState(() => _previousChild = null);
+          }),
+        );
+      }
+    } else {
+      _currentChild = widget.child;
+    }
+  }
+
+  @override
+  void dispose() {
+    _progress?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (Motion.isReduced(context)) {
+      return AnimatedSwitcher(
+        duration: Motion.fastFade,
+        switchInCurve: Motion.effectsCurve,
+        switchOutCurve: Motion.effectsInCurve,
+        transitionBuilder: (child, animation) =>
+            FadeTransition(opacity: animation, child: child),
+        layoutBuilder: (currentChild, previousChildren) => Stack(
+          alignment: Alignment.topCenter,
+          children: [...previousChildren, ?currentChild],
+        ),
+        child: KeyedSubtree(
+          key: ValueKey(widget.transitionKey),
+          child: widget.child,
+        ),
+      );
+    }
+
+    final progress = _progress!;
+    return AnimatedBuilder(
+      animation: progress,
+      builder: (context, _) {
+        final value = progress.value.clamp(0.0, 1.0);
+        final incomingOffset =
+            _direction * Motion.sharedAxisOffset * (1 - value);
+        final current = Transform.translate(
+          key: ValueKey('motion-axis-current-$_currentKey'),
+          offset: Offset(incomingOffset, 0),
+          child: FadeTransition(
+            opacity: AlwaysStoppedAnimation<double>(value),
+            child: _currentChild,
+          ),
+        );
+        final previous = _previousChild;
+        if (previous == null) {
+          return Align(alignment: Alignment.topCenter, child: current);
+        }
+        final outgoingOffset = -_direction * Motion.sharedAxisOffset * value;
+        final outgoing = Transform.translate(
+          key: const ValueKey('motion-axis-outgoing'),
+          offset: Offset(outgoingOffset, 0),
+          child: FadeTransition(
+            opacity: AlwaysStoppedAnimation<double>(1 - value),
+            child: previous,
+          ),
+        );
+        return Stack(
+          alignment: Alignment.topCenter,
+          children: [outgoing, current],
+        );
+      },
+    );
   }
 }
 

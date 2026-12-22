@@ -6,4 +6,5 @@ abstract final class AppRoutes {
   static const String sync = '/sync';
   static const String gratitudes = '/gratitudes';
   static const String checkIn = '/check-in';
+  static const String nvcTrainer = '/nvc';
 }

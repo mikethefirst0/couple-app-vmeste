@@ -150,6 +150,51 @@ class CheckInItem {
   }
 }
 
+/// NVC trainer draft/message projection (BLUEPRINT_WAVE2 section 4).
+///
+/// Drafts stay private until `sentAtUtc` is set. Received messages are
+/// read-only copies authored by the partner.
+class NvcDraftItem {
+  const NvcDraftItem({
+    required this.record,
+    required this.observation,
+    required this.feeling,
+    required this.need,
+    required this.request,
+    required this.step,
+    required this.sentAtUtc,
+    required this.createdAtUtc,
+  });
+
+  final SyncRecord record;
+  final String observation;
+  final String feeling;
+  final String need;
+  final String request;
+  final int step;
+  final DateTime? sentAtUtc;
+  final DateTime createdAtUtc;
+
+  String get id => record.id;
+  String get authorId => record.authorId;
+  DateTime get updatedAtUtc => record.updatedAtUtc;
+  bool get isPrivate => record.isPrivate;
+  bool get isSent => sentAtUtc != null && !record.isPrivate;
+
+  factory NvcDraftItem.fromRecord(SyncRecord record) {
+    return NvcDraftItem(
+      record: record,
+      observation: _stringOr(record.data['observation']),
+      feeling: _stringOr(record.data['feeling']),
+      need: _stringOr(record.data['need']),
+      request: _stringOr(record.data['request']),
+      step: _intOr(record.data['step'], 0).clamp(0, 3),
+      sentAtUtc: _optionalDate(record.data['sentAtUtc']),
+      createdAtUtc: _dateOr(record.data['createdAtUtc'], record.updatedAtUtc),
+    );
+  }
+}
+
 class ImportantDateItem {
   const ImportantDateItem({
     required this.record,

@@ -94,3 +94,11 @@
 - Дерево тепла: вклад за чек-ин считается один раз на автора и день по живым shared-записям; повторное редактирование и повторный импорт не начисляют баллы, пропуск дня не штрафует.
 - Анимации: в `Motion` добавлены токены `cardEffectDuration` (240 мс), `saveGlowDuration` (600 мс), `effectsEmphasizedDecelerate` и `effectiveDuration`; reduce motion отключает анимации и тикер ореола, haptic сохраняется.
 - Итог: `dart format lib test`, `dart analyze`, 144 теста и `bash scripts/verify-wave2.sh w2-02-daily-checkin` успешно; новые зависимости не добавлялись, схема drift не менялась.
+
+## Реализация w2-03 (тренажёр ННО, 4 шага)
+
+- Скоуп строго раздел 4 `docs/BLUEPRINT_WAVE2.md`: `NvcTrainerScreen` (маршрут `/nvc`), шаги «Наблюдение → Чувство → Потребность → Просьба», один шаг на экран, примеры-подсказки, дуга прогресса из 4 сегментов в `RepaintBoundary`, без очков, таймеров и давящих формулировок.
+- Приватность: `NvcDraft` остаётся `isPrivate = true` с `sentAtUtc = null` до явного действия «Отправить партнёру»; неотправленный черновик не покидает устройство (`exportableRecords()`/`SyncEntityTypes.isExportableRecord` его исключают). Отправка заполняет `sentAtUtc`, переводит запись в shared и оставляет копию у автора; партнёр после обмена пакетом видит read-only копию без возможности редактирования или повторной отправки.
+- Мягкая проверка слов-оценок вынесена в `lib/core/nvc/nvc_soft_check.dart`: «всегда», «никогда», «ты опять» и близкие обороты подсвечиваются в подсказке с предложением переформулировать, но не блокируют переход и отправку.
+- Анимации: в `Motion` добавлены `sharedAxisOffset` (24 dp), `sendAwayDuration` (300 мс) и `MotionSharedAxisSwitcher`; переход шагов использует Spatial default (смещение + fade), отправка — Effects-уход карточки с затуханием; при `MediaQuery.disableAnimationsOf` — кроссфейд `Motion.fastFade` 120 мс и пропуск тикера отправки.
+- Итог: `dart format lib test`, `dart analyze`, 156 тестов и `bash scripts/verify-wave2.sh w2-03-nvc-trainer` успешно; новые зависимости не добавлялись, схема drift не менялась.

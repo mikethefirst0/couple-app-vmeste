@@ -1,0 +1,74 @@
+[
+  {
+    "id": "w3-01-data-model-migration",
+    "agent": "build",
+    "model": "opencode/deepseek-v4.1-flash-free",
+    "timeout_sec": 900,
+    "verify_cmd": "bash scripts/verify-wave3.sh w3-01-data-model-migration",
+    "prompt": "Прочитай AGENTS.md, docs/DECISIONS.md, docs/BLUEPRINT.md, docs/BLUEPRINT_WAVE2.md, docs/BLUEPRINT_WAVE3.md и docs/STATE.md. Реализуй раздел 2 BLUEPRINT_WAVE3: таблицы drift ChoreCard, ChoreNote, IntimacyFactor, IntimacySignal, CycleEntry, CycleShareHint с полями id, createdAtUtc, updatedAtUtc, deletedAtUtc, authorDeviceId, isPrivate. Повысь schemaVersion и напиши миграцию с сохранением всех данных Волн 1 и 2. Расширь кодек синхронизации, жёстко исключив CycleEntry, приватные ChoreNote, приватные IntimacyFactor и неотправленные/просроченные IntimacySignal из экспорта на уровне запроса. Тесты: миграция со старой БД, идемпотентный импорт, tombstone, утечка приватных данных, жёсткая ошибка без ключа. Пакеты только через flutter pub add. Обнови docs/STATE.md и docs/DECISIONS.md."
+  },
+  {
+    "id": "w3-02-chore-map-fair-play",
+    "agent": "build",
+    "model": "opencode/deepseek-v4.1-flash-free",
+    "timeout_sec": 900,
+    "verify_cmd": "bash scripts/verify-wave3.sh w3-02-chore-map-fair-play",
+    "prompt": "Реализуй раздел 3 docs/BLUEPRINT_WAVE3.md: ChoreMapScreen (Fair Play) на токенах и Motion, каталог assets/chores/cards.json (минимум 40 базовых карточек по категориям, поля Увидеть/Спланировать/Выполнить и standardText), статусы владения (На мне, На партнёре, Совместно, Отложено), спокойная сводка баланса нагрузки без штрафов и рейтингов, передача карточки через подтверждение партнёра. Анимации по таблице раздела 3 с учётом MediaQuery.disableAnimationsOf. Тесты: каталог >= 40 карточек, приватность ChoreNote, передача с подтверждением, golden Light и Dark. Обнови docs/STATE.md."
+  },
+  {
+    "id": "w3-03-intimacy-module",
+    "agent": "build",
+    "model": "opencode/deepseek-v4.1-flash-free",
+    "timeout_sec": 900,
+    "verify_cmd": "bash scripts/verify-wave3.sh w3-03-intimacy-module",
+    "prompt": "Реализуй раздел 4 docs/BLUEPRINT_WAVE3.md: модуль близости 18+ IntimacyScreen (ускорители и тормоза Нагоски), скрыт из навигации и маршрутов по умолчанию (тумблер в настройках false), подтверждение 18+ при первом включении, опциональный вход через системную биометрию/PIN (пакеты только через flutter pub add, без самодельной криптографии). Списки приватны по умолчанию; IntimacySignal (хочу близости / объятия / пауза) со сроком действия. Выключение тумблера скрывает раздел и останавливает публикацию сигналов без удаления локальных записей. Тесты: скрытие по умолчанию, утечка приватных факторов, истечение сигнала, golden Light и Dark. Обнови docs/STATE.md."
+  },
+  {
+    "id": "w3-04-private-cycle-calendar",
+    "agent": "build",
+    "model": "opencode/deepseek-v4.1-flash-free",
+    "timeout_sec": 900,
+    "verify_cmd": "bash scripts/verify-wave3.sh w3-04-private-cycle-calendar",
+    "prompt": "Реализуй раздел 5 docs/BLUEPRINT_WAVE3.md: приватный календарь цикла CycleScreen с обязательным дисклеймером (не медицинский прибор, не используется для контрацепции, диагностики или прогноза овуляции). Запрещены любые алгоритмы прогноза овуляции, фертильности и безопасных дней. CycleEntry всегда isPrivate=true и не экспортируется. Реализуй явное попозиционное согласие на публикацию только CycleShareHint (общие подсказки поддержки) и отзыв согласия с опцией отправки tombstone. Тесты: дисклеймер на экране, ноль утечек CycleEntry в экспорт, согласие и отзыв для CycleShareHint, отсутствие логики прогноза овуляции, golden Light и Dark. Обнови docs/STATE.md."
+  },
+  {
+    "id": "w3-05-home-widgets",
+    "agent": "build",
+    "model": "opencode/deepseek-v4.1-flash-free",
+    "timeout_sec": 900,
+    "verify_cmd": "bash scripts/verify-wave3.sh w3-05-home-widgets",
+    "prompt": "Реализуй раздел 6 docs/BLUEPRINT_WAVE3.md: Android AppWidget через home_widget (установка только flutter pub add). Формирование безопасного локального snapshot JSON (ближайшая важная дата, опционально своя Батарейка дня, Мысль дня). Жёсткий запрет попадания CycleEntry, CycleShareHint, IntimacyFactor, IntimacySignal, NvcDraft, SosSession, ключей и токенов в данные виджета и SharedPreferences. Тест генератора snapshot на отсутствие чувствительных полей и корректное пустое состояние. Обнови docs/STATE.md и docs/DECISIONS.md."
+  },
+  {
+    "id": "w3-06-second-sync-transport",
+    "agent": "build",
+    "model": "opencode/deepseek-v4.1-flash-free",
+    "timeout_sec": 900,
+    "verify_cmd": "bash scripts/verify-wave3.sh w3-06-second-sync-transport",
+    "prompt": "Реализуй раздел 7 docs/BLUEPRINT_WAVE3.md: абстракция SyncTransport и второй канал синхронизации (Google Drive appDataFolder или WebDAV согласно docs/DECISIONS.md; если не выбрано, по умолчанию WebDAV-реализация за интерфейсом с мок-адаптером без реальных секретов). Передача только зашифрованного пакета AES-256-GCM; учётные данные только через flutter_secure_storage (пакеты только flutter pub add). Реализуй слияние конфликтующих удалённых файлов, идемпотентную выгрузку, офлайн-обработку без блокировки UI и сохранение канала Волны 1 как резервного. Никаких паролей, токенов и реальных URL в коде и логах. Тесты с мок-транспортом: конфликт двух устройств, офлайн, отсутствие ключа, отсутствие секретов в логах. Обнови docs/STATE.md."
+  },
+  {
+    "id": "w3-07-integration-a11y-qa",
+    "agent": "build",
+    "model": "opencode/deepseek-v4.1-flash-free",
+    "timeout_sec": 900,
+    "verify_cmd": "bash scripts/verify-wave3.sh w3-07-integration-a11y-qa",
+    "prompt": "Интеграция Волны 3: маршруты и тумблер 18+ в настройках, аккуратная навигация (нижняя панель <= 5 пунктов), статусы syncOk/syncOffline без тревожных цветов. Расширь test/accessibility на все экраны Волны 3 (textContrastGuideline, labeledTapTargetGuideline, androidTapTargetGuideline, TextScaler.linear(2.0), disableAnimations). Прогони все тесты Волн 1, 2 и тест 3-недельного офлайн-разрыва со всеми новыми сущностями. Проверь dispose контроллеров, остановку тикеров и отсутствие хардкод-секретов в lib/. Обнови docs/STATE.md."
+  },
+  {
+    "id": "w3-08-audit-readonly",
+    "agent": "auditor",
+    "model": "opencode/deepseek-v4.1-flash-free",
+    "timeout_sec": 900,
+    "verify_cmd": "bash scripts/verify-wave3.sh w3-08-audit-readonly",
+    "prompt": "Проведи строго read-only аудит Волны 3 по docs/BLUEPRINT_WAVE3.md: утечки CycleEntry, приватных ChoreNote, приватных IntimacyFactor и данных виджета; запрет медицинских/контрацептивных прогнозов; безопасность хранения учётных данных SyncTransport и отсутствие секретов в коде/логах; скрытие модуля 18+ по умолчанию; миграция и конфликтное слияние; A11y и физика Motion. Запиши docs/AUDIT_WAVE3.md с ID W3-D-01..., приоритетами P0/P1/P2 и пометками [ПОДТВЕРЖДЕНО СБОРКОЙ] или [ПРОВЕРИТЬ ЛОКАЛЬНО]. Обнови docs/STATE.md."
+  },
+  {
+    "id": "w3-09-fix-and-release",
+    "agent": "build",
+    "model": "opencode/deepseek-v4.1-flash-free",
+    "timeout_sec": 900,
+    "verify_cmd": "bash scripts/verify-wave3.sh w3-09-fix-and-release",
+    "prompt": "Исправь все P0 и P1 дефекты из docs/AUDIT_WAVE3.md без регрессий Волн 1 и 2. Добейся exit 0 от scripts/verify-wave3.sh w3-09-fix-and-release, включая сборку debug APK. Запиши путь к APK и исправленные ID в docs/STATE.md."
+  }
+]

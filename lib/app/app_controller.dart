@@ -554,6 +554,162 @@ class AppController extends ChangeNotifier {
   }
 
   // ---------------------------------------------------------------------------
+  // Nonviolent communication trainer (BLUEPRINT_WAVE2 section 4)
+  // ---------------------------------------------------------------------------
+
+  static const int _maxNvcTextLength = 2000;
+
+  List<NvcDraftItem> get nvcDrafts {
+    final items = _liveRecords
+        .where((record) => record.entityType == SyncEntityTypes.nvcDraft)
+        .map(NvcDraftItem.fromRecord)
+        .toList();
+    items.sort((a, b) {
+      final byUpdated = b.updatedAtUtc.compareTo(a.updatedAtUtc);
+      return byUpdated != 0 ? byUpdated : b.id.compareTo(a.id);
+    });
+    return items;
+  }
+
+  /// Own drafts, including sent copies kept at the author's device.
+  List<NvcDraftItem> get ownNvcDrafts {
+    final mine = memberId;
+    if (mine.isEmpty) return const [];
+    return nvcDrafts
+        .where((item) => item.authorId == mine)
+        .toList(growable: false);
+  }
+
+  /// Latest unsent private draft, restored when reopening the trainer.
+  NvcDraftItem? get activeNvcDraft {
+    for (final item in ownNvcDrafts) {
+      if (!item.isSent) return item;
+    }
+    return null;
+  }
+
+  List<NvcDraftItem> get sentNvcDrafts {
+    final items = ownNvcDrafts.where((item) => item.isSent).toList();
+    items.sort((a, b) {
+      final bySent = (b.sentAtUtc ?? b.updatedAtUtc).compareTo(
+        a.sentAtUtc ?? a.updatedAtUtc,
+      );
+      return bySent != 0 ? bySent : b.id.compareTo(a.id);
+    });
+    return items;
+  }
+
+  /// Shared NVC messages authored by the partner; shown read-only.
+  List<NvcDraftItem> get partnerNvcDrafts {
+    final mine = memberId;
+    if (mine.isEmpty) return const [];
+    final items = nvcDrafts
+        .where(
+          (item) => item.authorId != mine && item.isSent && !item.isPrivate,
+        )
+        .toList();
+    items.sort((a, b) {
+      final bySent = (b.sentAtUtc ?? b.updatedAtUtc).compareTo(
+        a.sentAtUtc ?? a.updatedAtUtc,
+      );
+      return bySent != 0 ? bySent : b.id.compareTo(a.id);
+    });
+    return items;
+  }
+
+  /// Saves or updates the private NVC draft and returns its id.
+  ///
+  /// The draft stays private (`isPrivate = true`, no `sentAtUtc`) until the
+  /// explicit [sendNvcDraft] call.
+  Future<String> saveNvcDraft({
+    String? id,
+    required String observation,
+    required String feeling,
+    required String need,
+    required String request,
+    required int step,
+  }) async {
+    if (step < 0 || step > 3) {
+      throw ArgumentError('Шаг должен быть от 0 до 3.');
+    }
+    final fields = [observation, feeling, need, request];
+    for (final field in fields) {
+      if (field.length > _maxNvcTextLength) {
+        throw ArgumentError(
+          'Слишком длинный текст (максимум $_maxNvcTextLength символов).',
+        );
+      }
+    }
+    _requireMember();
+    if (id != null) {
+      final existing = await dependencies.repository.find(
+        SyncEntityTypes.nvcDraft,
+        id,
+      );
+      if (existing != null && existing.isDeleted) {
+        id = null;
+      } else if (existing != null && existing.authorId != memberId) {
+        throw StateError('Нельзя изменить чужой черновик.');
+      } else if (existing != null &&
+          _optionalDate(existing.data['sentAtUtc']) != null) {
+        throw StateError('Отправленное сообщение нельзя изменить.');
+      }
+    }
+    final saved = await dependencies.repository.saveNvcDraft(
+      authorDeviceId: memberId,
+      observation: observation.trim(),
+      feeling: feeling.trim(),
+      need: need.trim(),
+      request: request.trim(),
+      step: step,
+      id: id,
+      at: now.toUtc(),
+    );
+    await _refreshData();
+    _notify();
+    return saved.id;
+  }
+
+  /// Explicitly sends a saved draft to the partner.
+  ///
+  /// Sets `sentAtUtc` and makes the record shared/exportable; the author keeps
+  /// a copy and the partner receives a read-only copy via the pair package.
+  Future<void> sendNvcDraft(String id) async {
+    _requireMember();
+    final existing = await dependencies.repository.find(
+      SyncEntityTypes.nvcDraft,
+      id,
+    );
+    if (existing == null || existing.isDeleted) {
+      throw ArgumentError('Черновик не найден.');
+    }
+    if (existing.authorId != memberId) {
+      throw StateError('Нельзя отправить чужой черновик.');
+    }
+    if (_optionalDate(existing.data['sentAtUtc']) != null) return;
+    final fields = ['observation', 'feeling', 'need', 'request'];
+    for (final key in fields) {
+      final value = existing.data[key];
+      if (value is! String || value.trim().isEmpty) {
+        throw ArgumentError(
+          'Заполните все четыре шага — так партнёру будет понятнее.',
+        );
+      }
+    }
+    await dependencies.repository.sendNvcDraft(id, at: now.toUtc());
+    await _refreshData();
+    _notify();
+  }
+
+  DateTime? _optionalDate(Object? value) {
+    if (value is DateTime) return value.toUtc();
+    if (value is String && value.isNotEmpty) {
+      return DateTime.tryParse(value)?.toUtc();
+    }
+    return null;
+  }
+
+  // ---------------------------------------------------------------------------
   // Important dates and local reminders
   // ---------------------------------------------------------------------------
 
