@@ -18,16 +18,24 @@ class PairingService {
   Future<PairingSecret?> current() => store.read();
 
   /// Creates a pending pairing and returns the QR / LDR code to show.
-  Future<PairingPayload> createInvitation({String? displayName}) async {
+  ///
+  /// [memberId] lets the app reuse the stable onboarding member id so local
+  /// records authored before pairing keep their author after sync.
+  Future<PairingPayload> createInvitation({
+    String? displayName,
+    String? memberId,
+  }) async {
     final pairId = _uuid.v4();
-    final memberId = _uuid.v4();
+    final inviteMemberId = (memberId != null && memberId.isNotEmpty)
+        ? memberId
+        : _uuid.v4();
     final keyBytes = List<int>.unmodifiable(
       List<int>.generate(pairingKeyLengthBytes, (_) => _random.nextInt(256)),
     );
 
     final secret = PairingSecret(
       pairId: pairId,
-      memberId: memberId,
+      memberId: inviteMemberId,
       displayName: displayName?.trim(),
       keyBytes: keyBytes,
     );
@@ -35,7 +43,7 @@ class PairingService {
 
     return PairingPayload(
       pairId: pairId,
-      memberId: memberId,
+      memberId: inviteMemberId,
       displayName: displayName?.trim(),
       keyBytes: keyBytes,
     );
@@ -45,11 +53,15 @@ class PairingService {
   Future<PairingSecret> acceptInvitation(
     String code, {
     String? displayName,
+    String? memberId,
   }) async {
     final payload = PairingPayload.decode(code);
+    final localMemberId = (memberId != null && memberId.isNotEmpty)
+        ? memberId
+        : _uuid.v4();
     final secret = PairingSecret(
       pairId: payload.pairId,
-      memberId: _uuid.v4(),
+      memberId: localMemberId,
       displayName: displayName?.trim(),
       partnerMemberId: payload.memberId,
       partnerDisplayName: payload.displayName,
@@ -57,6 +69,17 @@ class PairingService {
     );
     await store.write(secret);
     return secret;
+  }
+
+  /// Rebuilds the invitation payload from a stored pending secret so the QR
+  /// stays available after an app restart.
+  static PairingPayload payloadFromSecret(PairingSecret secret) {
+    return PairingPayload(
+      pairId: secret.pairId,
+      memberId: secret.memberId,
+      displayName: secret.displayName,
+      keyBytes: secret.keyBytes,
+    );
   }
 
   Future<void> unpair() => store.clear();

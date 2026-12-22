@@ -1,0 +1,667 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../core/dates/date_math.dart';
+import '../core/motion/motion.dart';
+import '../core/pairing/pairing_models.dart';
+import '../core/preferences/app_preferences.dart';
+import '../core/profile/profile_models.dart';
+import '../core/reminders/local_reminder_scheduler.dart';
+import '../core/rewards/growth_stage.dart';
+import '../core/sync/sync_crypto.dart';
+import '../core/sync/sync_models.dart';
+import '../shared/widgets/growth_tree.dart';
+import 'app_dependencies.dart';
+import 'view_models.dart';
+
+enum GratitudeFilter { all, mine, partner }
+
+/// Single source of truth for Wave 1 screens: profile, pairing, sync and the
+/// local-first data projection used to draw every screen.
+class AppController extends ChangeNotifier {
+  AppController({required this.dependencies});
+
+  final AppDependencies dependencies;
+
+  bool _initialized = false;
+  String? _initializationError;
+  UserProfile? _profile;
+  AppPreferences _preferences = const AppPreferences();
+  PairingSecret? _pairing;
+  String? _pairingError;
+  List<SyncRecord> _records = const [];
+  int _warmthPoints = 0;
+  List<PlannedReminder> _upcomingReminders = const [];
+  List<PlannedReminder> _dueReminders = const [];
+  final Set<String> _dismissedReminderKeys = <String>{};
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
+
+  DateTime get now => dependencies.now();
+
+  bool get initialized => _initialized;
+  String? get initializationError => _initializationError;
+  UserProfile? get profile => _profile;
+  AppPreferences get preferences => _preferences;
+  PairingSecret? get pairing => _pairing;
+  String? get pairingError => _pairingError;
+  bool get isPaired => _pairing?.isPaired ?? false;
+  bool get hasPairingSecret => _pairing != null;
+  String? get partnerName => _pairing?.partnerDisplayName;
+  String get partnerLabel =>
+      partnerName?.trim().isNotEmpty == true ? partnerName!.trim() : 'Партнёр';
+  String? get partnerMemberId => _pairing?.partnerMemberId;
+
+  /// Stable member id of this device's author.
+  String get memberId => _profile?.memberId ?? _pairing?.memberId ?? '';
+
+  bool get isOnboardingComplete =>
+      _profile?.onboardingComplete == true &&
+      _profile?.disclaimerAccepted == true;
+
+  Future<void> initialize() async {
+    if (_initialized) return;
+    try {
+      _profile = await dependencies.profileStore.read();
+      _preferences = await dependencies.preferencesStore.read();
+      MotionHaptics.enabled = _preferences.hapticsEnabled;
+      try {
+        _pairing = await dependencies.pairingService.current();
+      } on MissingSyncKeyException catch (error) {
+        _pairing = null;
+        _pairingError = error.message;
+      } catch (_) {
+        // A pairing fault must never block access to local-only data.
+        _pairing = null;
+        _pairingError = 'Не удалось прочитать данные сопряжения.';
+      }
+      await _refreshData();
+      _refreshReminders();
+    } catch (error) {
+      _initializationError = error.toString();
+    }
+    _initialized = true;
+    _notify();
+  }
+
+  Future<void> refresh() async {
+    await _refreshData();
+    _refreshReminders();
+    _notify();
+  }
+
+  Future<void> _refreshData() async {
+    final all = await dependencies.repository.allRecords(includePrivate: true);
+    _records = List.unmodifiable(all);
+    _warmthPoints = await dependencies.repository.warmthPoints();
+  }
+
+  void _refreshReminders() {
+    final reminderDates = importantDates
+        .map(
+          (item) => ReminderDate(
+            id: item.id,
+            title: item.title,
+            dateUtc: item.dateUtc,
+            reminderDaysBefore: item.reminderDaysBefore,
+          ),
+        )
+        .toList(growable: false);
+    final current = now;
+    final localNow = current.toLocal();
+    final planned = dependencies.reminderScheduler.planUpcoming(
+      dates: reminderDates,
+      now: current,
+    );
+    _upcomingReminders = planned
+        .where((reminder) => reminder.reminderAtLocal.isAfter(localNow))
+        .toList(growable: false);
+    _dueReminders = planned
+        .where(
+          (reminder) =>
+              reminder.isDueAt(localNow) &&
+              !_dismissedReminderKeys.contains(reminder.key),
+        )
+        .toList(growable: false);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Onboarding
+  // ---------------------------------------------------------------------------
+
+  Future<void> completeOnboarding({
+    required String name,
+    required RelationshipStage stage,
+    required bool acceptedDisclaimer,
+  }) async {
+    if (!acceptedDisclaimer) {
+      throw StateError('Без понимания дисклеймера продолжить нельзя.');
+    }
+    if (!UserProfile.isValidName(name)) {
+      throw ArgumentError('Введите имя (от 2 до 40 символов).');
+    }
+    final profile = UserProfile(
+      memberId: _profile?.memberId ?? dependencies.uuid.v4(),
+      name: name.trim(),
+      stage: stage,
+      onboardingComplete: true,
+      disclaimerAccepted: true,
+      disclaimerAcceptedAtUtc: now.toUtc(),
+    );
+    await dependencies.profileStore.write(profile);
+    _profile = profile;
+    _notify();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Data projections
+  // ---------------------------------------------------------------------------
+
+  List<SyncRecord> get _liveRecords =>
+      _records.where((record) => !record.isDeleted).toList(growable: false);
+
+  List<GratitudeItem> get gratitudes {
+    final items = _liveRecords
+        .where((record) => record.entityType == SyncEntityTypes.gratitude)
+        .map(GratitudeItem.fromRecord)
+        .toList();
+    items.sort((a, b) {
+      final byDate = b.createdAtUtc.compareTo(a.createdAtUtc);
+      return byDate != 0 ? byDate : b.id.compareTo(a.id);
+    });
+    return items;
+  }
+
+  List<GratitudeItem> gratitudesFor(GratitudeFilter filter) {
+    final mine = memberId;
+    switch (filter) {
+      case GratitudeFilter.all:
+        return gratitudes;
+      case GratitudeFilter.mine:
+        return gratitudes
+            .where((item) => item.authorId == mine)
+            .toList(growable: false);
+      case GratitudeFilter.partner:
+        return gratitudes
+            .where((item) => item.authorId != mine && !item.isPrivate)
+            .toList(growable: false);
+    }
+  }
+
+  bool isMine(String authorId) => isSameMember(authorId, memberId);
+
+  List<LoveMapAnswerItem> get loveMapAnswers {
+    final items = _liveRecords
+        .where((record) => record.entityType == SyncEntityTypes.loveMap)
+        .map(LoveMapAnswerItem.fromRecord)
+        .toList();
+    items.sort((a, b) => a.updatedAtUtc.compareTo(b.updatedAtUtc));
+    return items;
+  }
+
+  LoveMapAnswerItem? latestLoveMapAnswer(
+    String questionId, {
+    required bool mine,
+  }) {
+    final ownId = memberId;
+    LoveMapAnswerItem? latest;
+    for (final answer in loveMapAnswers) {
+      if (answer.questionId != questionId) continue;
+      final belongsToMe = answer.authorId == ownId;
+      if (belongsToMe != mine) continue;
+      if (!mine && answer.record.isPrivate) continue;
+      if (latest == null ||
+          answer.updatedAtUtc.isAfter(latest.updatedAtUtc) ||
+          (answer.updatedAtUtc == latest.updatedAtUtc &&
+              answer.id.compareTo(latest.id) > 0)) {
+        latest = answer;
+      }
+    }
+    return latest;
+  }
+
+  List<BatteryLogItem> get batteryLogs {
+    final items = _liveRecords
+        .where((record) => record.entityType == SyncEntityTypes.battery)
+        .map(BatteryLogItem.fromRecord)
+        .toList();
+    items.sort((a, b) {
+      final byDate = b.loggedAtUtc.compareTo(a.loggedAtUtc);
+      return byDate != 0 ? byDate : b.id.compareTo(a.id);
+    });
+    return items;
+  }
+
+  BatteryLogItem? get ownBatteryToday {
+    final today = DateMath.localDateOnly(now);
+    for (final log in batteryLogs) {
+      if (log.authorId != memberId) continue;
+      if (DateMath.localDateOnly(log.loggedAtUtc.toLocal()) == today) {
+        return log;
+      }
+    }
+    return null;
+  }
+
+  /// Own battery level, defaulting to a neutral 50% before the first log today.
+  int get ownBatteryLevel => ownBatteryToday?.level ?? 50;
+
+  BatteryLogItem? get partnerLatestBattery {
+    for (final log in batteryLogs) {
+      if (log.authorId == memberId) continue;
+      if (log.record.isPrivate) continue;
+      return log;
+    }
+    return null;
+  }
+
+  List<ImportantDateItem> get importantDates {
+    final items = _liveRecords
+        .where((record) => record.entityType == SyncEntityTypes.importantDate)
+        .map(ImportantDateItem.fromRecord)
+        .toList();
+    final nowLocal = now.toLocal();
+    items.sort((a, b) {
+      final aDays = daysUntilImportantDate(a, nowLocal);
+      final bDays = daysUntilImportantDate(b, nowLocal);
+      final byDays = aDays.compareTo(bDays);
+      return byDays != 0 ? byDays : a.title.compareTo(b.title);
+    });
+    return items;
+  }
+
+  int daysUntilImportantDate(ImportantDateItem item, [DateTime? nowLocal]) {
+    final parts = DateMath.calendarParts(item.dateUtc);
+    return DateMath.daysUntil(
+      month: parts.month,
+      day: parts.day,
+      nowLocal: nowLocal ?? now.toLocal(),
+    );
+  }
+
+  ({ImportantDateItem date, int daysUntil})? get nearestImportantDate {
+    final dates = importantDates;
+    if (dates.isEmpty) return null;
+    final nowLocal = now.toLocal();
+    final nearest = dates.first;
+    return (
+      date: nearest,
+      daysUntil: daysUntilImportantDate(nearest, nowLocal),
+    );
+  }
+
+  List<PlannedReminder> get upcomingReminders =>
+      List.unmodifiable(_upcomingReminders);
+  List<PlannedReminder> get dueReminders => List.unmodifiable(_dueReminders);
+
+  void dismissReminder(String key) {
+    _dismissedReminderKeys.add(key);
+    _refreshReminders();
+    _notify();
+  }
+
+  int get warmthPoints => _warmthPoints;
+  GrowthStage get growthStage => stageForWarmthPoints(_warmthPoints);
+  int? get nextWarmthGoal => nextWarmthThreshold(_warmthPoints);
+
+  // ---------------------------------------------------------------------------
+  // Gratitudes
+  // ---------------------------------------------------------------------------
+
+  Future<void> addGratitude(String text, {bool isPrivate = false}) async {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) {
+      throw ArgumentError('Напишите пару слов благодарности.');
+    }
+    if (trimmed.length > 280) {
+      throw ArgumentError('Слишком длинная запись (максимум 280 символов).');
+    }
+    _requireMember();
+    await dependencies.repository.createGratitude(
+      authorId: memberId,
+      text: trimmed,
+      visibility: isPrivate
+          ? RecordVisibility.private
+          : RecordVisibility.shared,
+      at: now.toUtc(),
+    );
+    await _refreshData();
+    _refreshReminders();
+    _notify();
+  }
+
+  Future<void> setGratitudeReaction(String id, String? reaction) async {
+    final record = await dependencies.repository.find(
+      SyncEntityTypes.gratitude,
+      id,
+    );
+    if (record == null || record.isDeleted) return;
+    final data = Map<String, Object?>.from(record.data);
+    final trimmed = reaction?.trim();
+    data['reaction'] = (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+    await dependencies.repository.write(
+      record.copyWith(
+        updatedAtUtc: _stampAfter(record),
+        data: Map.unmodifiable(data),
+      ),
+    );
+    await _refreshData();
+    _notify();
+  }
+
+  Future<void> deleteGratitude(String id) async {
+    final record = await dependencies.repository.find(
+      SyncEntityTypes.gratitude,
+      id,
+    );
+    if (record == null || record.isDeleted) return;
+    _requireMember();
+    await dependencies.repository.softDelete(
+      entityType: SyncEntityTypes.gratitude,
+      id: id,
+      authorId: memberId,
+      at: _stampAfter(record),
+    );
+    await _refreshData();
+    _notify();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Love maps
+  // ---------------------------------------------------------------------------
+
+  Future<void> saveLoveMapAnswer(String questionId, String answer) async {
+    final trimmed = answer.trim();
+    if (trimmed.isEmpty) {
+      throw ArgumentError('Ответ не может быть пустым.');
+    }
+    if (trimmed.length > 300) {
+      throw ArgumentError('Слишком длинный ответ (максимум 300 символов).');
+    }
+    _requireMember();
+    final existing = latestLoveMapAnswer(questionId, mine: true)?.record;
+    if (existing != null) {
+      final data = Map<String, Object?>.from(existing.data);
+      data['answer'] = trimmed;
+      await dependencies.repository.write(
+        existing.copyWith(
+          updatedAtUtc: _stampAfter(existing),
+          data: Map.unmodifiable(data),
+        ),
+      );
+    } else {
+      await dependencies.repository.createLoveMapAnswer(
+        authorId: memberId,
+        questionId: questionId,
+        answer: trimmed,
+        at: now.toUtc(),
+      );
+    }
+    await _refreshData();
+    _notify();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Battery of the day
+  // ---------------------------------------------------------------------------
+
+  Future<void> saveBatteryLevel(int level) async {
+    final clamped = level.clamp(0, 100);
+    _requireMember();
+    final today = DateMath.localDateOnly(now);
+    BatteryLogItem? existing;
+    for (final log in batteryLogs) {
+      if (log.authorId != memberId) continue;
+      if (DateMath.localDateOnly(log.loggedAtUtc.toLocal()) == today) {
+        existing = log;
+        break;
+      }
+    }
+    if (existing != null) {
+      final data = Map<String, Object?>.from(existing.record.data);
+      data['level'] = clamped;
+      await dependencies.repository.write(
+        existing.record.copyWith(
+          updatedAtUtc: _stampAfter(existing.record),
+          data: Map.unmodifiable(data),
+        ),
+      );
+    } else {
+      await dependencies.repository.createBatteryLog(
+        authorId: memberId,
+        level: clamped,
+        at: now.toUtc(),
+      );
+    }
+    await _refreshData();
+    _notify();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Important dates and local reminders
+  // ---------------------------------------------------------------------------
+
+  Future<void> saveImportantDate({
+    String? id,
+    required String title,
+    required DateTime localDate,
+    required int reminderDaysBefore,
+  }) async {
+    final trimmed = title.trim();
+    if (trimmed.isEmpty) {
+      throw ArgumentError('Введите название даты.');
+    }
+    if (trimmed.length > 60) {
+      throw ArgumentError('Название слишком длинное (максимум 60 символов).');
+    }
+    _requireMember();
+    final storedDate = DateMath.storeCalendarDate(localDate);
+    final existing = id == null
+        ? null
+        : await dependencies.repository.find(SyncEntityTypes.importantDate, id);
+    if (existing != null && !existing.isDeleted) {
+      final data = Map<String, Object?>.from(existing.data);
+      data['title'] = trimmed;
+      data['dateUtc'] = storedDate.toIso8601String();
+      data['reminderDaysBefore'] = reminderDaysBefore;
+      await dependencies.repository.write(
+        existing.copyWith(
+          updatedAtUtc: _stampAfter(existing),
+          data: Map.unmodifiable(data),
+        ),
+      );
+    } else {
+      await dependencies.repository.createImportantDate(
+        authorId: memberId,
+        title: trimmed,
+        dateUtc: storedDate,
+        reminderDaysBefore: reminderDaysBefore,
+        at: now.toUtc(),
+      );
+    }
+    _dismissedReminderKeys.clear();
+    await _refreshData();
+    _refreshReminders();
+    _notify();
+  }
+
+  Future<void> deleteImportantDate(String id) async {
+    final existing = await dependencies.repository.find(
+      SyncEntityTypes.importantDate,
+      id,
+    );
+    if (existing == null || existing.isDeleted) return;
+    _requireMember();
+    await dependencies.repository.softDelete(
+      entityType: SyncEntityTypes.importantDate,
+      id: id,
+      authorId: memberId,
+      at: _stampAfter(existing),
+    );
+    _dismissedReminderKeys.clear();
+    await _refreshData();
+    _refreshReminders();
+    _notify();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Pairing and sync
+  // ---------------------------------------------------------------------------
+
+  PairingPayload? get pendingInvitation => invitationPayloadOf(_pairing);
+
+  Future<PairingPayload> createPairingInvitation() async {
+    final payload = await dependencies.pairingService.createInvitation(
+      displayName: _profile?.name,
+      memberId: _profile?.memberId,
+    );
+    _pairing = await dependencies.pairingService.current();
+    _pairingError = null;
+    _notify();
+    return payload;
+  }
+
+  Future<void> acceptPairingCode(String code) async {
+    try {
+      _pairing = await dependencies.pairingService.acceptInvitation(
+        code,
+        displayName: _profile?.name,
+        memberId: _profile?.memberId,
+      );
+      _pairingError = null;
+      _notify();
+    } on InvalidPairingCodeException catch (error) {
+      _pairingError = error.message;
+      _notify();
+      rethrow;
+    }
+  }
+
+  Future<void> unpair() async {
+    await dependencies.pairingService.unpair();
+    _pairing = null;
+    _pairingError = null;
+    _notify();
+  }
+
+  Future<Uint8List> exportEncryptedPackage() {
+    return dependencies.syncService.exportEncryptedPackage();
+  }
+
+  Future<void> shareEncryptedPackage({Rect? sharePositionOrigin}) {
+    return dependencies.shareChannel.share(
+      sharePositionOrigin: sharePositionOrigin,
+    );
+  }
+
+  Future<ImportReport> importEncryptedPackageBytes(Uint8List bytes) async {
+    final report = await dependencies.syncService.importEncryptedPackage(bytes);
+    _pairing = await dependencies.pairingService.current();
+    await _refreshData();
+    _refreshReminders();
+    _notify();
+    return report;
+  }
+
+  Future<ImportReport> importPackageText(String rawText) async {
+    return importEncryptedPackageBytes(decodePackageText(rawText));
+  }
+
+  static Uint8List decodePackageText(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) {
+      throw const InvalidSyncPackageException('Вставьте зашифрованный пакет.');
+    }
+    if (trimmed.startsWith('{')) {
+      return Uint8List.fromList(utf8.encode(trimmed));
+    }
+    final compact = trimmed.replaceAll(RegExp(r'\s+'), '');
+    try {
+      return Uint8List.fromList(base64Decode(compact));
+    } on FormatException {
+      try {
+        return Uint8List.fromList(
+          base64Url.decode(base64Url.normalize(compact)),
+        );
+      } on FormatException {
+        throw const InvalidSyncPackageException(
+          'Пакет должен быть JSON или base64.',
+        );
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Personal backup
+  // ---------------------------------------------------------------------------
+
+  Future<String> createPersonalBackup(String password) {
+    return dependencies.personalBackup.createBackup(password);
+  }
+
+  Future<ImportReport> restorePersonalBackup(
+    String backup,
+    String password,
+  ) async {
+    final report = await dependencies.personalBackup.restoreBackup(
+      backup,
+      password,
+    );
+    await _refreshData();
+    _refreshReminders();
+    _notify();
+    return report;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Preferences
+  // ---------------------------------------------------------------------------
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    _preferences = _preferences.copyWith(themeMode: mode);
+    await dependencies.preferencesStore.write(_preferences);
+    _notify();
+  }
+
+  Future<void> setAnimationsEnabled(bool enabled) async {
+    _preferences = _preferences.copyWith(animationsEnabled: enabled);
+    await dependencies.preferencesStore.write(_preferences);
+    _notify();
+  }
+
+  Future<void> setHapticsEnabled(bool enabled) async {
+    _preferences = _preferences.copyWith(hapticsEnabled: enabled);
+    MotionHaptics.enabled = enabled;
+    await dependencies.preferencesStore.write(_preferences);
+    _notify();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Helpers
+  // ---------------------------------------------------------------------------
+
+  void _requireMember() {
+    if (memberId.isEmpty) {
+      throw StateError('Профиль ещё не создан.');
+    }
+  }
+
+  DateTime _stampAfter(SyncRecord existing) {
+    final stamp = now.toUtc();
+    final previous = existing.updatedAtUtc.toUtc();
+    if (stamp.isAfter(previous)) return stamp;
+    return previous.add(const Duration(microseconds: 1));
+  }
+}

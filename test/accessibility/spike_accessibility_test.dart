@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   testWidgets('spike contrast and labeled Android tap targets', (tester) async {
     final semantics = tester.ensureSemantics();
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(const MyApp(home: MotionSpikeScreen()));
     await tester.pumpAndSettle();
     await expectLater(tester, meetsGuideline(textContrastGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
