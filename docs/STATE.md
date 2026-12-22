@@ -20,7 +20,7 @@
 ## Phases Progress (Волна 2)
 
 - [x] w2-01-data-model-migration
-- [ ] w2-02-daily-checkin
+- [x] w2-02-daily-checkin
 - [ ] w2-03-nvc-trainer
 - [ ] w2-04-sos-mode
 - [ ] w2-05-thought-of-day
@@ -35,7 +35,7 @@
 - `docs/STATE.md` — статус фаз, карта ключевых файлов и ссылки на принятые решения.
 - `docs/AUDIT.md` — read-only аудит фазы 06: 9 находок (D-01…D-09; P0 — 0, P1 — 4, P2 — 5), подтверждённые сильные стороны и список ручных проверок перед физическим гейтом.
 - `lib/main.dart` — точка входа `MyApp`: по умолчанию запускает локальное приложение `CoupleApp`; параметр `home` сохранён для spike-экрана и его тестов.
-- `lib/core/motion/motion.dart` — фасад пространственных и эффектных токенов Motor (`spatialFast/Default/Slow`, `effectsFast/Default`), `MotionSpringController` для прерываемых жестов с передачей velocity, `MotionHaptics`, `MotionLifecycle` и поддержка `MediaQuery.disableAnimationsOf(context)`.
+- `lib/core/motion/motion.dart` — фасад пространственных и эффектных токенов Motor (`spatialFast/Default/Slow`, `effectsFast/Default`, `cardEffectDuration` 240 мс, `saveGlowDuration` 600 мс, `effectsEmphasizedDecelerate`), `MotionSpringController` для прерываемых жестов с передачей velocity, `MotionHaptics`, `MotionLifecycle`, `effectiveDuration` и поддержка `MediaQuery.disableAnimationsOf(context)`.
 - `lib/core/db/app_database.dart` — drift-БД: таблицы Волны 1 (`GratitudeEntries`, `LoveMapAnswers`, `BatteryLogs`, `ImportantDates`) с общими полями `id`, `authorId`, `updatedAtUtc`, `deletedAtUtc`, `visibility`, `schemaVersion`; таблицы Волны 2 (`CheckIns`, `NvcDrafts`, `DateIdeas`, `DateSwipes`, `DateMatches`, `SosSessions`) с `createdAtUtc`, `updatedAtUtc`, `deletedAtUtc`, `authorDeviceId`, `isPrivate`; `schemaVersion = 2` и миграция `onUpgrade` с сохранением данных Волны 1.
 - `lib/core/db/sync_repository.dart` — локальные операции CRUD/soft-delete, маппинг drift-строк в `SyncRecord` (включая 6 сущностей Волны 2), проекция очков Дерева тепла по уникальным `entityId`, доменная валидация payload, upsert чек-ина «один на автора и день», `exportableRecords()` на уровне запросов исключает `DateSwipes`/`SosSessions`, неотправленные `NvcDrafts`, нерасшаренные `CheckIns` и встроенные `DateIdeas`.
 - `lib/core/sync/sync_models.dart` — `SyncRecord`, `SyncPackage`, `MergeResolver` (LWW по `updatedAtUtc`, tie-breaker по `authorId`/каноническому payload, tombstone при равенстве), `ImportReport`, типы сущностей Волны 2 и правило `SyncEntityTypes.isExportableRecord`.
@@ -47,7 +47,7 @@
 - `lib/core/pairing/pairing_service.dart` — создание приглашения, принятие кода, хранение и очистка секрета пары.
 - `lib/features/pairing/pairing_qr_view.dart` — виджет QR-кода и копируемого LDR-кода.
 - `lib/features/pairing/pairing_scanner_view.dart` — сканер QR-кода через `mobile_scanner` с освобождением контроллера.
-- `lib/core/theme/app_tokens.dart` — семантические токены `AppColors` (Light/Dark), градиенты, автоматический контрастный scrim `contrastScrimFor`, спейсинг/радиусы.
+- `lib/core/theme/app_tokens.dart` — семантические токены `AppColors` (Light/Dark), включая токены Волны 2 `sosAccent`, `checkinWarm`, `matchGlow`, градиенты, автоматический контрастный scrim `contrastScrimFor`, спейсинг/радиусы.
 - `lib/core/theme/app_theme.dart` — темы Material 3 Expressive Light/Dark, `ThemeExtension<AppColors>` и contrast-safe `InputDecorationThemeData` для всех состояний полей ввода.
 - `lib/shared/widgets/gradient_card.dart` — `GradientCard`: скругление 24, автоконтрастный scrim, пружинное сжатие 0.97, Hero и семантика.
 - `lib/shared/widgets/swipe_deck.dart` — `SwipeDeck`: три слоя карточек, наклон ±12°, передача velocity в пружину, 3D-переворот ответа/партнёра, reduce-motion cross-fade.
@@ -55,7 +55,7 @@
 - `lib/shared/widgets/ring_timer.dart` — `RingTimer`: дуга таймера в `RepaintBoundary`, пресеты 6с/20с/20м, пульсирующий ореол с отключением по reduce motion.
 - `lib/shared/widgets/growth_tree.dart` — `GrowthTreeView`: 5 стадий Дерева тепла, плавные переходы, ограниченное конфетти, семантика.
 - `lib/shared/widgets/empty_state.dart` — `EmptyState`: тёплая иллюстрация, поддержка и одна целевая кнопка.
-- `lib/app/app_controller.dart` — единый `ChangeNotifier`-контроллер Волны 1: онбординг, благодарности/отклики/удаление, ответы Карты любви, батарейка дня, важные даты, напоминания, сопряжение, экспорт/импорт, личный бэкап, настройки; ошибки чтения pairing изолируются в `pairingError` без блокировки локальных данных.
+- `lib/app/app_controller.dart` — единый `ChangeNotifier`-контроллер: онбординг, благодарности/отклики/удаление, ответы Карты любви, батарейка дня, важные даты, напоминания, сопряжение, экспорт/импорт, личный бэкап, настройки и ежедневный чек-ин (`ownCheckInToday`, `partnerCheckInToday`, `saveCheckIn`); ошибки чтения pairing изолируются в `pairingError` без блокировки локальных данных.
 - `lib/app/app_dependencies.dart`, `app_scope.dart`, `app_routes.dart`, `view_models.dart` — сборка зависимостей и in-memory тестового контура, `InheritedNotifier`-скоуп, именованные маршруты, разбор `SyncRecord` в UI-модели.
 - `lib/app/couple_app.dart` — корневой `CoupleApp`: выбор онбординга/оболочки, `MotionLifecycle` и `MediaQuery.disableAnimations`, нижняя навигация из 4 вкладок (`Сегодня`, `Карта`, `Даты`, `Пара`) с `PopScope`-возвратом на «Сегодня» по системной кнопке «Назад».
 - `lib/core/profile/profile_models.dart`, `profile_store.dart` — профиль (`RelationshipStage`, валидация имени 2–40, флаг дисклеймера) и secure/in-memory хранилище.
@@ -66,7 +66,8 @@
 - `lib/core/sync/personal_backup.dart` — личный бэкап с приватными записями: PBKDF2-HMAC-SHA256 (120 000 итераций, 16-байтовая соль) + AES-256-GCM, отдельный пароль пользователя, проверка метаданных (`protocolVersion`, `pairId=personal-backup`, `senderMemberId=local`) до транзакции.
 - `lib/features/onboarding/onboarding_screen.dart` — 3 шага онбординга: имя, этап отношений, обязательные дисклеймер/приватность и согласие.
 - `lib/features/home/ambient_header.dart` — живая амбиентная шапка (`CustomPainter` в `RepaintBoundary`, три размытых пятна, время суток + батарейка, статичный кадр и остановка тикера при reduce motion/фоне).
-- `lib/features/home/home_screen.dart` — «Сегодня»: шапка, баннер непарности, Дерево тепла, батарейки свои/партнёра, быстрая благодарность с «Только для меня», лента-превью/`EmptyState`, ближайшая дата, напоминания.
+- `lib/features/home/home_screen.dart` — «Сегодня»: шапка, баннер непарности, карточка «Вы сегодня» с мягкими индикаторами чек-ина без чисел и сравнений, Дерево тепла, батарейки свои/партнёра, быстрая благодарность с «Только для меня», лента-превью/`EmptyState`, ближайшая дата, напоминания.
+- `lib/features/check_in/check_in_screen.dart` — `CheckInScreen`: настроение и энергия 1..5, заметка до 280 символов, переключатель «Поделиться с партнёром», одна запись на автора и день; пружинный Spatial-ползунок и масштаб 1.0→1.12, Effects-смена фона 240 мс, ореол сохранения 600 мс с haptic, reduce motion без тикеров.
 - `lib/features/gratitude/gratitude_journal_screen.dart` — дневник благодарностей с фильтрами Все/Мои/Партнёра, откликами и удалением.
 - `lib/features/love_maps/love_map_questions.dart`, `love_maps_screen.dart` — банк вопросов и экран «Карта любви» на `SwipeDeck` с bottom sheet ответа, скрытым ответом партнёра до своего и 3D-сравнением.
 - `lib/features/dates/important_dates_screen.dart` — важные даты: список, обратный отсчёт, добавление/редактирование/удаление, выбор напоминания, блок due/upcoming.
@@ -88,6 +89,9 @@
 - `test/pairing/pairing_test.dart` — генерация и разбор QR/LDR-кода, принятие приглашения, невалидные коды, unpair.
 - `test/sync/sync_test_helpers.dart` — две изолированные in-memory drift-БД для моделирования двух устройств.
 - `test/wave2/data_model_migration_test.dart` — тесты Волны 2: миграция со `schemaVersion = 1` с сохранением данных Волны 1, идемпотентный повторный импорт, tombstones, запрет утечки private/локальных сущностей (`NvcDraft`, `DateSwipe`, `SosSession`, нерасшаренный `CheckIn`, встроенный `DateIdea`), один чек-ин на автора и день, жёсткая ошибка без ключа.
+- `test/wave2/daily_checkin_test.dart` — unit/widget-тесты чек-ина: одна запись на автора и день, валидация 1..5 и 280 символов, приватность до шаринга и исключение из экспорта, вклад в Дерево тепла один раз в сутки без штрафов, мягкие индикаторы «Вы сегодня» без чисел, анимации и reduce motion, вход с Главной в 1 касание.
+- `test/accessibility/wave2_checkin_a11y_test.dart` — контраст/tap targets `CheckInScreen` и Главной с чек-инами в Light/Dark, `TextScaler.linear(2.0)` без overflow, `disableAnimations` без активных тикеров; контраст токенов `checkinWarm`/`matchGlow` и параметры токенов `Motion`.
+- `test/goldens/checkin_golden_test.dart` — golden-тесты `CheckInScreen` Light/Dark (`light/check_in_screen.png`, `dark/check_in_screen.png`).
 - `test/widget_test.dart` — smoke/widget-проверка интерактивного spike-экрана.
 - `test/accessibility/spike_accessibility_test.dart` — проверки контраста, tap targets, reduce motion и масштаба шрифта 200%.
 - `pubspec.yaml` — зависимости, добавленные через `flutter pub add`: `motor`, `flutter_animate`, `material_ui`, `drift`, `drift_flutter`, `cryptography`, `flutter_secure_storage`, `share_plus`, `qr_flutter`, `mobile_scanner`, `uuid`, `path_provider`; dev: `drift_dev`, `build_runner`.
@@ -209,6 +213,20 @@
 - [x] Изменения кода и тестов Волны 2 сохранены без регрессий; новые зависимости не добавлялись.
 
 Фаза w2-01 выполнялась в корневом приложении `couple_app`; вложенный шаблон `love_map_app` не изменялся.
+
+## Проверки фазы w2-02 (попытка 2/3)
+
+- [x] Прочитаны `AGENTS.md`, `docs/DECISIONS.md`, `docs/BLUEPRINT_WAVE2.md` (раздел 3), `docs/STATE.md`, `prompts/phases-wave2.json`, `scripts/verify-wave2.sh`; `.autopilot/last_diag.txt` отсутствовал.
+- [x] Реализован раздел 3: `CheckInScreen` на токенах `AppColors`/`AppSpacing`/`AppRadii` и фасаде `Motion`, одна запись на автора и локальный день (`DateMath.localDayKey`), повторное сохранение редактирует ту же запись, настроение/энергия 1..5, заметка до 280 символов, переключатель «Поделиться с партнёром».
+- [x] Приватность: без шаринга `isPrivate = true` и `sharedAtUtc = null`, запись отсутствует в `exportableRecords()`; выключение шаринга возвращает запись в приватное состояние и убирает её из будущего экспорта; партнёру показываются только shared-записи после обмена пакетом.
+- [x] Карточка «Вы сегодня» на Главной: два мягких индикатора (настроение/энергия) словами и точками, без числовых оценок и сравнения «кто лучше»; вход в чек-ин с Главной в 1 касание; состояния «нет чек-ина», «приватный», «оба поделились».
+- [x] Дерево тепла: `warmthPoints()` начисляет чек-ин один раз на автора и день среди живых shared-записей; повторное редактирование не добавляет баллов, пропуск дня ничего не вычитает и не обнуляет прогресс.
+- [x] Анимации по таблице раздела 3: выбор деления — `Motion.spatialDefault` (0.78/380) со смещением ползунка и масштабом 1.0→1.12; смена фона карточки — Effects 240 мс `effectsEmphasizedDecelerate`; сохранение — тёплый ореол `matchGlow` 600 мс + `selectionClick`; при `MediaQuery.disableAnimationsOf(context)` — мгновенная смена без масштаба и без тикера ореола, только haptic.
+- [x] Схема drift не менялась (таблица `CheckIns` уже создана в w2-01); новые зависимости не добавлялись.
+- [x] `dart format lib test` — без изменений; `dart analyze` — No issues found; `flutter test` — 144 теста пройдено (включая golden Light/Dark чек-ина и обновлённые golden Главной).
+- [x] `bash scripts/verify-wave2.sh w2-02-daily-checkin` — `=== [VERIFY W2 OK] ===`.
+
+Фаза w2-02 выполнялась в корневом приложении `couple_app`; вложенный шаблон `love_map_app` не изменялся.
 
 ## Blockers
 

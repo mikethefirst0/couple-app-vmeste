@@ -12,6 +12,14 @@ String? _optionalString(Object? value) {
   return value is String && value.isNotEmpty ? value : null;
 }
 
+DateTime? _optionalDate(Object? value) {
+  if (value is String && value.isNotEmpty) {
+    final parsed = DateTime.tryParse(value);
+    if (parsed != null) return parsed.toUtc();
+  }
+  return null;
+}
+
 String _stringOr(Object? value) => value is String ? value : '';
 
 int _intOr(Object? value, int fallback) => value is int ? value : fallback;
@@ -93,6 +101,51 @@ class BatteryLogItem {
       level: _intOr(record.data['level'], 50).clamp(0, 100),
       note: _optionalString(record.data['note']),
       loggedAtUtc: _dateOr(record.data['loggedAtUtc'], record.updatedAtUtc),
+    );
+  }
+}
+
+/// Daily check-in projection (BLUEPRINT_WAVE2 section 3).
+///
+/// Mood and note stay private until the record is explicitly shared. The
+/// projection exposes the scores for the check-in screen and soft indicators,
+/// while Home never renders numeric scores or comparisons.
+class CheckInItem {
+  const CheckInItem({
+    required this.record,
+    required this.day,
+    required this.moodScore,
+    required this.energyScore,
+    required this.note,
+    required this.sharedAtUtc,
+    required this.createdAtUtc,
+  });
+
+  final SyncRecord record;
+  final String day;
+  final int moodScore;
+  final int energyScore;
+  final String? note;
+  final DateTime? sharedAtUtc;
+  final DateTime createdAtUtc;
+
+  String get id => record.id;
+  String get authorId => record.authorId;
+  DateTime get updatedAtUtc => record.updatedAtUtc;
+  bool get isPrivate => record.isPrivate;
+
+  /// Visible to the partner only when marked shared and shared with a stamp.
+  bool get isShared => !record.isPrivate && sharedAtUtc != null;
+
+  factory CheckInItem.fromRecord(SyncRecord record) {
+    return CheckInItem(
+      record: record,
+      day: _stringOr(record.data['day']),
+      moodScore: _intOr(record.data['moodScore'], 3).clamp(1, 5),
+      energyScore: _intOr(record.data['energyScore'], 3).clamp(1, 5),
+      note: _optionalString(record.data['note']),
+      sharedAtUtc: _optionalDate(record.data['sharedAtUtc']),
+      createdAtUtc: _dateOr(record.data['createdAtUtc'], record.updatedAtUtc),
     );
   }
 }

@@ -625,6 +625,9 @@ class SyncRepository {
   }
 
   /// One check-in per author and local day; repeated saves edit the same row.
+  ///
+  /// When [clearSharedAt] is true the row becomes private again and its
+  /// `sharedAtUtc` is removed, so it no longer enters the pair package.
   Future<SyncRecord> saveCheckIn({
     required String authorDeviceId,
     required String day,
@@ -632,6 +635,7 @@ class SyncRepository {
     required int energyScore,
     String? note,
     DateTime? sharedAtUtc,
+    bool clearSharedAt = false,
     String? id,
     RecordVisibility? visibility,
     DateTime? at,
@@ -647,15 +651,15 @@ class SyncRepository {
     final createdAt = existing == null
         ? stamp
         : _optionalDate(existing.data, 'createdAtUtc') ?? stamp;
-    final existingSharedAt = existing == null
+    final existingSharedAt = existing == null || clearSharedAt
         ? null
         : _optionalDate(existing.data, 'sharedAtUtc');
-    final effectiveSharedAt = sharedAtUtc?.toUtc() ?? existingSharedAt;
-    final effectiveVisibility =
-        visibility ??
-        (effectiveSharedAt == null
-            ? RecordVisibility.private
-            : RecordVisibility.shared);
+    final effectiveSharedAt = clearSharedAt
+        ? null
+        : sharedAtUtc?.toUtc() ?? existingSharedAt;
+    final effectiveVisibility = effectiveSharedAt == null
+        ? RecordVisibility.private
+        : visibility ?? RecordVisibility.shared;
     final record = SyncRecord(
       entityType: SyncEntityTypes.checkIn,
       id: existing?.id ?? id ?? _uuid.v4(),
@@ -898,12 +902,20 @@ class SyncRepository {
 
   /// Projection used for the non-punitive warmth tree: one point per unique
   /// live shared entity id. Editing or re-importing never adds points.
+  ///
+  /// Daily check-ins contribute at most once per author and local day
+  /// (BLUEPRINT_WAVE2 section 3); missed days never subtract points.
   Future<int> warmthPoints() async {
     final records = await allRecords(includePrivate: false);
     final counted = <String>{};
     for (final record in records) {
       if (record.isDeleted) continue;
-      counted.add('${record.entityType}:${record.id}');
+      if (record.entityType == SyncEntityTypes.checkIn) {
+        final day = record.data['day'];
+        counted.add('${record.entityType}:${record.authorId}:$day');
+      } else {
+        counted.add('${record.entityType}:${record.id}');
+      }
     }
     return counted.length;
   }

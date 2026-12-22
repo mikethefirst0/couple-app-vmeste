@@ -450,6 +450,110 @@ class AppController extends ChangeNotifier {
   }
 
   // ---------------------------------------------------------------------------
+  // Daily check-ins (BLUEPRINT_WAVE2 section 3)
+  // ---------------------------------------------------------------------------
+
+  /// Local calendar day key (`yyyy-MM-dd`) for today's check-in.
+  String get todayDayKey => DateMath.localDayKey(now);
+
+  List<CheckInItem> get checkIns {
+    final items = _liveRecords
+        .where((record) => record.entityType == SyncEntityTypes.checkIn)
+        .map(CheckInItem.fromRecord)
+        .toList();
+    items.sort((a, b) {
+      final byDay = b.day.compareTo(a.day);
+      if (byDay != 0) return byDay;
+      final byUpdated = b.updatedAtUtc.compareTo(a.updatedAtUtc);
+      return byUpdated != 0 ? byUpdated : b.id.compareTo(a.id);
+    });
+    return items;
+  }
+
+  CheckInItem? get ownCheckInToday {
+    final day = todayDayKey;
+    CheckInItem? latest;
+    for (final item in checkIns) {
+      if (item.day != day) continue;
+      if (!isMine(item.authorId)) continue;
+      if (latest == null || _isNewerCheckIn(item, latest)) latest = item;
+    }
+    return latest;
+  }
+
+  /// Partner's check-in for today, exposed only after it was explicitly shared.
+  CheckInItem? get partnerCheckInToday {
+    if (memberId.isEmpty) return null;
+    final day = todayDayKey;
+    CheckInItem? latest;
+    for (final item in checkIns) {
+      if (item.day != day) continue;
+      if (isMine(item.authorId)) continue;
+      if (!item.isShared) continue;
+      if (latest == null || _isNewerCheckIn(item, latest)) latest = item;
+    }
+    return latest;
+  }
+
+  bool _isNewerCheckIn(CheckInItem candidate, CheckInItem current) {
+    final byUpdated = candidate.updatedAtUtc.compareTo(current.updatedAtUtc);
+    return byUpdated != 0
+        ? byUpdated > 0
+        : candidate.id.compareTo(current.id) > 0;
+  }
+
+  /// Saves (or edits) the single check-in for today.
+  ///
+  /// Mood and note remain private until [shareWithPartner] is true. Turning
+  /// sharing off makes the row private again and removes `sharedAtUtc`.
+  Future<void> saveCheckIn({
+    required int moodScore,
+    required int energyScore,
+    String? note,
+    required bool shareWithPartner,
+  }) async {
+    if (moodScore < 1 || moodScore > 5) {
+      throw ArgumentError('Настроение должно быть от 1 до 5.');
+    }
+    if (energyScore < 1 || energyScore > 5) {
+      throw ArgumentError('Энергия должна быть от 1 до 5.');
+    }
+    final trimmedNote = note?.trim() ?? '';
+    if (trimmedNote.length > 280) {
+      throw ArgumentError('Слишком длинная заметка (максимум 280 символов).');
+    }
+    _requireMember();
+    final day = todayDayKey;
+    final nowUtc = now.toUtc();
+    final existing = await dependencies.repository.findCheckInForDay(
+      authorDeviceId: memberId,
+      day: day,
+    );
+    final existingSharedAt = existing == null
+        ? null
+        : _parseCheckInDate(existing.data['sharedAtUtc']);
+    await dependencies.repository.saveCheckIn(
+      authorDeviceId: memberId,
+      day: day,
+      moodScore: moodScore,
+      energyScore: energyScore,
+      note: trimmedNote.isEmpty ? null : trimmedNote,
+      sharedAtUtc: shareWithPartner ? (existingSharedAt ?? nowUtc) : null,
+      clearSharedAt: !shareWithPartner,
+      at: nowUtc,
+    );
+    await _refreshData();
+    _notify();
+  }
+
+  DateTime? _parseCheckInDate(Object? value) {
+    if (value is String && value.isNotEmpty) {
+      return DateTime.tryParse(value)?.toUtc();
+    }
+    return null;
+  }
+
+  // ---------------------------------------------------------------------------
   // Important dates and local reminders
   // ---------------------------------------------------------------------------
 

@@ -33,9 +33,24 @@ abstract final class Motion {
   /// Short inline confirmation hold duration (no framework default hardcode).
   static const Duration snackDuration = Duration(seconds: 3);
 
+  /// Check-in card background tint transition (BLUEPRINT_WAVE2 section 3):
+  /// effects only, 240 ms, emphasizedDecelerate, no overshoot.
+  static const Duration cardEffectDuration = Duration(milliseconds: 240);
+
+  /// Soft warm halo flash after saving a check-in (BLUEPRINT_WAVE2 section 3).
+  static const Duration saveGlowDuration = Duration(milliseconds: 600);
+
   /// Curves for non-spatial effects. Effects never overshoot.
   static const Curve effectsCurve = Curves.easeOut;
   static const Curve effectsInCurve = Curves.easeIn;
+
+  /// Material 3 emphasizedDecelerate curve used by effects-only transitions.
+  static const Curve effectsEmphasizedDecelerate = Cubic(0.05, 0.7, 0.1, 1.0);
+
+  /// Returns [Duration.zero] under reduce motion so target states render
+  /// immediately without starting a ticker.
+  static Duration effectiveDuration(BuildContext context, Duration duration) =>
+      isReduced(context) ? Duration.zero : duration;
 
   static final spatialFast =
       const motor.MaterialSpringMotion.expressiveSpatialFast().copyWith(

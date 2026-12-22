@@ -102,6 +102,10 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.of(context).pushNamed(AppRoutes.sync);
   }
 
+  void _openCheckIn() {
+    Navigator.of(context).pushNamed(AppRoutes.checkIn);
+  }
+
   void _focusGratitude() {
     _gratitudeFocus.requestFocus();
   }
@@ -119,6 +123,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final nearest = controller.nearestImportantDate;
     final gratitudes = controller.gratitudes;
     final dueReminders = controller.dueReminders;
+    final ownCheckIn = controller.ownCheckInToday;
+    final partnerCheckIn = controller.partnerCheckInToday;
 
     final children = <Widget>[];
     var entranceIndex = 0;
@@ -240,6 +246,101 @@ class _HomeScreenState extends State<HomeScreen> {
       );
       children.add(const SizedBox(height: AppSpacing.md));
     }
+
+    // "Вы сегодня" daily check-in summary, without numbers or comparisons.
+    addBlock(
+      Card(
+        key: const ValueKey('home-checkin-card'),
+        color: colors.checkinWarm,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Вы сегодня',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: colors.onSurface,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xxs),
+              if (ownCheckIn == null) ...[
+                Text(
+                  'Как вы? Отметьте настроение и энергию — это займёт пару '
+                  'секунд.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                FilledButton.icon(
+                  key: const ValueKey('home-open-checkin'),
+                  onPressed: _openCheckIn,
+                  icon: const Icon(Icons.check_circle_outline_rounded),
+                  label: const Text('Отметить чек-ин'),
+                ),
+              ] else ...[
+                Text(
+                  'Мягкие ориентиры на сегодня — без оценок и сравнений.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                _CheckInSoftIndicators(
+                  key: const ValueKey('home-checkin-own'),
+                  title: 'Вы',
+                  moodScore: ownCheckIn.moodScore,
+                  energyScore: ownCheckIn.energyScore,
+                  colors: colors,
+                  theme: theme,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  ownCheckIn.isShared
+                      ? 'Вы поделились записью — после обмена пакетом '
+                            'партнёр увидит эти индикаторы.'
+                      : 'Запись пока видна только вам. Поделиться можно в '
+                            'любой момент.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                if (controller.isPaired) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  if (partnerCheckIn != null)
+                    _CheckInSoftIndicators(
+                      key: const ValueKey('home-checkin-partner'),
+                      title: controller.partnerLabel,
+                      moodScore: partnerCheckIn.moodScore,
+                      energyScore: partnerCheckIn.energyScore,
+                      colors: colors,
+                      theme: theme,
+                    )
+                  else
+                    Text(
+                      '${controller.partnerLabel} ещё не поделился(ась) '
+                      'сегодня — это нормально.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                ],
+                const SizedBox(height: AppSpacing.sm),
+                OutlinedButton.icon(
+                  key: const ValueKey('home-open-checkin'),
+                  onPressed: _openCheckIn,
+                  icon: const Icon(Icons.edit_rounded),
+                  label: const Text('Изменить чек-ин'),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+    children.add(const SizedBox(height: AppSpacing.md));
 
     // Warmth tree.
     addBlock(
@@ -642,6 +743,155 @@ class _HomeScreenState extends State<HomeScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: children,
         ),
+      ),
+    );
+  }
+}
+
+String _moodWord(int score) {
+  switch (score) {
+    case 1:
+      return 'тяжело';
+    case 2:
+      return 'грустно';
+    case 3:
+      return 'спокойно';
+    case 4:
+      return 'тепло';
+    case 5:
+      return 'радостно';
+    default:
+      return 'спокойно';
+  }
+}
+
+String _energyWord(int score) {
+  switch (score) {
+    case 1:
+      return 'на исходе';
+    case 2:
+      return 'мало сил';
+    case 3:
+      return 'средне сил';
+    case 4:
+      return 'много сил';
+    case 5:
+      return 'полно сил';
+    default:
+      return 'средне сил';
+  }
+}
+
+/// Two soft indicators (mood and energy) without numeric scores.
+class _CheckInSoftIndicators extends StatelessWidget {
+  const _CheckInSoftIndicators({
+    super.key,
+    required this.title,
+    required this.moodScore,
+    required this.energyScore,
+    required this.colors,
+    required this.theme,
+  });
+
+  final String title;
+  final int moodScore;
+  final int energyScore;
+  final AppColors colors;
+  final ThemeData theme;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: colors.onSurface,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xxs),
+        Wrap(
+          spacing: AppSpacing.md,
+          runSpacing: AppSpacing.xs,
+          children: [
+            _SoftIndicator(
+              label: 'Настроение',
+              valueLabel: _moodWord(moodScore),
+              value: moodScore,
+              color: colors.accentWarm,
+              labelColor: colors.onSurface,
+            ),
+            _SoftIndicator(
+              label: 'Энергия',
+              valueLabel: _energyWord(energyScore),
+              value: energyScore,
+              color: colors.accentCalm,
+              labelColor: colors.onSurface,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _SoftIndicator extends StatelessWidget {
+  const _SoftIndicator({
+    required this.label,
+    required this.valueLabel,
+    required this.value,
+    required this.color,
+    required this.labelColor,
+  });
+
+  final String label;
+  final String valueLabel;
+  final int value;
+  final Color color;
+  final Color labelColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final clamped = value.clamp(1, 5);
+    return Semantics(
+      container: true,
+      label: '$label: $valueLabel',
+      excludeSemantics: true,
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: AppSpacing.xs,
+        runSpacing: AppSpacing.xxs,
+        children: [
+          Text(
+            label,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: labelColor,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 1; i <= 5; i++)
+                Padding(
+                  padding: EdgeInsets.only(right: i == 5 ? 0 : 4),
+                  child: Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: i <= clamped
+                          ? color
+                          : color.withValues(alpha: 0.25),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }

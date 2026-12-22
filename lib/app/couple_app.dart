@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/motion/motion.dart';
 import '../core/theme/app_theme.dart';
+import '../features/check_in/check_in_screen.dart';
 import '../features/dates/important_dates_screen.dart';
 import '../features/gratitude/gratitude_journal_screen.dart';
 import '../features/love_maps/love_maps_screen.dart';
@@ -109,6 +110,7 @@ class _CoupleAppState extends State<CoupleApp> {
               AppRoutes.dates: (_) => const AppShell(initialIndex: 2),
               AppRoutes.sync: (_) => const AppShell(initialIndex: 3),
               AppRoutes.gratitudes: (_) => const GratitudeJournalScreen(),
+              AppRoutes.checkIn: (_) => const CheckInScreen(),
             },
           );
         },

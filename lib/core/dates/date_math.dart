@@ -34,6 +34,15 @@ abstract final class DateMath {
     return DateTime(local.year, local.month, local.day);
   }
 
+  /// Local calendar day key used by daily check-ins (`yyyy-MM-dd`).
+  static String localDayKey(DateTime moment) {
+    final local = moment.toLocal();
+    final year = local.year.toString().padLeft(4, '0');
+    final month = local.month.toString().padLeft(2, '0');
+    final day = local.day.toString().padLeft(2, '0');
+    return '$year-$month-$day';
+  }
+
   static int daysBetweenLocalDates(DateTime fromLocal, DateTime toLocal) {
     final from = DateTime.utc(fromLocal.year, fromLocal.month, fromLocal.day);
     final to = DateTime.utc(toLocal.year, toLocal.month, toLocal.day);

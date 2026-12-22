@@ -1,5 +1,7 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "*", "resource": "*", "effect": "allow" },
   "model": "opencode/deepseek-v4.1-flash-free",
   "default_agent": "build",
   "share": "disabled",
@@ -9,6 +11,10 @@
   "agents": {
     "title": {
       "model": "opencode/deepseek-v4.1-flash-free",
+
+      }
+
+
     },
     "summary": {
       "model": "opencode/deepseek-v4.1-flash-free",

@@ -15,6 +15,9 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.accentCalm,
     required this.accentGlow,
     required this.sosSurface,
+    required this.sosAccent,
+    required this.checkinWarm,
+    required this.matchGlow,
     required this.onSurface,
     required this.onSurfaceVariant,
     required this.onAccentWarm,
@@ -29,6 +32,11 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color accentCalm;
   final Color accentGlow;
   final Color sosSurface;
+
+  /// Wave 2 tokens (BLUEPRINT_WAVE2 section 9).
+  final Color sosAccent;
+  final Color checkinWarm;
+  final Color matchGlow;
   final Color onSurface;
   final Color onSurfaceVariant;
   final Color onAccentWarm;
@@ -43,6 +51,9 @@ class AppColors extends ThemeExtension<AppColors> {
     accentCalm: Color(0xFF5B8269),
     accentGlow: Color(0xFFD9A14A),
     sosSurface: Color(0xFFE6EFEA),
+    sosAccent: Color(0xFF5E8F7B),
+    checkinWarm: Color(0xFFF4D9C6),
+    matchGlow: Color(0xFFFFD9A8),
     onSurface: Color(0xFF2B211C),
     onSurfaceVariant: Color(0xFF6B5B52),
     // Dark ink on terracotta gives 4.81:1 (Light) and 6.68:1 (Dark); white
@@ -60,6 +71,9 @@ class AppColors extends ThemeExtension<AppColors> {
     accentCalm: Color(0xFF7EA88E),
     accentGlow: Color(0xFFE4B465),
     sosSurface: Color(0xFF17241E),
+    sosAccent: Color(0xFF8DBBA6),
+    checkinWarm: Color(0xFF3A2A22),
+    matchGlow: Color(0xFF6B4A2A),
     onSurface: Color(0xFFF3ECE4),
     onSurfaceVariant: Color(0xFFC9BBB0),
     onAccentWarm: Color(0xFF241611),
@@ -79,6 +93,9 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? accentCalm,
     Color? accentGlow,
     Color? sosSurface,
+    Color? sosAccent,
+    Color? checkinWarm,
+    Color? matchGlow,
     Color? onSurface,
     Color? onSurfaceVariant,
     Color? onAccentWarm,
@@ -93,6 +110,9 @@ class AppColors extends ThemeExtension<AppColors> {
       accentCalm: accentCalm ?? this.accentCalm,
       accentGlow: accentGlow ?? this.accentGlow,
       sosSurface: sosSurface ?? this.sosSurface,
+      sosAccent: sosAccent ?? this.sosAccent,
+      checkinWarm: checkinWarm ?? this.checkinWarm,
+      matchGlow: matchGlow ?? this.matchGlow,
       onSurface: onSurface ?? this.onSurface,
       onSurfaceVariant: onSurfaceVariant ?? this.onSurfaceVariant,
       onAccentWarm: onAccentWarm ?? this.onAccentWarm,
@@ -112,6 +132,9 @@ class AppColors extends ThemeExtension<AppColors> {
       accentCalm: Color.lerp(accentCalm, other.accentCalm, t)!,
       accentGlow: Color.lerp(accentGlow, other.accentGlow, t)!,
       sosSurface: Color.lerp(sosSurface, other.sosSurface, t)!,
+      sosAccent: Color.lerp(sosAccent, other.sosAccent, t)!,
+      checkinWarm: Color.lerp(checkinWarm, other.checkinWarm, t)!,
+      matchGlow: Color.lerp(matchGlow, other.matchGlow, t)!,
       onSurface: Color.lerp(onSurface, other.onSurface, t)!,
       onSurfaceVariant: Color.lerp(
         onSurfaceVariant,

@@ -5,4 +5,5 @@ abstract final class AppRoutes {
   static const String dates = '/dates';
   static const String sync = '/sync';
   static const String gratitudes = '/gratitudes';
+  static const String checkIn = '/check-in';
 }
