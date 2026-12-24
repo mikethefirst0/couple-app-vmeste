@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/motion/motion.dart';
 import '../core/theme/app_theme.dart';
 import '../features/check_in/check_in_screen.dart';
+import '../features/date_ideas/date_ideas_screen.dart';
 import '../features/dates/important_dates_screen.dart';
 import '../features/gratitude/gratitude_journal_screen.dart';
 import '../features/home/home_screen.dart';
@@ -12,6 +13,8 @@ import '../features/love_maps/love_maps_screen.dart';
 import '../features/nvc/nvc_trainer_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/pair_sync/pair_sync_screen.dart';
+import '../features/sos/not_therapy_screen.dart';
+import '../features/sos/sos_screen.dart';
 import 'app_controller.dart';
 import 'app_dependencies.dart';
 import 'app_routes.dart';
@@ -113,6 +116,10 @@ class _CoupleAppState extends State<CoupleApp> {
               AppRoutes.gratitudes: (_) => const GratitudeJournalScreen(),
               AppRoutes.checkIn: (_) => const CheckInScreen(),
               AppRoutes.nvcTrainer: (_) => const NvcTrainerScreen(),
+              AppRoutes.sos: (_) => const SosScreen(),
+              AppRoutes.dateIdeas: (_) => const DateIdeasScreen(),
+              AppRoutes.sosStart: (_) => const SosScreen(autoStart: true),
+              AppRoutes.notTherapy: (_) => const NotTherapyScreen(),
             },
           );
         },

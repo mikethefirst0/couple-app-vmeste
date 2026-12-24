@@ -223,3 +223,16 @@ class ImportantDateItem {
     );
   }
 }
+
+/// Mutual date like (only shared matches are visible to the partner).
+class DateMatchItem {
+  const DateMatchItem({
+    required this.id,
+    required this.ideaId,
+    required this.matchedAtUtc,
+  });
+
+  final String id;
+  final String ideaId;
+  final DateTime matchedAtUtc;
+}

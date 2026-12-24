@@ -13,6 +13,9 @@ class ReminderDate {
   final String title;
   final DateTime dateUtc;
   final int reminderDaysBefore;
+
+  /// Notification payload opening the important dates screen.
+  String get deepLink => 'coupleapp://open/dates';
 }
 
 /// A local-time reminder computed from an important date.
@@ -32,6 +35,9 @@ class PlannedReminder {
   final DateTime occurrenceLocal;
   final int daysUntilOccurrence;
   final int reminderDaysBefore;
+
+  /// Notification payload opening the important dates screen.
+  String get deepLink => 'coupleapp://open/dates';
 
   bool isDueAt(DateTime nowLocal) {
     final occurrenceEnd = occurrenceLocal.add(const Duration(days: 1));

@@ -1,0 +1,578 @@
+[
+  {
+    "id": "idea-001",
+    "title": "Ужин при свечах дома",
+    "description": "Приготовьте вместе простое блюдо и выключите верхний свет.",
+    "category": "home",
+    "costTier": 1,
+    "durationMin": 90,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-002",
+    "title": "Вечер настольной игры",
+    "description": "Достаньте любую игру с полки или придумайте свою на листке.",
+    "category": "home",
+    "costTier": 0,
+    "durationMin": 60,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-003",
+    "title": "Домашний кинотеатр",
+    "description": "Плед, попкорн и фильм, который выбирает тот, кто реже выбирает.",
+    "category": "home",
+    "costTier": 1,
+    "durationMin": 150,
+    "format": "both"
+  },
+  {
+    "id": "idea-004",
+    "title": "Пикник на полу",
+    "description": "Скатерть в гостиной, бутерброды и любимая музыка.",
+    "category": "home",
+    "costTier": 1,
+    "durationMin": 60,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-005",
+    "title": "Вечер старых фото",
+    "description": "Листайте фото начала отношений и рассказывайте, что чувствовали.",
+    "category": "home",
+    "costTier": 0,
+    "durationMin": 45,
+    "format": "both"
+  },
+  {
+    "id": "idea-006",
+    "title": "Совместная уборка под плейлист",
+    "description": "Полчаса порядка под общий плейлист, потом чай.",
+    "category": "home",
+    "costTier": 0,
+    "durationMin": 45,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-007",
+    "title": "Утро без телефонов",
+    "description": "Завтрак и первый час дня без экранов.",
+    "category": "home",
+    "costTier": 0,
+    "durationMin": 60,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-008",
+    "title": "Строим крепость из подушек",
+    "description": "Детская затея для взрослых: шалаш из пледов и разговоры внутри.",
+    "category": "home",
+    "costTier": 0,
+    "durationMin": 60,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-009",
+    "title": "Вечер вопросов",
+    "description": "По очереди задавайте вопросы «Карты любви» и слушайте до конца.",
+    "category": "home",
+    "costTier": 0,
+    "durationMin": 40,
+    "format": "both"
+  },
+  {
+    "id": "idea-010",
+    "title": "Спа-вечер дома",
+    "description": "Маски, массаж рук и спокойная музыка.",
+    "category": "home",
+    "costTier": 1,
+    "durationMin": 60,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-011",
+    "title": "Готовим блюдо другой страны",
+    "description": "Выберите страну наугад и найдите простой рецепт.",
+    "category": "food",
+    "costTier": 1,
+    "durationMin": 90,
+    "format": "both"
+  },
+  {
+    "id": "idea-012",
+    "title": "Слепая дегустация",
+    "description": "По очереди угощайте друг друга с закрытыми глазами фруктами или сырами.",
+    "category": "food",
+    "costTier": 1,
+    "durationMin": 40,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-013",
+    "title": "Печём вместе",
+    "description": "Пирог, печенье или блины — главное делать вдвоём.",
+    "category": "food",
+    "costTier": 1,
+    "durationMin": 90,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-014",
+    "title": "Завтрак в постель",
+    "description": "Один готовит, другой отдыхает, в следующий раз наоборот.",
+    "category": "food",
+    "costTier": 1,
+    "durationMin": 30,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-015",
+    "title": "Чайная церемония",
+    "description": "Заварите разные сорта чая и сравните вкус.",
+    "category": "food",
+    "costTier": 1,
+    "durationMin": 45,
+    "format": "both"
+  },
+  {
+    "id": "idea-016",
+    "title": "Ужин по видеосвязи",
+    "description": "Готовите одно и то же блюдо в разных городах и едите вместе на звонке.",
+    "category": "food",
+    "costTier": 1,
+    "durationMin": 90,
+    "format": "remote"
+  },
+  {
+    "id": "idea-017",
+    "title": "Ужин из того, что есть",
+    "description": "Соберите ужин только из продуктов в холодильнике.",
+    "category": "food",
+    "costTier": 0,
+    "durationMin": 60,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-018",
+    "title": "Кафе, где вы ещё не были",
+    "description": "Выберите место по пути домой и попробуйте одно новое блюдо.",
+    "category": "food",
+    "costTier": 2,
+    "durationMin": 90,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-019",
+    "title": "Прогулка на закат",
+    "description": "Найдите точку, откуда видно небо, и проводите солнце.",
+    "category": "outdoor",
+    "costTier": 0,
+    "durationMin": 60,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-020",
+    "title": "Пикник в парке",
+    "description": "Термос, плед и пара бутербродов.",
+    "category": "outdoor",
+    "costTier": 1,
+    "durationMin": 120,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-021",
+    "title": "Звёздная ночь",
+    "description": "Выезд за город или на крышу, приложение-карта неба по желанию.",
+    "category": "outdoor",
+    "costTier": 1,
+    "durationMin": 120,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-022",
+    "title": "Прогулка по новому району",
+    "description": "Выберите район, где вы почти не бывали, и просто идите.",
+    "category": "outdoor",
+    "costTier": 0,
+    "durationMin": 120,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-023",
+    "title": "Рассвет вдвоём",
+    "description": "Встаньте рано и встретьте рассвет с горячим чаем.",
+    "category": "outdoor",
+    "costTier": 0,
+    "durationMin": 90,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-024",
+    "title": "Велопрогулка",
+    "description": "Спокойный маршрут с остановкой на перекус.",
+    "category": "outdoor",
+    "costTier": 1,
+    "durationMin": 150,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-025",
+    "title": "Сбор листьев или шишек",
+    "description": "Осенняя прогулка с маленьким гербарием на память.",
+    "category": "outdoor",
+    "costTier": 0,
+    "durationMin": 60,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-026",
+    "title": "Прогулка с фотозаданием",
+    "description": "Каждый снимает пять кадров на тему «то, что я в тебе люблю».",
+    "category": "outdoor",
+    "costTier": 0,
+    "durationMin": 90,
+    "format": "both"
+  },
+  {
+    "id": "idea-027",
+    "title": "Снежная прогулка",
+    "description": "Слепите снеговика или устройте мягкую игру в снежки.",
+    "category": "outdoor",
+    "costTier": 0,
+    "durationMin": 60,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-028",
+    "title": "Прогулка-созвон",
+    "description": "Гуляете каждый в своём городе и рассказываете, что видите.",
+    "category": "outdoor",
+    "costTier": 0,
+    "durationMin": 60,
+    "format": "remote"
+  },
+  {
+    "id": "idea-029",
+    "title": "Танцы на кухне",
+    "description": "Пять любимых песен и никакого стеснения.",
+    "category": "active",
+    "costTier": 0,
+    "durationMin": 20,
+    "format": "both"
+  },
+  {
+    "id": "idea-030",
+    "title": "Совместная тренировка",
+    "description": "Лёгкая зарядка или пробежка в комфортном темпе.",
+    "category": "active",
+    "costTier": 0,
+    "durationMin": 45,
+    "format": "both"
+  },
+  {
+    "id": "idea-031",
+    "title": "Йога для двоих",
+    "description": "Найдите простой комплекс для пар и попробуйте вместе.",
+    "category": "active",
+    "costTier": 0,
+    "durationMin": 40,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-032",
+    "title": "Каток",
+    "description": "Держитесь за руки и не бойтесь падать.",
+    "category": "active",
+    "costTier": 2,
+    "durationMin": 120,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-033",
+    "title": "Поход выходного дня",
+    "description": "Короткий маршрут на природе с остановкой у воды.",
+    "category": "active",
+    "costTier": 1,
+    "durationMin": 300,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-034",
+    "title": "Бадминтон или фрисби во дворе",
+    "description": "Простая игра на свежем воздухе.",
+    "category": "active",
+    "costTier": 0,
+    "durationMin": 60,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-035",
+    "title": "Бассейн",
+    "description": "Плавайте рядом, а потом выпейте что-то тёплое.",
+    "category": "active",
+    "costTier": 2,
+    "durationMin": 120,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-036",
+    "title": "Рисуем портреты друг друга",
+    "description": "Пять минут на портрет — смешно и трогательно.",
+    "category": "creative",
+    "costTier": 0,
+    "durationMin": 30,
+    "format": "both"
+  },
+  {
+    "id": "idea-037",
+    "title": "Пишем письма в будущее",
+    "description": "Письмо партнёру, которое вы откроете через год.",
+    "category": "creative",
+    "costTier": 0,
+    "durationMin": 40,
+    "format": "both"
+  },
+  {
+    "id": "idea-038",
+    "title": "Совместный плейлист",
+    "description": "Каждый добавляет песни, которые напоминают о другом.",
+    "category": "creative",
+    "costTier": 0,
+    "durationMin": 30,
+    "format": "both"
+  },
+  {
+    "id": "idea-039",
+    "title": "Лепка или поделки",
+    "description": "Пластилин, глина или бумага — творите вместе.",
+    "category": "creative",
+    "costTier": 1,
+    "durationMin": 60,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-040",
+    "title": "Фотосессия дома",
+    "description": "Свет из окна, любимые вещи и пара смешных кадров.",
+    "category": "creative",
+    "costTier": 0,
+    "durationMin": 60,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-041",
+    "title": "Сочиняем историю по очереди",
+    "description": "Каждый добавляет по предложению, пока не выйдет сказка.",
+    "category": "creative",
+    "costTier": 0,
+    "durationMin": 30,
+    "format": "both"
+  },
+  {
+    "id": "idea-042",
+    "title": "Коллаж мечты",
+    "description": "Вырежьте картинки о том, о чём мечтаете вместе.",
+    "category": "creative",
+    "costTier": 0,
+    "durationMin": 60,
+    "format": "both"
+  },
+  {
+    "id": "idea-043",
+    "title": "Учим песню вместе",
+    "description": "Выберите песню и спойте её дуэтом.",
+    "category": "creative",
+    "costTier": 0,
+    "durationMin": 45,
+    "format": "both"
+  },
+  {
+    "id": "idea-044",
+    "title": "Карта общих мест",
+    "description": "Отметьте на карте места, где у вас были счастливые моменты.",
+    "category": "creative",
+    "costTier": 0,
+    "durationMin": 40,
+    "format": "both"
+  },
+  {
+    "id": "idea-045",
+    "title": "Музей или выставка",
+    "description": "Выберите одну работу, которая тронула каждого, и обсудите.",
+    "category": "culture",
+    "costTier": 2,
+    "durationMin": 120,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-046",
+    "title": "Читаем вслух",
+    "description": "По главе за вечер из книги, которую выбрали вместе.",
+    "category": "culture",
+    "costTier": 0,
+    "durationMin": 40,
+    "format": "both"
+  },
+  {
+    "id": "idea-047",
+    "title": "Бесплатная лекция или экскурсия",
+    "description": "Найдите городское событие без билета.",
+    "category": "culture",
+    "costTier": 0,
+    "durationMin": 120,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-048",
+    "title": "Онлайн-экскурсия",
+    "description": "Виртуальный тур по музею, смотрите одновременно.",
+    "category": "culture",
+    "costTier": 0,
+    "durationMin": 60,
+    "format": "remote"
+  },
+  {
+    "id": "idea-049",
+    "title": "Концерт или спектакль",
+    "description": "Живое выступление и разговор о нём по дороге домой.",
+    "category": "culture",
+    "costTier": 3,
+    "durationMin": 180,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-050",
+    "title": "Библиотека или книжный",
+    "description": "Выберите друг другу по книге.",
+    "category": "culture",
+    "costTier": 0,
+    "durationMin": 60,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-051",
+    "title": "Изучаем фразы на новом языке",
+    "description": "Десять фраз о любви на языке, который вы оба не знаете.",
+    "category": "culture",
+    "costTier": 0,
+    "durationMin": 30,
+    "format": "both"
+  },
+  {
+    "id": "idea-052",
+    "title": "Вечер благодарностей",
+    "description": "Назовите по три вещи, за которые вы благодарны друг другу.",
+    "category": "cozy",
+    "costTier": 0,
+    "durationMin": 20,
+    "format": "both"
+  },
+  {
+    "id": "idea-053",
+    "title": "Ванна или душ с аромамаслом",
+    "description": "Тёплая вода, полотенца с батареи и тишина.",
+    "category": "cozy",
+    "costTier": 1,
+    "durationMin": 45,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-054",
+    "title": "Мечтаем о путешествии",
+    "description": "Спланируйте поездку мечты, даже если она пока далеко.",
+    "category": "cozy",
+    "costTier": 0,
+    "durationMin": 45,
+    "format": "both"
+  },
+  {
+    "id": "idea-055",
+    "title": "Вечер без планов",
+    "description": "Отключите будильники и просто будьте рядом.",
+    "category": "cozy",
+    "costTier": 0,
+    "durationMin": 120,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-056",
+    "title": "Засыпаем на одном звонке",
+    "description": "Пожелайте спокойной ночи и оставьте связь до сна.",
+    "category": "cozy",
+    "costTier": 0,
+    "durationMin": 30,
+    "format": "remote"
+  },
+  {
+    "id": "idea-057",
+    "title": "Пазл вдвоём",
+    "description": "Большой пазл на несколько вечеров.",
+    "category": "cozy",
+    "costTier": 1,
+    "durationMin": 90,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-058",
+    "title": "Смотрим один фильм на расстоянии",
+    "description": "Запустите фильм одновременно и переписывайтесь по ходу.",
+    "category": "cozy",
+    "costTier": 0,
+    "durationMin": 120,
+    "format": "remote"
+  },
+  {
+    "id": "idea-059",
+    "title": "Общий дневник",
+    "description": "Пишите по очереди в одну тетрадь или документ.",
+    "category": "cozy",
+    "costTier": 0,
+    "durationMin": 20,
+    "format": "both"
+  },
+  {
+    "id": "idea-060",
+    "title": "День заботы",
+    "description": "Каждый выполняет одно маленькое желание другого.",
+    "category": "care",
+    "costTier": 0,
+    "durationMin": 60,
+    "format": "both"
+  },
+  {
+    "id": "idea-061",
+    "title": "Волонтёрство вдвоём",
+    "description": "Помогите приюту или соседям — доброе дело сближает.",
+    "category": "care",
+    "costTier": 0,
+    "durationMin": 120,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-062",
+    "title": "Посылка с сюрпризом",
+    "description": "Отправьте партнёру маленькую посылку или письмо.",
+    "category": "care",
+    "costTier": 1,
+    "durationMin": 30,
+    "format": "remote"
+  },
+  {
+    "id": "idea-063",
+    "title": "Повторение первого свидания",
+    "description": "Вспомните, где и как всё началось, и повторите.",
+    "category": "care",
+    "costTier": 2,
+    "durationMin": 120,
+    "format": "inPerson"
+  },
+  {
+    "id": "idea-064",
+    "title": "Сад на подоконнике",
+    "description": "Посадите вместе травы или цветок и ухаживайте за ним.",
+    "category": "care",
+    "costTier": 1,
+    "durationMin": 40,
+    "format": "inPerson"
+  }
+]

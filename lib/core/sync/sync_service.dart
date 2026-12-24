@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../dates/date_ideas.dart';
 import '../db/app_database.dart';
 import '../db/sync_repository.dart';
 import '../pairing/pairing_models.dart';
@@ -51,6 +52,7 @@ class SyncService {
       senderDisplayName: secret.displayName,
       generatedAtUtc: _now().toUtc(),
       records: records,
+      likeHashes: await _localLikeHashes(secret),
     );
     final clearText = utf8.encode(jsonEncode(package.toJson()));
     return _crypto.encrypt(
@@ -153,7 +155,10 @@ class SyncService {
           }
         }
 
+        final newMatches = await _recordMutualLikes(secret, package.likeHashes);
+
         return ImportReport(
+          newMatches: newMatches,
           added: added,
           updated: updated,
           skipped: skipped,
@@ -165,6 +170,71 @@ class SyncService {
     }
 
     return report;
+  }
+
+  /// Latest verdict per idea from this member's private swipes.
+  Future<Set<String>> _localLikedIdeaIds(PairingSecret secret) async {
+    final swipes = (await repository.allRecords(includePrivate: true)).where(
+      (record) =>
+          record.entityType == SyncEntityTypes.dateSwipe &&
+          !record.isDeleted &&
+          record.authorId == secret.memberId,
+    );
+    final latest = <String, SyncRecord>{};
+    for (final swipe in swipes) {
+      final ideaId = swipe.data['ideaId'];
+      if (ideaId is! String) continue;
+      final previous = latest[ideaId];
+      if (previous == null ||
+          swipe.updatedAtUtc.isAfter(previous.updatedAtUtc) ||
+          (swipe.updatedAtUtc == previous.updatedAtUtc &&
+              swipe.id.compareTo(previous.id) > 0)) {
+        latest[ideaId] = swipe;
+      }
+    }
+    return {
+      for (final entry in latest.entries)
+        if (entry.value.data['verdict'] == swipeLike) entry.key,
+    };
+  }
+
+  /// Only HMAC hashes of likes are exported; skips never leave the device.
+  Future<List<String>> _localLikeHashes(PairingSecret secret) async {
+    final liked = await _localLikedIdeaIds(secret);
+    final hashes = <String>[
+      for (final ideaId in liked) await dateLikeHash(secret.keyBytes, ideaId),
+    ]..sort();
+    return hashes;
+  }
+
+  /// Intersects partner like hashes with local likes and stores matches with
+  /// deterministic ids (idempotent across repeated exchanges).
+  Future<int> _recordMutualLikes(
+    PairingSecret secret,
+    List<String> partnerHashes,
+  ) async {
+    if (partnerHashes.isEmpty) return 0;
+    final mutual = await mutualLikes(
+      pairKey: secret.keyBytes,
+      localLikedIdeaIds: await _localLikedIdeaIds(secret),
+      partnerLikeHashes: partnerHashes,
+    );
+    var created = 0;
+    for (final ideaId in mutual.toList()..sort()) {
+      final id = await dateMatchId(secret.keyBytes, ideaId);
+      final existing = await repository.find(SyncEntityTypes.dateMatch, id);
+      if (existing != null) continue;
+      final at = _now().toUtc();
+      await repository.createDateMatch(
+        id: id,
+        authorDeviceId: secret.memberId,
+        ideaId: ideaId,
+        matchedAtUtc: at,
+        at: at,
+      );
+      created++;
+    }
+    return created;
   }
 
   Future<PairingSecret> _requireSecret() async {

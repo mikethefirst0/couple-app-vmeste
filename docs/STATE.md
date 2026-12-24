@@ -22,10 +22,10 @@
 - [x] w2-01-data-model-migration
 - [x] w2-02-daily-checkin
 - [x] w2-03-nvc-trainer
-- [ ] w2-04-sos-mode
-- [ ] w2-05-thought-of-day
-- [ ] w2-06-date-generator
-- [ ] w2-07-integration-a11y-qa
+- [x] w2-04-sos-mode
+- [x] w2-05-thought-of-day
+- [x] w2-06-date-generator
+- [x] w2-07-integration-a11y-qa
 - [ ] w2-08-audit-readonly
 - [ ] w2-09-fix-and-release
 
@@ -101,6 +101,20 @@
 - `pubspec.yaml` — зависимости, добавленные через `flutter pub add`: `motor`, `flutter_animate`, `material_ui`, `drift`, `drift_flutter`, `cryptography`, `flutter_secure_storage`, `share_plus`, `qr_flutter`, `mobile_scanner`, `uuid`, `path_provider`; dev: `drift_dev`, `build_runner`.
 - `scripts/verify-task.sh` — штатная проверка форматирования, анализа, тестов и условий выбранной фазы, окончания строк LF; при запуске под WSL перезапускается через Git Bash, чтобы использовать Windows Flutter SDK без CRLF-ошибок его sh-обёрток.
 - `.gitattributes` — правило `*.sh text eol=lf`, защищающее Bash-скрипты от CRLF при checkout на Windows.
+- `lib/core/sos/sos_models.dart` — SOS: длительность 20 мин, дыхание 4/6 с (`SosBreathState.at` по времени, синусоида радиуса), `SosSessionItem` (остаток по `endsAtUtc`), 14 фраз-ремонтов, `HelpContact` с фильтром `TODO_OWNER_VERIFY`.
+- `lib/features/sos/sos_screen.dart` — `SosScreen`: фон `sosSurface` за 600 мс (Effects), круг дыхания в `RepaintBoundary`, восстановление после фона, haptic на смену фазы, сообщение партнёру через share_plus, фразы-ремонты (копировать/отправить), «Вернуться к разговору»; reduce motion — статичный круг и «вдох 4, выдох 6».
+- `lib/features/sos/not_therapy_screen.dart` — дисклеймер и только подтверждённые контакты из `assets/help/contacts.json` (сейчас 112).
+- `assets/help/contacts.json` — 112 + запись `TODO_OWNER_VERIFY`; у каждой записи `verifiedAt`.
+- `lib/core/thoughts/thought_of_day.dart`, `lib/features/home/thought_of_day_card.dart` — «Мысль дня»: `i = (dayOfYear + seed) mod N`, seed = FNV-1a от ключа пары, без сети.
+- `assets/thoughts/thoughts.json` — 75 стихов Синодального перевода (public domain), сверены 2026-12-25 с azbyka.ru по `data-verse`.
+- `lib/core/dates/date_ideas.dart` — каталог, фильтры, `dateLikeHash` = HMAC-SHA256(ключ пары, ideaId), детерминированный `dateMatchId`, `mutualLikes`.
+- `assets/dates/ideas.json` — 64 встроенные идеи (8 категорий, бюджет 0..3, очно/дистанционно).
+- `lib/features/date_ideas/date_ideas_screen.dart` — `DateIdeasScreen` на `SwipeDeck` + кнопки «Нравится/Пропустить», фильтры, список совпадений, `MatchRevealCard` (половинки сходятся на `Motion.spatialSlow`, свечение `matchGlow`, без конфетти), «Запланировать» → важная дата.
+- `lib/core/sync/sync_service.dart`, `sync_models.dart` — в пакете только `likeHashes` лайков; пересечение при импорте, `ImportReport.newMatches`.
+- `lib/shared/widgets/swipe_deck.dart` — `SwipeDirection`, `onSwipedDirection`, `SwipeDeckController`.
+- `lib/app/app_routes.dart` — маршруты `/sos`, `/sos/start`, `/sos/not-therapy`, `/date-ideas`; `routeForDeepLink` для `coupleapp://open/<route>`.
+- `lib/features/home/home_screen.dart` — закреплённая кнопка SOS (шалфей, не красная), быстрые действия Чек-ин/ННО/Идея свидания, «Мысль дня»; напоминания скрыты во время SOS.
+- `test/wave2/sos_mode_test.dart`, `thought_of_day_test.dart`, `date_generator_test.dart`, `integration_wave2_test.dart`; `test/accessibility/wave2_sos_a11y_test.dart`, `wave2_date_ideas_a11y_test.dart`; `test/goldens/sos_golden_test.dart`, `match_golden_test.dart`.
 
 ## Decisions (пополняется после grillme и в ходе фаз)
 
@@ -248,3 +262,13 @@
 ## Blockers
 
 - Активных блокеров нет. Замечание WSL/CRLF фазы 01 остаётся закрытым: `scripts/verify-task.sh` успешно выполняется через WSL `bash` и напрямую через Git Bash. Таймаут предыдущей попытки w2-01 не воспроизводится: штатный прогон `verify-wave2.sh` занимает около двух минут.
+
+## Волна 2: фазы 04–07 (выполнено 2026-12-25 вручную после остановки автопилота по лимиту бесплатной модели)
+
+- [x] w2-04: SOS, таймер на `endsAtUtc`, контакты, A11y, golden Light/Dark.
+- [x] w2-05: «Мысль дня». **Задача владельцу:** подтверждено 75 из 90 записей; нужно ещё 15 записей с реальными `source`, `url`, `license`, `checkedAt`.
+- [x] w2-06: генератор свиданий, HMAC-матчинг, идемпотентность.
+- [x] w2-07: быстрые действия, SOS в 1 касание, 4 пункта навигации, deep links, A11y новых экранов, 3-недельный офлайн-тест с сущностями Волны 2.
+- **Задача владельцу:** проверить и дописать номера помощи в `assets/help/contacts.json` (сейчас только 112).
+- Ограничение: хеши лайков партнёра не хранятся; совпадение по лайку, поставленному после обмена, появится при следующем обмене пакетами.
+- Следующий шаг: w2-08 (read-only аудит), затем w2-09 (исправления и debug APK).

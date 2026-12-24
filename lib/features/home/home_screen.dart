@@ -4,6 +4,7 @@ import '../../app/app_routes.dart';
 import '../../app/app_scope.dart';
 import '../../core/motion/motion.dart';
 import '../../core/theme/app_tokens.dart';
+import 'thought_of_day_card.dart';
 import '../../shared/utils/formatters.dart';
 import '../../shared/widgets/battery_gauge.dart';
 import '../../shared/widgets/empty_state.dart';
@@ -106,6 +107,20 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.of(context).pushNamed(AppRoutes.checkIn);
   }
 
+  void _openSos() {
+    final active = AppScope.read(context).isSosActive;
+    Navigator.of(context)
+        .pushNamed(active ? AppRoutes.sos : AppRoutes.sosStart);
+  }
+
+  void _openNvc() {
+    Navigator.of(context).pushNamed(AppRoutes.nvcTrainer);
+  }
+
+  void _openDateIdeas() {
+    Navigator.of(context).pushNamed(AppRoutes.dateIdeas);
+  }
+
   void _focusGratitude() {
     _gratitudeFocus.requestFocus();
   }
@@ -158,6 +173,24 @@ class _HomeScreenState extends State<HomeScreen> {
     children.add(const SizedBox(height: AppSpacing.md));
     entranceIndex++;
 
+    addBlock(
+      _SosPinnedButton(
+        key: const ValueKey('home-sos-button'),
+        active: controller.isSosActive,
+        onPressed: _openSos,
+      ),
+    );
+    children.add(const SizedBox(height: AppSpacing.sm));
+    addBlock(
+      _QuickActionsRow(
+        key: const ValueKey('home-quick-actions'),
+        onCheckIn: _openCheckIn,
+        onNvc: _openNvc,
+        onDateIdea: _openDateIdeas,
+      ),
+    );
+    children.add(const SizedBox(height: AppSpacing.md));
+
     if (!controller.isPaired) {
       addBlock(
         Card(
@@ -197,7 +230,8 @@ class _HomeScreenState extends State<HomeScreen> {
       children.add(const SizedBox(height: AppSpacing.md));
     }
 
-    if (dueReminders.isNotEmpty) {
+    // SOS mutes in-app notifications (BLUEPRINT_WAVE2 section 5).
+    if (dueReminders.isNotEmpty && !controller.isSosActive) {
       final due = dueReminders.first;
       addBlock(
         Card(
@@ -246,6 +280,11 @@ class _HomeScreenState extends State<HomeScreen> {
       );
       children.add(const SizedBox(height: AppSpacing.md));
     }
+
+    addBlock(
+      ThoughtOfDayCard(localDate: nowLocal, seed: controller.thoughtSeed),
+    );
+    children.add(const SizedBox(height: AppSpacing.md));
 
     // "Вы сегодня" daily check-in summary, without numbers or comparisons.
     addBlock(
@@ -893,6 +932,123 @@ class _SoftIndicator extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Pinned SOS entry: calm sage, contrast-safe, never alarm red.
+class _SosPinnedButton extends StatelessWidget {
+  const _SosPinnedButton({
+    super.key,
+    required this.active,
+    required this.onPressed,
+  });
+
+  final bool active;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final background = colors.sosSurface;
+    final foreground = colors.onSurface;
+    return Semantics(
+      button: true,
+      label: active ? 'Пауза идёт — открыть' : 'Мне нужна пауза',
+      excludeSemantics: true,
+      child: Material(
+        color: background,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.card),
+          side: BorderSide(color: colors.sosAccent, width: 1.5),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadii.card),
+          onTap: onPressed,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 64),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.self_improvement_rounded,
+                    color: foreground,
+                    size: 32,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          active ? 'Пауза идёт' : 'Мне нужна пауза',
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                color: foreground,
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                        Text(
+                          '20 минут, чтобы успокоиться',
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: colors.onSurfaceVariant),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.chevron_right_rounded, color: foreground),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Quick actions row (BLUEPRINT_WAVE2 section 8).
+class _QuickActionsRow extends StatelessWidget {
+  const _QuickActionsRow({
+    super.key,
+    required this.onCheckIn,
+    required this.onNvc,
+    required this.onDateIdea,
+  });
+
+  final VoidCallback onCheckIn;
+  final VoidCallback onNvc;
+  final VoidCallback onDateIdea;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xs,
+      children: [
+        ActionChip(
+          key: const ValueKey('home-quick-checkin'),
+          avatar: const Icon(Icons.wb_twilight_rounded),
+          label: const Text('Чек-ин'),
+          onPressed: onCheckIn,
+        ),
+        ActionChip(
+          key: const ValueKey('home-quick-nvc'),
+          avatar: const Icon(Icons.record_voice_over_outlined),
+          label: const Text('ННО'),
+          onPressed: onNvc,
+        ),
+        ActionChip(
+          key: const ValueKey('home-quick-date-idea'),
+          avatar: const Icon(Icons.local_florist_outlined),
+          label: const Text('Идея свидания'),
+          onPressed: onDateIdea,
+        ),
+      ],
     );
   }
 }

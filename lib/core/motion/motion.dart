@@ -40,6 +40,12 @@ abstract final class Motion {
   static const Duration cardEffectDuration = Duration(milliseconds: 240);
 
   /// Soft warm halo flash after saving a check-in (BLUEPRINT_WAVE2 section 3).
+  /// SOS background transition to `sosSurface` (Effects, no bounce).
+  static const Duration sosSurfaceDuration = Duration(milliseconds: 600);
+
+  /// Match halves converge (Spatial slow feel) and glow duration.
+  static const Duration matchRevealDuration = Duration(milliseconds: 700);
+
   static const Duration saveGlowDuration = Duration(milliseconds: 600);
 
   /// NVC step shared-axis slide distance in logical pixels

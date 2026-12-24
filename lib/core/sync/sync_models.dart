@@ -210,6 +210,7 @@ class SyncPackage {
     required this.records,
     this.senderDisplayName,
     this.protocolVersion = syncProtocolVersion,
+    this.likeHashes = const [],
   });
 
   final int protocolVersion;
@@ -219,6 +220,9 @@ class SyncPackage {
   final DateTime generatedAtUtc;
   final List<SyncRecord> records;
 
+  /// HMAC-SHA256(pair key, ideaId) of this sender's date likes only.
+  final List<String> likeHashes;
+
   Map<String, Object?> toJson() {
     return {
       'protocolVersion': protocolVersion,
@@ -227,6 +231,7 @@ class SyncPackage {
       'senderDisplayName': senderDisplayName,
       'generatedAtUtc': generatedAtUtc.toUtc().toIso8601String(),
       'records': records.map((record) => record.toJson()).toList(),
+      if (likeHashes.isNotEmpty) 'likeHashes': likeHashes,
     };
   }
 
@@ -241,7 +246,16 @@ class SyncPackage {
       throw const InvalidSyncRecordException('Package records must be a list');
     }
 
+    final rawLikes = json['likeHashes'];
+    if (rawLikes != null &&
+        (rawLikes is! List || rawLikes.any((item) => item is! String))) {
+      throw const InvalidSyncRecordException('likeHashes must be strings');
+    }
+
     return SyncPackage(
+      likeHashes: rawLikes == null
+          ? const []
+          : List<String>.unmodifiable(rawLikes as List),
       protocolVersion: protocolVersion,
       pairId: _requiredString(json, 'pairId'),
       senderMemberId: _requiredString(json, 'senderMemberId'),
@@ -282,12 +296,16 @@ class ImportReport {
     this.updated = 0,
     this.skipped = 0,
     this.skippedPrivate = 0,
+    this.newMatches = 0,
   });
 
   final int added;
   final int updated;
   final int skipped;
   final int skippedPrivate;
+
+  /// Mutual date likes discovered during this import.
+  final int newMatches;
 
   int get total => added + updated + skipped + skippedPrivate;
 
@@ -297,6 +315,7 @@ class ImportReport {
       updated: updated + other.updated,
       skipped: skipped + other.skipped,
       skippedPrivate: skippedPrivate + other.skippedPrivate,
+      newMatches: newMatches + other.newMatches,
     );
   }
 

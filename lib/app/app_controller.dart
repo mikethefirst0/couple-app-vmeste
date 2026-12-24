@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../core/dates/date_ideas.dart';
 import '../core/dates/date_math.dart';
 import '../core/motion/motion.dart';
 import '../core/pairing/pairing_models.dart';
@@ -11,6 +12,8 @@ import '../core/preferences/app_preferences.dart';
 import '../core/profile/profile_models.dart';
 import '../core/reminders/local_reminder_scheduler.dart';
 import '../core/rewards/growth_stage.dart';
+import '../core/sos/sos_models.dart';
+import '../core/thoughts/thought_of_day.dart';
 import '../core/sync/sync_crypto.dart';
 import '../core/sync/sync_models.dart';
 import '../shared/widgets/growth_tree.dart';
@@ -58,6 +61,9 @@ class AppController extends ChangeNotifier {
   PairingSecret? get pairing => _pairing;
   String? get pairingError => _pairingError;
   bool get isPaired => _pairing?.isPaired ?? false;
+
+  /// Pair-wide seed for the deterministic thought of the day.
+  int get thoughtSeed => thoughtSeedFromKey(_pairing?.keyBytes);
   bool get hasPairingSecret => _pairing != null;
   String? get partnerName => _pairing?.partnerDisplayName;
   String get partnerLabel =>
@@ -707,6 +713,180 @@ class AppController extends ChangeNotifier {
       return DateTime.tryParse(value)?.toUtc();
     }
     return null;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Date ideas: private swipes, HMAC matching (BLUEPRINT_WAVE2 section 6)
+  // ---------------------------------------------------------------------------
+
+  /// Latest own verdict per idea id. Never exported.
+  Map<String, String> get dateSwipeVerdicts {
+    final mine = memberId.isEmpty ? 'local' : memberId;
+    final latest = <String, SyncRecord>{};
+    for (final record in _records) {
+      if (record.entityType != SyncEntityTypes.dateSwipe) continue;
+      if (record.isDeleted || record.authorId != mine) continue;
+      final ideaId = record.data['ideaId'];
+      if (ideaId is! String) continue;
+      final previous = latest[ideaId];
+      if (previous == null ||
+          record.updatedAtUtc.isAfter(previous.updatedAtUtc)) {
+        latest[ideaId] = record;
+      }
+    }
+    return {
+      for (final entry in latest.entries)
+        entry.key: entry.value.data['verdict'] as String? ?? swipeSkip,
+    };
+  }
+
+  /// Stores a private swipe. One record per idea: re-swiping updates it.
+  Future<void> recordDateSwipe(String ideaId, {required bool liked}) async {
+    final author = memberId.isEmpty ? 'local' : memberId;
+    await dependencies.repository.createDateSwipe(
+      id: 'swipe-$author-$ideaId',
+      authorDeviceId: author,
+      ideaId: ideaId,
+      verdict: liked ? swipeLike : swipeSkip,
+      at: now.toUtc(),
+    );
+    await _refreshData();
+    _notify();
+  }
+
+  /// Forgets own skips so the deck can be reviewed again; likes stay.
+  Future<void> resetDateSkips() async {
+    final author = memberId.isEmpty ? 'local' : memberId;
+    for (final entry in dateSwipeVerdicts.entries) {
+      if (entry.value != swipeSkip) continue;
+      await dependencies.repository.softDelete(
+        entityType: SyncEntityTypes.dateSwipe,
+        id: 'swipe-$author-${entry.key}',
+        authorId: author,
+        at: now.toUtc(),
+      );
+    }
+    await _refreshData();
+    _notify();
+  }
+
+  /// Mutual likes, one per idea, newest first.
+  List<DateMatchItem> get dateMatches {
+    final byIdea = <String, DateMatchItem>{};
+    for (final record in _records) {
+      if (record.entityType != SyncEntityTypes.dateMatch) continue;
+      if (record.isDeleted) continue;
+      final ideaId = record.data['ideaId'];
+      if (ideaId is! String) continue;
+      final item = DateMatchItem(
+        id: record.id,
+        ideaId: ideaId,
+        matchedAtUtc:
+            _optionalDate(record.data['matchedAtUtc']) ?? record.updatedAtUtc,
+      );
+      final previous = byIdea[ideaId];
+      if (previous == null || item.id.compareTo(previous.id) < 0) {
+        byIdea[ideaId] = item;
+      }
+    }
+    final items = byIdea.values.toList()
+      ..sort((a, b) => b.matchedAtUtc.compareTo(a.matchedAtUtc));
+    return items;
+  }
+
+  /// Title used when a matched idea is planned as an important date.
+  static String plannedDateTitle(String ideaTitle) => 'Свидание: $ideaTitle';
+
+  bool isDateIdeaPlanned(String ideaTitle) {
+    final title = plannedDateTitle(ideaTitle);
+    return importantDates.any((item) => item.title == title);
+  }
+
+  /// "Запланировать": creates a Wave 1 important date.
+  Future<void> scheduleDateIdea({
+    required String ideaTitle,
+    required DateTime localDate,
+  }) {
+    return saveImportantDate(
+      title: plannedDateTitle(ideaTitle),
+      localDate: localDate,
+      reminderDaysBefore: 1,
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // SOS pause (local only, never synced)
+  // ---------------------------------------------------------------------------
+
+  /// All local SOS sessions, newest first.
+  List<SosSessionItem> get sosSessions {
+    final items = <SosSessionItem>[];
+    for (final record in _records) {
+      if (record.entityType != SyncEntityTypes.sosSession) continue;
+      if (record.isDeleted) continue;
+      final ends = _optionalDate(record.data['endsAtUtc']);
+      if (ends == null) continue;
+      items.add(
+        SosSessionItem(
+          id: record.id,
+          startedAtUtc:
+              _optionalDate(record.data['startedAtUtc']) ?? record.updatedAtUtc,
+          endsAtUtc: ends,
+          completedAtUtc: _optionalDate(record.data['completedAtUtc']),
+        ),
+      );
+    }
+    items.sort((a, b) => b.startedAtUtc.compareTo(a.startedAtUtc));
+    return items;
+  }
+
+  /// The running pause restored from `endsAtUtc`, if any.
+  SosSessionItem? get activeSosSession {
+    final current = now;
+    for (final item in sosSessions) {
+      if (item.isActiveAt(current)) return item;
+    }
+    return null;
+  }
+
+  bool get isSosActive => activeSosSession != null;
+
+  String get _sosAuthor => memberId.isEmpty ? 'local' : memberId;
+
+  /// Starts (or resumes) a 20-minute pause. Idempotent while one is running.
+  Future<SosSessionItem> startSosSession() async {
+    final existing = activeSosSession;
+    if (existing != null) return existing;
+    final startedAt = now.toUtc();
+    final record = await dependencies.repository.createSosSession(
+      authorDeviceId: _sosAuthor,
+      startedAtUtc: startedAt,
+      endsAtUtc: startedAt.add(sosPauseDuration),
+      at: startedAt,
+    );
+    await _refreshData();
+    _notify();
+    return sosSessions.firstWhere((item) => item.id == record.id);
+  }
+
+  /// Ends the pause softly; no outcome is evaluated or stored.
+  Future<void> completeSosSession(String id) async {
+    SosSessionItem? item;
+    for (final candidate in sosSessions) {
+      if (candidate.id == id) item = candidate;
+    }
+    if (item == null || item.isCompleted) return;
+    final at = now.toUtc();
+    await dependencies.repository.createSosSession(
+      id: item.id,
+      authorDeviceId: _sosAuthor,
+      startedAtUtc: item.startedAtUtc,
+      endsAtUtc: item.endsAtUtc,
+      completedAtUtc: at,
+      at: at,
+    );
+    await _refreshData();
+    _notify();
   }
 
   // ---------------------------------------------------------------------------

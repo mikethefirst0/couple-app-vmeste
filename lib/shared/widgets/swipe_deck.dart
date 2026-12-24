@@ -23,6 +23,19 @@ class SwipeDeckItem {
   final String? semanticLabel;
 }
 
+enum SwipeDirection { left, right }
+
+/// Lets buttons commit a swipe with the same spring as a gesture.
+class SwipeDeckController {
+  _SwipeDeckState? _state;
+
+  bool get isAttached => _state != null;
+
+  Future<void> swipe(SwipeDirection direction) async {
+    await _state?._commitSwipe(direction == SwipeDirection.right ? 1 : -1, 0);
+  }
+}
+
 /// Swipeable card deck with three visible layers and a 3D answer flip
 /// (BLUEPRINT 5.4).
 ///
@@ -42,6 +55,8 @@ class SwipeDeck extends StatefulWidget {
     super.key,
     required this.items,
     this.onSwiped,
+    this.onSwipedDirection,
+    this.controller,
     this.onRevealed,
     this.emptyBuilder,
     this.commitThreshold = 96,
@@ -50,6 +65,9 @@ class SwipeDeck extends StatefulWidget {
 
   final List<SwipeDeckItem> items;
   final ValueChanged<SwipeDeckItem>? onSwiped;
+  final void Function(SwipeDeckItem item, SwipeDirection direction)?
+  onSwipedDirection;
+  final SwipeDeckController? controller;
   final ValueChanged<SwipeDeckItem>? onRevealed;
   final WidgetBuilder? emptyBuilder;
   final double commitThreshold;
@@ -75,6 +93,7 @@ class _SwipeDeckState extends State<SwipeDeck> with TickerProviderStateMixin {
   void initState() {
     super.initState();
     _drag = MotionSpringController(vsync: this, motion: Motion.spatialDefault);
+    widget.controller?._state = this;
   }
 
   @override
@@ -86,6 +105,12 @@ class _SwipeDeckState extends State<SwipeDeck> with TickerProviderStateMixin {
   @override
   void didUpdateWidget(covariant SwipeDeck oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      if (oldWidget.controller?._state == this) {
+        oldWidget.controller?._state = null;
+      }
+      widget.controller?._state = this;
+    }
     if (_index > widget.items.length) {
       _index = widget.items.length;
       _revealed = false;
@@ -100,6 +125,7 @@ class _SwipeDeckState extends State<SwipeDeck> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    if (widget.controller?._state == this) widget.controller?._state = null;
     _drag.dispose();
     super.dispose();
   }
@@ -170,6 +196,10 @@ class _SwipeDeckState extends State<SwipeDeck> with TickerProviderStateMixin {
       _thresholdHapticFired = false;
     });
     widget.onSwiped?.call(item);
+    widget.onSwipedDirection?.call(
+      item,
+      direction > 0 ? SwipeDirection.right : SwipeDirection.left,
+    );
   }
 
   void _toggleReveal() {

@@ -1,0 +1,16 @@
+[
+  {
+    "region": "RU",
+    "name": "Единый номер вызова экстренных оперативных служб",
+    "phone": "112",
+    "hours": "круглосуточно",
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "region": "RU",
+    "name": "TODO_OWNER_VERIFY: телефон доверия / психологической помощи",
+    "phone": "TODO_OWNER_VERIFY",
+    "hours": "TODO_OWNER_VERIFY",
+    "verifiedAt": "TODO_OWNER_VERIFY"
+  }
+]
