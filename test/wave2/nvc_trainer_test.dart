@@ -301,6 +301,10 @@ void main() {
           find.textContaining('слова-оценки', findRichText: true),
           findsOneWidget,
         );
+        await tester.ensureVisible(
+          find.byKey(const ValueKey('nvc-next-button')),
+        );
+        await tester.pump();
         await tester.tap(find.byKey(const ValueKey('nvc-next-button')));
         await tester.pumpAndSettle();
         expect(find.text('Чувство'), findsWidgets);
@@ -309,6 +313,10 @@ void main() {
         await tester.enterText(
           find.byKey(const ValueKey('nvc-feeling-field')),
           'Мне стало тревожно',
+        );
+        await tester.pump();
+        await tester.ensureVisible(
+          find.byKey(const ValueKey('nvc-next-button')),
         );
         await tester.pump();
         await tester.tap(find.byKey(const ValueKey('nvc-next-button')));
@@ -321,6 +329,10 @@ void main() {
           'Мне важно чувствовать связь',
         );
         await tester.pump();
+        await tester.ensureVisible(
+          find.byKey(const ValueKey('nvc-next-button')),
+        );
+        await tester.pump();
         await tester.tap(find.byKey(const ValueKey('nvc-next-button')));
         await tester.pumpAndSettle();
         expect(find.text('Просьба'), findsWidgets);
@@ -329,6 +341,10 @@ void main() {
         await tester.enterText(
           find.byKey(const ValueKey('nvc-request-field')),
           'Напиши, пожалуйста, если планы изменились',
+        );
+        await tester.pump();
+        await tester.ensureVisible(
+          find.byKey(const ValueKey('nvc-save-draft-button')),
         );
         await tester.pump();
         await tester.tap(find.byKey(const ValueKey('nvc-save-draft-button')));
@@ -456,6 +472,10 @@ void main() {
           'Факт без оценки',
         );
         await tester.pump();
+        await tester.ensureVisible(
+          find.byKey(const ValueKey('nvc-next-button')),
+        );
+        await tester.pump();
         await tester.tap(find.byKey(const ValueKey('nvc-next-button')));
         await tester.pump(const Duration(milliseconds: 30));
         expect(tester.binding.transientCallbackCount, greaterThan(0));
@@ -475,12 +495,20 @@ void main() {
           find.byKey(const ValueKey('nvc-feeling-field')),
           'Тепло',
         );
+        await tester.ensureVisible(
+          find.byKey(const ValueKey('nvc-next-button')),
+        );
+        await tester.pump();
         await tester.tap(find.byKey(const ValueKey('nvc-next-button')));
         await tester.pumpAndSettle();
         await tester.enterText(
           find.byKey(const ValueKey('nvc-need-field')),
           'Связь',
         );
+        await tester.ensureVisible(
+          find.byKey(const ValueKey('nvc-next-button')),
+        );
+        await tester.pump();
         await tester.tap(find.byKey(const ValueKey('nvc-next-button')));
         await tester.pumpAndSettle();
         await tester.enterText(
@@ -534,7 +562,12 @@ void main() {
       await tester.pumpAndSettle();
 
       final switcher = tester.widget<AnimatedSwitcher>(
-        find.byType(AnimatedSwitcher),
+        find
+            .ancestor(
+              of: find.byKey(const ValueKey('nvc-step-title')),
+              matching: find.byType(AnimatedSwitcher),
+            )
+            .first,
       );
       expect(switcher.duration, Motion.fastFade);
       expect(Motion.fastFade, const Duration(milliseconds: 120));
@@ -547,6 +580,8 @@ void main() {
         find.byKey(const ValueKey('nvc-observation-field')),
         'Спокойный факт',
       );
+      await tester.ensureVisible(find.byKey(const ValueKey('nvc-next-button')));
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('nvc-next-button')));
       await tester.pumpAndSettle();
       expect(find.text('Чувство'), findsWidgets);
@@ -555,12 +590,16 @@ void main() {
         find.byKey(const ValueKey('nvc-feeling-field')),
         'Спокойно',
       );
+      await tester.ensureVisible(find.byKey(const ValueKey('nvc-next-button')));
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('nvc-next-button')));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const ValueKey('nvc-need-field')),
         'Ясность',
       );
+      await tester.ensureVisible(find.byKey(const ValueKey('nvc-next-button')));
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('nvc-next-button')));
       await tester.pumpAndSettle();
       await tester.enterText(

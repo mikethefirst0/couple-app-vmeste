@@ -99,10 +99,6 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.of(context).pushNamed(AppRoutes.dates);
   }
 
-  void _openSync() {
-    Navigator.of(context).pushNamed(AppRoutes.sync);
-  }
-
   void _openCheckIn() {
     Navigator.of(context).pushNamed(AppRoutes.checkIn);
   }
@@ -158,7 +154,7 @@ class _HomeScreenState extends State<HomeScreen> {
         'Маленькие шаги навстречу друг другу важнее больших рывков.';
     final partnerStatus = controller.isPaired
         ? 'Вы рядом с ${controller.partnerLabel}'
-        : 'Пока без пары — пригласите партнёра, когда будете готовы';
+        : 'Ваше тёплое место';
 
     addBlock(
       AmbientHeader(
@@ -190,45 +186,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
     children.add(const SizedBox(height: AppSpacing.md));
-
-    if (!controller.isPaired) {
-      addBlock(
-        Card(
-          key: const ValueKey('home-unpaired-banner'),
-          color: colors.surfaceTinted,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'Пригласите партнёра',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: colors.onSurface,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(
-                  'Пара создаётся по QR-коду или коду для LDR. Общий ключ '
-                  'шифрования останется только на ваших устройствах.',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                OutlinedButton(
-                  key: const ValueKey('home-pair-button'),
-                  onPressed: _openSync,
-                  child: const Text('Сопрячь пару'),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-      children.add(const SizedBox(height: AppSpacing.md));
-    }
 
     // SOS mutes in-app notifications (BLUEPRINT_WAVE2 section 5).
     if (dueReminders.isNotEmpty && !controller.isSosActive) {

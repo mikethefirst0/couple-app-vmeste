@@ -143,17 +143,14 @@ void main() {
   });
 
   testWidgets(
-    'unpaired home shows banner and empty state action focuses input',
+    'unpaired home has no pairing banner; pairing lives in the Пара tab',
     (tester) async {
       final h = await createHarness(onboarded: true);
       addTearDown(h.dispose);
       await pumpCoupleApp(tester, h);
 
-      expect(
-        find.byKey(const ValueKey('home-unpaired-banner')),
-        findsOneWidget,
-      );
-      expect(find.text('Пригласите партнёра'), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-unpaired-banner')), findsNothing);
+      expect(find.byKey(const ValueKey('home-pair-button')), findsNothing);
       expect(find.text('Лента пока пустая'), findsOneWidget);
 
       await _tapVisible(tester, find.text('Написать первую благодарность'));
@@ -163,11 +160,7 @@ void main() {
       );
       expect(field.focusNode?.hasFocus, isTrue);
 
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('home-pair-button')),
-      );
-      await tester.pump(const Duration(milliseconds: 60));
-      await tester.tap(find.byKey(const ValueKey('home-pair-button')));
+      await tester.tap(find.text('Пара'));
       await tester.pumpAndSettle();
       expect(find.text('Сопряжение пары'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());

@@ -4,7 +4,6 @@ import 'couple_methods.dart';
 import 'fair_play.dart';
 import 'love_languages.dart';
 import 'partner_profile.dart';
-import 'spoons.dart';
 
 /// Tool helpers on top of [AppController]; all writes go through the single
 /// sync repository and refresh listeners.
@@ -93,32 +92,11 @@ extension ToolsController on AppController {
     loveLanguagePayload(scores),
   );
 
-  // Spoons -------------------------------------------------------------------
   String get todayKey {
     final d = now;
     String two(int v) => v.toString().padLeft(2, '0');
     return '${d.year}-${two(d.month)}-${two(d.day)}';
   }
-
-  SpoonsDay? spoonsToday({required bool mine}) {
-    final r = _latest(
-      spoonsToolId,
-      (r) =>
-          _mine(r.authorId) == mine &&
-          r.data['payload'] is Map &&
-          (r.data['payload'] as Map)['day'] == todayKey,
-    );
-    return r == null
-        ? null
-        : SpoonsDay.fromPayload(r.authorId, r.data['payload']);
-  }
-
-  Future<void> saveSpoons(int spoons, {required bool share, String? note}) =>
-      _save(spoonsToolId, spoonsEntryId(toolAuthor, todayKey), {
-        'day': todayKey,
-        'spoons': spoons.clamp(0, maxSpoons),
-        if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
-      }, isPrivate: !share);
 
   // EFT A.R.E. ---------------------------------------------------------------
   String get weekKey {
@@ -143,6 +121,14 @@ extension ToolsController on AppController {
     arePayload(weekKey, a, r, e),
     isPrivate: true,
   );
+
+  // 18+ gate ---------------------------------------------------------------
+  bool get adultConfirmed =>
+      _latest(adultGateToolId, (r) => _mine(r.authorId)) != null;
+
+  Future<void> confirmAdult() => _save(adultGateToolId, 'adult-$toolAuthor', {
+    'confirmed': true,
+  }, isPrivate: true);
 
   // Fair Play ----------------------------------------------------------------
   Map<String, FairPlayState> get fairPlayStates {

@@ -1,7 +1,6 @@
 import 'package:couple_app/core/tools/fair_play.dart';
 import 'package:couple_app/core/tools/love_languages.dart';
 import 'package:couple_app/core/tools/partner_profile.dart';
-import 'package:couple_app/core/tools/spoons.dart';
 import 'package:couple_app/core/tools/tools_controller.dart';
 import 'package:couple_app/features/tools/tools_screens.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,17 +45,6 @@ void main() {
       expect(rankingFromPayload(loveLanguagePayload(scores)).length, 5);
     });
 
-    test('spoons payload validation', () {
-      expect(
-        SpoonsDay.fromPayload('a', {'day': '2026-05-10', 'spoons': 2})?.isLow,
-        isTrue,
-      );
-      expect(
-        SpoonsDay.fromPayload('a', {'day': '2026-05-10', 'spoons': 99}),
-        isNull,
-      );
-    });
-
     test('fair play deck ids unique and state roundtrip', () {
       final ids = fairPlayDeck.map((c) => c.id).toSet();
       expect(ids.length, fairPlayDeck.length);
@@ -88,30 +76,25 @@ void main() {
       await h.dispose();
     });
 
-    test(
-      'spoons and fair play persist; unshared spoons stay private',
-      () async {
-        final h = await createHarness(pairingSecret: testPairingSecret());
-        await h.controller.saveSpoons(4, share: false);
-        expect(h.controller.spoonsToday(mine: true)?.spoons, 4);
-        final exported = await h.dependencies.repository.exportableRecords();
-        expect(exported.any((r) => r.id.startsWith('spoons-')), isFalse);
-        await h.controller.saveFairPlay(
-          'dishes',
-          FairPlayState(ownerId: h.controller.toolAuthor),
-        );
-        expect(h.controller.fairPlayStates['dishes']?.ownerId, 'me-1');
-        await h.dispose();
-      },
-    );
+    test('fair play persists', () async {
+      final h = await createHarness(pairingSecret: testPairingSecret());
+      await h.controller.saveFairPlay(
+        'dishes',
+        FairPlayState(ownerId: h.controller.toolAuthor),
+      );
+      expect(h.controller.fairPlayStates['dishes']?.ownerId, 'me-1');
+      await h.dispose();
+    });
   });
 
   group('screens', () {
     final screens = <String, Widget>{
       'hub': const ToolsHubScreen(),
       'profile': const PartnerProfileScreen(),
+      'profile-embedded': const Scaffold(
+        body: PartnerProfileScreen(embedded: true),
+      ),
       'love': const LoveLanguagesScreen(),
-      'spoons': const SpoonsScreen(),
       'nvc': const NvcVocabularyScreen(),
       'fairplay': const FairPlayScreen(),
     };

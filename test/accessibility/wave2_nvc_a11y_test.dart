@@ -169,9 +169,16 @@ void main() {
         isTrue,
       );
       final switcher = tester.widget<AnimatedSwitcher>(
-        find.byType(AnimatedSwitcher),
+        find
+            .ancestor(
+              of: find.byKey(const ValueKey('nvc-step-title')),
+              matching: find.byType(AnimatedSwitcher),
+            )
+            .first,
       );
       expect(switcher.duration, Motion.fastFade);
+      await tester.ensureVisible(find.byKey(const ValueKey('nvc-next-button')));
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('nvc-next-button')));
       await tester.pumpAndSettle();
       expect(find.text('Чувство'), findsWidgets);

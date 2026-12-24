@@ -9,9 +9,10 @@ import '../../core/tools/fair_play.dart';
 import '../../core/tools/love_languages.dart';
 import '../../core/tools/nvc_vocabulary.dart';
 import '../../core/tools/partner_profile.dart';
-import '../../core/tools/spoons.dart';
+import '../../core/tools/couple_methods.dart';
 import '../../core/tools/tools_controller.dart';
 import '../../shared/widgets/tool_tile.dart';
+import 'methods_screen.dart';
 
 EdgeInsets _pagePadding = const EdgeInsets.fromLTRB(
   AppSpacing.md,
@@ -26,7 +27,7 @@ Text _muted(BuildContext context, String text) => Text(
       ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
 );
 
-/// Hub with all couple tools.
+/// Hub: big one-button tiles, each says what it gives.
 class ToolsHubScreen extends StatelessWidget {
   const ToolsHubScreen({super.key});
 
@@ -35,56 +36,89 @@ class ToolsHubScreen extends StatelessWidget {
     final c = AppColors.of(context);
     final scheme = Theme.of(context).colorScheme;
     void go(String route) => Navigator.of(context).pushNamed(route);
-    final tiles = [
-      _HeroMethodsTile(onTap: () => go(AppRoutes.toolMethods)),
-      ToolTile(
-        key: const ValueKey('tool-profile'),
-        icon: Icons.card_giftcard_rounded,
-        title: 'Анкета любимой',
-        subtitle: 'Адреса для доставки, цветы, еда, книги, музыка',
-        accent: c.accentWarm,
-        onTap: () => go(AppRoutes.toolProfile),
+    void open(String id) => Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => CoupleToolScreen(toolId: id)),
+    );
+    Widget header(String text) => Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.xs),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.titleLarge
+            ?.copyWith(fontWeight: FontWeight.w800),
       ),
+    );
+    final accents = [
+      c.accentWarm,
+      scheme.primary,
+      c.accentCalm,
+      scheme.tertiary,
+    ];
+    Widget toolTile(CoupleTool t, int i) => ToolTile(
+      key: ValueKey('tool-${t.id}'),
+      icon: t.icon,
+      title: t.title,
+      subtitle: t.benefit,
+      accent: accents[i % accents.length],
+      onTap: () => open(t.id),
+    );
+    final daily = coupleTools.where((t) => !t.adult).toList();
+    const conflictIds = {
+      'eft-cycle',
+      'rob-acknowledge',
+      'rob-right-or-loved',
+      'mv-pause',
+    };
+    final children = <Widget>[
+      header('Когда трудно'),
+      for (final (i, t)
+          in daily.where((t) => conflictIds.contains(t.id)).indexed)
+        toolTile(t, i),
+      header('Чтобы стать ближе'),
+      for (final (i, t)
+          in daily.where((t) => !conflictIds.contains(t.id)).indexed)
+        toolTile(t, i + 1),
       ToolTile(
         key: const ValueKey('tool-love-languages'),
-        icon: Icons.favorite_rounded,
+        icon: Icons.favorite_border_rounded,
         title: 'Языки любви',
-        subtitle: 'Короткий тест и идеи на каждый день',
+        subtitle: 'Узнайте, какие знаки внимания ей особенно важны',
         accent: scheme.error,
         onTap: () => go(AppRoutes.toolLoveLanguages),
       ),
-      ToolTile(
-        key: const ValueKey('tool-spoons'),
-        icon: Icons.restaurant_rounded,
-        title: 'Ложки',
-        subtitle: 'Сколько сил сегодня — без долгих объяснений',
-        accent: c.accentCalm,
-        onTap: () => go(AppRoutes.toolSpoons),
-      ),
+      header('Слова и быт'),
       ToolTile(
         key: const ValueKey('tool-nvc-vocab'),
         icon: Icons.translate_rounded,
-        title: 'Словарь ННО',
-        subtitle: 'Чувства, потребности и практики слушания',
+        title: 'Словарь чувств',
+        subtitle: 'Найдите точное слово для чувства и потребности',
         accent: scheme.tertiary,
         onTap: () => go(AppRoutes.toolNvcVocab),
       ),
       ToolTile(
         key: const ValueKey('tool-fair-play'),
-        icon: Icons.balance_rounded,
-        title: 'Fair Play',
-        subtitle: 'Честно делим домашние дела по карточкам',
+        icon: Icons.cleaning_services_rounded,
+        title: 'Честный быт',
+        subtitle: 'Разделите домашние дела так, чтобы никто не тянул всё один',
         accent: scheme.primary,
         onTap: () => go(AppRoutes.toolFairPlay),
+      ),
+      header('Для взрослых'),
+      ToolTile(
+        key: const ValueKey('tool-adult'),
+        icon: Icons.eighteen_up_rating_rounded,
+        title: 'Близость 18+',
+        subtitle: 'Телесные практики: сонастройка и «электрический секс»',
+        accent: scheme.error,
+        onTap: () => go(AppRoutes.toolAdult),
       ),
     ];
     return Scaffold(
       appBar: AppBar(title: const Text('Инструменты')),
       body: ListView.separated(
         padding: _pagePadding,
-        itemCount: tiles.length,
+        itemCount: children.length,
         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-        itemBuilder: (context, i) => Motion.entrance(context, i, tiles[i]),
+        itemBuilder: (context, i) => Motion.entrance(context, i, children[i]),
       ),
     );
   }
@@ -95,7 +129,10 @@ class ToolsHubScreen extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class PartnerProfileScreen extends StatefulWidget {
-  const PartnerProfileScreen({super.key});
+  const PartnerProfileScreen({super.key, this.embedded = false});
+
+  /// When true, renders only the content for the «Карта» tab.
+  final bool embedded;
 
   @override
   State<PartnerProfileScreen> createState() => _PartnerProfileScreenState();
@@ -139,7 +176,7 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> {
     setState(() => _saving = false);
     messenger.showSnackBar(
       const SnackBar(
-        content: Text('Анкета сохранена. Скрытые поля остаются на устройстве.'),
+        content: Text('Карта сохранена. Скрытые поля остаются на устройстве.'),
       ),
     );
   }
@@ -148,26 +185,26 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> {
   Widget build(BuildContext context) {
     final controller = AppScope.of(context);
     final partner = controller.partnerSharedProfile;
+    final list = ListView(
+      key: const ValueKey('love-card-list'),
+      padding: _pagePadding,
+      children: [
+        SegmentedButton<int>(
+          segments: [
+            ButtonSegment(value: 0, label: Text(controller.partnerLabel)),
+            const ButtonSegment(value: 1, label: Text('Моя карта')),
+          ],
+          selected: {_tab},
+          onSelectionChanged: (s) => setState(() => _tab = s.first),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        if (_tab == 0) ..._partnerView(context, partner) else ..._form(context),
+      ],
+    );
+    if (widget.embedded) return list;
     return Scaffold(
-      appBar: AppBar(title: const Text('Анкета любимой')),
-      body: ListView(
-        padding: _pagePadding,
-        children: [
-          SegmentedButton<int>(
-            segments: [
-              ButtonSegment(value: 0, label: Text(controller.partnerLabel)),
-              const ButtonSegment(value: 1, label: Text('Моя анкета')),
-            ],
-            selected: {_tab},
-            onSelectionChanged: (s) => setState(() => _tab = s.first),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          if (_tab == 0)
-            ..._partnerView(context, partner)
-          else
-            ..._form(context),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Карта любви')),
+      body: list,
     );
   }
 
@@ -177,10 +214,10 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> {
     return [
       if (partner.isEmpty)
         ToolSection(
-          title: 'Анкета партнёра пока пуста',
+          title: 'Карта партнёра пока пуста',
           child: _muted(
             context,
-            'Попросите заполнить «Мою анкету» на её телефоне и синхронизироваться. '
+            'Попросите заполнить «Мою карту» на её телефоне и синхронизироваться. '
             'Адреса по умолчанию скрыты — она сама решает, чем поделиться.',
           ),
         )
@@ -275,7 +312,7 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> {
         key: const ValueKey('profile-save'),
         onPressed: _saving ? null : _save,
         icon: const Icon(Icons.save_rounded),
-        label: const Text('Сохранить анкету'),
+        label: const Text('Сохранить карту'),
       ),
     ];
   }
@@ -419,98 +456,6 @@ class _LoveLanguagesScreenState extends State<LoveLanguagesScreen> {
         child: Text('Готово (${_answers.length}/${loveLanguageQuiz.length})'),
       ),
     ];
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Spoons
-// ---------------------------------------------------------------------------
-
-class SpoonsScreen extends StatefulWidget {
-  const SpoonsScreen({super.key});
-
-  @override
-  State<SpoonsScreen> createState() => _SpoonsScreenState();
-}
-
-class _SpoonsScreenState extends State<SpoonsScreen> {
-  int? _draft;
-  bool _share = true;
-
-  @override
-  Widget build(BuildContext context) {
-    final controller = AppScope.of(context);
-    final mine = controller.spoonsToday(mine: true);
-    final partner = controller.spoonsToday(mine: false);
-    final value = _draft ?? mine?.spoons ?? 6;
-    final c = AppColors.of(context);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Ложки')),
-      body: ListView(
-        padding: _pagePadding,
-        children: [
-          if (partner != null)
-            ToolSection(
-              title:
-                  '${controller.partnerLabel}: ${partner.spoons} из $maxSpoons',
-              accent: partner.isLow
-                  ? Theme.of(context).colorScheme.error
-                  : c.accentCalm,
-              child: partner.isLow
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _muted(context, 'Сил мало. Что можно сделать:'),
-                        for (final s in defaultLowSpoonProtocol) Text('• $s'),
-                      ],
-                    )
-                  : _muted(context, 'Сегодня всё в порядке.'),
-            ),
-          ToolSection(
-            title: 'Сколько у меня ложек сегодня',
-            accent: c.accentWarm,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  '$value',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.displayMedium,
-                ),
-                Slider(
-                  key: const ValueKey('spoons-slider'),
-                  value: value.toDouble(),
-                  max: maxSpoons.toDouble(),
-                  divisions: maxSpoons,
-                  label: '$value',
-                  semanticFormatterCallback: (v) => '${v.round()} ложек',
-                  onChanged: (v) => setState(() => _draft = v.round()),
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Показать партнёру'),
-                  value: _share,
-                  onChanged: (v) => setState(() => _share = v),
-                ),
-                FilledButton(
-                  key: const ValueKey('spoons-save'),
-                  onPressed: () => controller.saveSpoons(value, share: _share),
-                  child: const Text('Сохранить'),
-                ),
-              ],
-            ),
-          ),
-          ToolSection(
-            title: 'Сколько «стоят» дела',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [for (final a in spoonPriceActivities) Text('• $a')],
-            ),
-          ),
-          _muted(context, spoonsSourceNote),
-        ],
-      ),
-    );
   }
 }
 
@@ -821,81 +766,6 @@ class _FairPlaySheetState extends State<_FairPlaySheet> {
               child: const Text('Сохранить'),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Distinct hero tile (von Restorff): the one gradient card in the hub.
-class _HeroMethodsTile extends StatelessWidget {
-  const _HeroMethodsTile({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Semantics(
-      button: true,
-      label: 'Методики из книг. ЭФТ, Робинсон, Парадокс страсти, Грэй',
-      excludeSemantics: true,
-      child: Container(
-        key: const ValueKey('tool-methods'),
-        decoration: BoxDecoration(
-          borderRadius: AppRadii.cardBorder,
-          boxShadow: AppShadows.md(scheme.shadow),
-        ),
-        child: Material(
-          borderRadius: AppRadii.cardBorder,
-          clipBehavior: Clip.antiAlias,
-          color: scheme.primary,
-          child: InkWell(
-            onTap: onTap,
-            child: Ink(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    scheme.primary,
-                    Color.lerp(scheme.primary, scheme.tertiary, 0.35)!,
-                  ],
-                ),
-              ),
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.menu_book_rounded,
-                    color: scheme.onPrimary,
-                    size: 40,
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Методики из книг',
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(
-                                color: scheme.onPrimary,
-                                fontWeight: FontWeight.w800,
-                              ),
-                        ),
-                        const SizedBox(height: AppSpacing.xxs),
-                        Text(
-                          'ЭФТ, Робинсон, «Парадокс страсти», Грэй — с пометкой, что доказано',
-                          style: TextStyle(color: scheme.onPrimary),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
         ),
       ),
     );

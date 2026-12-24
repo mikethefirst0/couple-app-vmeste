@@ -8,19 +8,20 @@ import 'package:material_ui/material_ui.dart';
 import '../helpers/app_test_helpers.dart';
 
 void main() {
-  test('every book has a source url and evidence-tagged methods', () {
+  test('every tool has benefit, action, steps and a source url', () {
     final ids = <String>{};
-    for (final b in methodBooks) {
-      expect(b.url, startsWith('https://'));
-      expect(b.methods, isNotEmpty);
-      for (final m in b.methods) {
-        expect(ids.add(m.id), isTrue, reason: m.id);
-        expect(m.steps, isNotEmpty);
-      }
+    for (final t in coupleTools) {
+      expect(ids.add(t.id), isTrue, reason: t.id);
+      expect(t.benefit, isNotEmpty);
+      expect(t.action, isNotEmpty);
+      expect(t.steps, isNotEmpty);
+      expect(t.source.url, startsWith('https://'));
     }
+    final adult = coupleTools.where((t) => t.adult).map((t) => t.id);
+    expect(adult, containsAll(['rob-spoon-tune', 'rob-electric']));
     expect(
-      methodBooks.map((b) => b.id),
-      containsAll(['eft', 'robinson', 'passion', 'marsvenus']),
+      coupleTools.where((t) => t.adult).every((t) => t.caution != null),
+      isTrue,
     );
   });
 
@@ -29,20 +30,28 @@ void main() {
     expect(lowestAre({'accessible': 'x'}), isNull);
   });
 
-  test('A.R.E. answers are private and never exported', () async {
+  test('A.R.E. answers and 18+ flag are private', () async {
     final h = await createHarness(pairingSecret: testPairingSecret());
     await h.controller.saveAre(4, 1, 3);
+    await h.controller.confirmAdult();
+    expect(h.controller.adultConfirmed, isTrue);
     expect(lowestAre(h.controller.areThisWeek()), 'отзывчивость');
     final exported = await h.dependencies.repository.exportableRecords();
-    expect(exported.any((r) => r.id.startsWith('are-')), isFalse);
+    expect(
+      exported.any((r) => r.id.startsWith('are-') || r.id.startsWith('adult-')),
+      isFalse,
+    );
     await h.dispose();
   });
 
+  final screens = <String, Widget>{
+    'hub': const ToolsHubScreen(),
+    'tool-cycle': const CoupleToolScreen(toolId: 'eft-cycle'),
+    'tool-are': const CoupleToolScreen(toolId: 'eft-are'),
+    'adult-gate': const AdultToolsScreen(),
+  };
   for (final mode in [ThemeMode.light, ThemeMode.dark]) {
-    for (final entry in {
-      'methods': const MethodsLibraryScreen(),
-      'hub': const ToolsHubScreen(),
-    }.entries) {
+    for (final entry in screens.entries) {
       testWidgets('${entry.key} ${mode.name} a11y textScale 2', (tester) async {
         final h = await createHarness(pairingSecret: testPairingSecret());
         final handle = tester.ensureSemantics();
@@ -64,13 +73,47 @@ void main() {
     }
   }
 
+  testWidgets('one button starts guided steps and ends on a finish screen', (
+    tester,
+  ) async {
+    final h = await createHarness(pairingSecret: testPairingSecret());
+    await pumpScreen(tester, h, const CoupleToolScreen(toolId: 'mv-pause'));
+    expect(find.byKey(const ValueKey('tool-action')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('tool-action')));
+    await tester.pumpAndSettle();
+    final steps = coupleToolById('mv-pause')!.steps.length;
+    for (var i = 0; i < steps; i++) {
+      expect(find.byKey(ValueKey('tool-step-$i')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('tool-next')));
+      await tester.pumpAndSettle();
+    }
+    expect(find.byKey(const ValueKey('tool-done')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await h.dispose();
+  });
+
+  testWidgets('18+ tools hidden until confirmed', (tester) async {
+    final h = await createHarness(pairingSecret: testPairingSecret());
+    await pumpScreen(tester, h, const AdultToolsScreen());
+    expect(find.byKey(const ValueKey('tool-rob-electric')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('adult-confirm')));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('tool-rob-electric')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await h.dispose();
+  });
+
   testWidgets('A.R.E. save shows peak-end finish', (tester) async {
     final h = await createHarness(pairingSecret: testPairingSecret());
-    await pumpScreen(tester, h, const MethodsLibraryScreen());
+    await pumpScreen(tester, h, const CoupleToolScreen(toolId: 'eft-are'));
+    await tester.tap(find.byKey(const ValueKey('tool-action')));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const ValueKey('are-save')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('are-save')));
-    await tester.pumpAndSettle();
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 100)),
     );

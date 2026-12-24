@@ -9,6 +9,7 @@ import '../../app/view_models.dart';
 import '../../core/motion/motion.dart';
 import '../../core/nvc/nvc_soft_check.dart';
 import '../../core/theme/app_tokens.dart';
+import 'nvc_step_guides.dart';
 
 class _NvcStepDefinition {
   const _NvcStepDefinition({
@@ -91,6 +92,8 @@ class _NvcTrainerScreenState extends State<NvcTrainerScreen>
   final TextEditingController _needController = TextEditingController();
   final TextEditingController _requestController = TextEditingController();
   late final AnimationController _sendController;
+  final List<FocusNode> _focusNodes = List.generate(4, (_) => FocusNode());
+  final List<GlobalKey> _cardKeys = List.generate(4, (_) => GlobalKey());
 
   int _step = 0;
   int _direction = 1;
@@ -107,6 +110,17 @@ class _NvcTrainerScreenState extends State<NvcTrainerScreen>
       vsync: this,
       duration: Motion.sendAwayDuration,
     );
+    for (var i = 0; i < _focusNodes.length; i++) {
+      final index = i;
+      _focusNodes[i].addListener(() {
+        if (_focusNodes[index].hasFocus && _step != index && !_sending) {
+          setState(() {
+            _direction = index > _step ? 1 : -1;
+            _step = index;
+          });
+        }
+      });
+    }
   }
 
   @override
@@ -128,6 +142,9 @@ class _NvcTrainerScreenState extends State<NvcTrainerScreen>
   @override
   void dispose() {
     _sendController.dispose();
+    for (final node in _focusNodes) {
+      node.dispose();
+    }
     _observationController.dispose();
     _feelingController.dispose();
     _needController.dispose();
@@ -215,6 +232,16 @@ class _NvcTrainerScreenState extends State<NvcTrainerScreen>
       _status = null;
     });
     unawaited(MotionHaptics.selectionClick());
+    final cardContext = _cardKeys[target].currentContext;
+    if (cardContext != null && cardContext.mounted) {
+      unawaited(
+        Scrollable.ensureVisible(
+          cardContext,
+          duration: Motion.effectiveDuration(context, Motion.entranceDuration),
+          alignment: 0.05,
+        ),
+      );
+    }
   }
 
   Future<void> _send() async {
@@ -267,9 +294,6 @@ class _NvcTrainerScreenState extends State<NvcTrainerScreen>
     final controller = AppScope.of(context);
     final theme = Theme.of(context);
     final colors = AppColors.of(context);
-    final definition = _nvcSteps[_step];
-    final textController = _controllerFor(_step);
-    final softCheck = NvcSoftCheck.analyze(textController.text);
     final sent = controller.sentNvcDrafts;
     final received = controller.partnerNvcDrafts;
 
@@ -330,7 +354,33 @@ class _NvcTrainerScreenState extends State<NvcTrainerScreen>
               _NvcProgressHeader(
                 key: const ValueKey('nvc-progress'),
                 step: _step,
-                definition: definition,
+                definition: _nvcSteps[_step],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              MotionSharedAxisSwitcher(
+                transitionKey: 'nvc-step-$_step',
+                direction: _direction,
+                child: Row(
+                  key: ValueKey('nvc-step-$_step'),
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Шаг ${_step + 1} из 4: ${_nvcSteps[_step].question}',
+                        key: const ValueKey('nvc-step-title'),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: colors.onSurface,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    if (_step < 3)
+                      FilledButton.tonal(
+                        key: const ValueKey('nvc-next-button'),
+                        onPressed: _sending ? null : () => _goToStep(_step + 1),
+                        child: const Text('Дальше'),
+                      ),
+                  ],
+                ),
               ),
               const SizedBox(height: AppSpacing.sm),
               AnimatedBuilder(
@@ -349,134 +399,45 @@ class _NvcTrainerScreenState extends State<NvcTrainerScreen>
                     ),
                   );
                 },
-                child: Card(
+                child: Column(
                   key: const ValueKey('nvc-editor-card'),
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        MotionSharedAxisSwitcher(
-                          transitionKey: 'nvc-step-$_step',
-                          direction: _direction,
-                          child: Column(
-                            key: ValueKey('nvc-step-$_step'),
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(
-                                definition.question,
-                                key: const ValueKey('nvc-step-title'),
-                                style: theme.textTheme.titleLarge?.copyWith(
-                                  color: colors.onSurface,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.xxs),
-                              Text(
-                                definition.description,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: colors.onSurfaceVariant,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.sm),
-                              TextField(
-                                key: ValueKey(definition.fieldKey),
-                                controller: textController,
-                                minLines: 3,
-                                maxLines: 6,
-                                maxLength: 2000,
-                                buildCounter: (
-                                  context, {
-                                  required currentLength,
-                                  required isFocused,
-                                  maxLength,
-                                }) => null,
-                                textInputAction: TextInputAction.newline,
-                                onChanged: (_) => setState(() {}),
-                                decoration: InputDecoration(
-                                  labelText: definition.fieldLabel,
-                                  hintText: 'Напишите своими словами',
-                                  filled: true,
-                                  fillColor: colors.surfaceBase,
-                                  border: OutlineInputBorder(
-                                    borderRadius: AppRadii.cardBorder,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.xs),
-                              Text(
-                                definition.example,
-                                key: ValueKey('nvc-example-$_step'),
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: colors.onSurfaceVariant,
-                                ),
-                              ),
-                              if (softCheck.hasWords) ...[
-                                const SizedBox(height: AppSpacing.sm),
-                                _NvcSoftHint(
-                                  key: const ValueKey('nvc-soft-hint'),
-                                  result: softCheck,
-                                ),
-                              ],
-                            ],
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < _nvcSteps.length; i++)
+                      _buildStepCard(context, i),
+                    if (_error != null) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          _error!,
+                          key: const ValueKey('nvc-error'),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colors.onSurface,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                        if (_error != null) ...[
-                          const SizedBox(height: AppSpacing.sm),
-                          Semantics(
-                            liveRegion: true,
-                            child: Text(
-                              _error!,
-                              key: const ValueKey('nvc-error'),
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: colors.onSurface,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: AppSpacing.md),
-                        if (_step < 3)
-                          FilledButton.icon(
-                            key: const ValueKey('nvc-next-button'),
-                            onPressed: _sending
-                                ? null
-                                : () => _goToStep(_step + 1),
-                            icon: const Icon(Icons.arrow_forward_rounded),
-                            label: const Text('Далее'),
-                          )
-                        else
-                          FilledButton.icon(
-                            key: const ValueKey('nvc-send-button'),
-                            onPressed: _sending ? null : _send,
-                            icon: const Icon(Icons.send_rounded),
-                            label: Text(
-                              _sending ? 'Отправляем…' : 'Отправить партнёру',
-                            ),
-                          ),
-                        const SizedBox(height: AppSpacing.xs),
-                        OutlinedButton.icon(
-                          key: const ValueKey('nvc-save-draft-button'),
-                          onPressed: _sending
-                              ? null
-                              : () => _saveDraft(announce: true),
-                          icon: const Icon(Icons.save_outlined),
-                          label: const Text('Сохранить черновик'),
-                        ),
-                        if (_step > 0) ...[
-                          const SizedBox(height: AppSpacing.xs),
-                          OutlinedButton.icon(
-                            key: const ValueKey('nvc-prev-button'),
-                            onPressed: _sending
-                                ? null
-                                : () => _goToStep(_step - 1),
-                            icon: const Icon(Icons.arrow_back_rounded),
-                            label: const Text('Назад'),
-                          ),
-                        ],
-                      ],
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.sm),
+                    FilledButton.icon(
+                      key: const ValueKey('nvc-send-button'),
+                      onPressed: _sending ? null : _send,
+                      icon: const Icon(Icons.send_rounded),
+                      label: Text(
+                        _sending ? 'Отправляем…' : 'Отправить партнёру',
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: AppSpacing.xs),
+                    OutlinedButton.icon(
+                      key: const ValueKey('nvc-save-draft-button'),
+                      onPressed: _sending
+                          ? null
+                          : () => _saveDraft(announce: true),
+                      icon: const Icon(Icons.save_outlined),
+                      label: const Text('Сохранить черновик'),
+                    ),
+                  ],
                 ),
               ),
               if (_status != null) ...[
@@ -550,6 +511,173 @@ class _NvcTrainerScreenState extends State<NvcTrainerScreen>
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStepCard(BuildContext context, int i) {
+    final theme = Theme.of(context);
+    final colors = AppColors.of(context);
+    final scheme = theme.colorScheme;
+    final def = _nvcSteps[i];
+    final guide = nvcStepGuides[i];
+    final active = i == _step;
+    final textController = _controllerFor(i);
+    final softCheck = NvcSoftCheck.analyze(textController.text);
+    final muted = theme.textTheme.bodyMedium?.copyWith(
+      color: colors.onSurfaceVariant,
+    );
+    return Card(
+      key: _cardKeys[i],
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadii.cardBorder,
+        side: BorderSide(
+          color: active ? scheme.primary : scheme.outlineVariant,
+          width: active ? 2 : 1,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 16,
+                  backgroundColor: active
+                      ? scheme.primary
+                      : scheme.surfaceContainerHighest,
+                  child: Text(
+                    '${i + 1}',
+                    style: TextStyle(
+                      color: active ? scheme.onPrimary : scheme.onSurface,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    def.title,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: colors.onSurface,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xxs),
+            Text(def.description, style: muted),
+            const SizedBox(height: AppSpacing.sm),
+            TextField(
+              key: ValueKey(def.fieldKey),
+              controller: textController,
+              focusNode: _focusNodes[i],
+              minLines: 2,
+              maxLines: 6,
+              maxLength: 2000,
+              buildCounter: (
+                context, {
+                required currentLength,
+                required isFocused,
+                maxLength,
+              }) => null,
+              textInputAction: TextInputAction.newline,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                labelText: def.fieldLabel,
+                hintText: def.question,
+                filled: true,
+                fillColor: colors.surfaceBase,
+                border: OutlineInputBorder(borderRadius: AppRadii.cardBorder),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              guide.examples.first,
+              key: ValueKey('nvc-example-$i'),
+              style: muted,
+            ),
+            for (final e in guide.examples.skip(1)) Text(e, style: muted),
+            const SizedBox(height: AppSpacing.xs),
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              decoration: BoxDecoration(
+                color: colors.surfaceTinted,
+                borderRadius: AppRadii.buttonBorder,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Было: ${guide.before}',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colors.onSurface,
+                      decoration: TextDecoration.lineThrough,
+                    ),
+                  ),
+                  Text(
+                    'Стало: ${guide.after}',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colors.onSurface,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (active && softCheck.hasWords) ...[
+              const SizedBox(height: AppSpacing.sm),
+              _NvcSoftHint(
+                key: const ValueKey('nvc-soft-hint'),
+                result: softCheck,
+              ),
+            ],
+            for (final tip in guide.tips)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                child: Text('• $tip', style: muted),
+              ),
+            if (guide.warning != null) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                decoration: BoxDecoration(
+                  color: scheme.secondaryContainer,
+                  borderRadius: AppRadii.buttonBorder,
+                ),
+                child: Text(
+                  guide.warning!,
+                  style: TextStyle(color: scheme.onSecondaryContainer),
+                ),
+              ),
+            ],
+            for (final group in guide.wordGroups) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(group.title, style: theme.textTheme.labelLarge),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xxs,
+                children: [
+                  for (final w in group.words)
+                    ActionChip(
+                      label: Text(w),
+                      onPressed: () => setState(() {
+                        textController.text = appendNvcWord(
+                          textController.text,
+                          w,
+                        );
+                        _step = i;
+                      }),
+                    ),
+                ],
+              ),
+            ],
+          ],
         ),
       ),
     );

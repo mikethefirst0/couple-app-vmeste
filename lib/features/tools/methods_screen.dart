@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_scope.dart';
 import '../../core/motion/motion.dart';
@@ -8,121 +8,273 @@ import '../../core/tools/couple_methods.dart';
 import '../../core/tools/tools_controller.dart';
 import '../../shared/widgets/tool_tile.dart';
 
-/// Library of book methods with evidence labels and the weekly A.R.E. check.
-class MethodsLibraryScreen extends StatelessWidget {
-  const MethodsLibraryScreen({super.key});
+Text _muted(BuildContext context, String text, {TextAlign? align}) => Text(
+  text,
+  textAlign: align,
+  style: Theme.of(context).textTheme.bodyMedium
+      ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+);
+
+/// One-button tool: benefit on top, one big action, then guided steps.
+class CoupleToolScreen extends StatefulWidget {
+  const CoupleToolScreen({super.key, required this.toolId});
+
+  final String toolId;
+
+  @override
+  State<CoupleToolScreen> createState() => _CoupleToolScreenState();
+}
+
+class _CoupleToolScreenState extends State<CoupleToolScreen> {
+  int? _step; // null = intro, steps.length = finished
 
   @override
   Widget build(BuildContext context) {
+    final tool = coupleToolById(widget.toolId)!;
     final scheme = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Методики из книг')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md,
-          AppSpacing.md,
-          AppSpacing.md,
-          AppSpacing.xl,
-        ),
+    final text = Theme.of(context).textTheme;
+    final step = _step;
+    Widget body;
+    if (tool.id == 'eft-are' && step != null) {
+      body = const AreCheckCard(key: ValueKey('tool-are'));
+    } else if (step == null) {
+      body = Column(
+        key: const ValueKey('tool-intro'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const AreCheckCard(),
-          for (final (i, book) in methodBooks.indexed)
-            Motion.entrance(
-              context,
-              i + 1,
-              ToolSection(
-                title: book.title,
-                accent: _bookAccent(context, i),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      book.author,
-                      style: Theme.of(context).textTheme.labelLarge,
-                    ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      book.note,
-                      style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(color: scheme.onSurfaceVariant),
-                    ),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton.icon(
-                        onPressed: () {
-                          Clipboard.setData(ClipboardData(text: book.url));
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Ссылка на источник скопирована'),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.link_rounded),
-                        label: const Text('Скопировать источник'),
-                      ),
-                    ),
-                    for (final m in book.methods) _MethodTile(method: m),
-                  ],
-                ),
+          Center(
+            child: Container(
+              width: 96,
+              height: 96,
+              decoration: BoxDecoration(
+                color: scheme.primaryContainer,
+                borderRadius: BorderRadius.circular(28),
+                boxShadow: AppShadows.md(scheme.shadow),
+              ),
+              child: Icon(
+                tool.icon,
+                size: 52,
+                color: scheme.onPrimaryContainer,
               ),
             ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
           Text(
-            methodsDisclaimer,
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: scheme.onSurfaceVariant),
+            tool.benefit,
+            textAlign: TextAlign.center,
+            style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _muted(
+            context,
+            '${tool.steps.length} шага · ${tool.evidence.label}',
+            align: TextAlign.center,
+          ),
+          if (tool.caution != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              decoration: BoxDecoration(
+                color: scheme.secondaryContainer,
+                borderRadius: AppRadii.buttonBorder,
+              ),
+              child: Text(
+                tool.caution!,
+                style: TextStyle(color: scheme.onSecondaryContainer),
+              ),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.lg),
+          SizedBox(
+            height: 64,
+            child: FilledButton.icon(
+              key: const ValueKey('tool-action'),
+              onPressed: () => setState(() => _step = 0),
+              icon: const Icon(Icons.play_arrow_rounded),
+              label: Text(tool.action, style: const TextStyle(fontSize: 18)),
+            ),
+          ),
+        ],
+      );
+    } else if (step < tool.steps.length) {
+      body = Column(
+        key: ValueKey('tool-step-$step'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LinearProgressIndicator(
+            value: (step + 1) / tool.steps.length,
+            borderRadius: AppRadii.pillBorder,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          _muted(context, 'Шаг ${step + 1} из ${tool.steps.length}'),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            tool.steps[step],
+            style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          SizedBox(
+            height: 64,
+            child: FilledButton(
+              key: const ValueKey('tool-next'),
+              onPressed: () {
+                MotionHaptics.selectionClick();
+                setState(() => _step = step + 1);
+              },
+              child: Text(
+                step == tool.steps.length - 1 ? 'Готово' : 'Сделано, дальше',
+                style: const TextStyle(fontSize: 18),
+              ),
+            ),
+          ),
+          if (step > 0)
+            TextButton(
+              onPressed: () => setState(() => _step = step - 1),
+              child: const Text('Назад'),
+            ),
+        ],
+      );
+    } else {
+      body = Column(
+        key: const ValueKey('tool-done'),
+        children: [
+          Motion.scale(
+            context: context,
+            value: 1,
+            child: Icon(
+              Icons.celebration_rounded,
+              size: 72,
+              color: scheme.primary,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            'Вы сделали шаг навстречу друг другу.',
+            textAlign: TextAlign.center,
+            style: text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          OutlinedButton(
+            onPressed: () => setState(() => _step = null),
+            child: const Text('Пройти ещё раз'),
+          ),
+        ],
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(title: Text(tool.title)),
+      body: ListView(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        children: [
+          AnimatedSwitcher(
+            duration: Motion.effectiveDuration(
+              context,
+              Motion.cardEffectDuration,
+            ),
+            child: body,
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: const Text('Откуда методика'),
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(tool.source.title),
+              ),
+              const SizedBox(height: AppSpacing.xxs),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: _muted(context, tool.source.note),
+              ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () {
+                    Clipboard.setData(ClipboardData(text: tool.source.url));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Ссылка на источник скопирована'),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.link_rounded),
+                  label: const Text('Скопировать источник'),
+                ),
+              ),
+              _muted(context, methodsDisclaimer),
+            ],
           ),
         ],
       ),
     );
   }
-
-  Color _bookAccent(BuildContext context, int i) {
-    final c = AppColors.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    return [c.accentWarm, scheme.primary, c.accentCalm, scheme.tertiary][i % 4];
-  }
 }
 
-class _MethodTile extends StatelessWidget {
-  const _MethodTile({required this.method});
-
-  final CoupleMethod method;
+/// 18+ gate in front of intimacy practices; confirmation is stored privately.
+class AdultToolsScreen extends StatelessWidget {
+  const AdultToolsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final controller = AppScope.of(context);
     final scheme = Theme.of(context).colorScheme;
-    return ExpansionTile(
-      key: ValueKey('method-${method.id}'),
-      tilePadding: EdgeInsets.zero,
-      childrenPadding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      expandedCrossAxisAlignment: CrossAxisAlignment.start,
-      title: Text(method.title),
-      subtitle: Text(
-        method.evidence.label,
-        style: TextStyle(color: scheme.onSurfaceVariant),
+    final confirmed = controller.adultConfirmed;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Близость 18+')),
+      body: ListView(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        children: confirmed
+            ? [
+                for (final t in coupleTools.where((t) => t.adult)) ...[
+                  ToolTile(
+                    key: ValueKey('tool-${t.id}'),
+                    icon: t.icon,
+                    title: t.title,
+                    subtitle: t.benefit,
+                    accent: scheme.tertiary,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => CoupleToolScreen(toolId: t.id),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+                _muted(
+                  context,
+                  'Это практики близости для взрослых пар — только по взаимному согласию.',
+                ),
+              ]
+            : [
+                Icon(
+                  Icons.eighteen_up_rating_rounded,
+                  size: 72,
+                  color: scheme.error,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  'Раздел для взрослых',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                _muted(
+                  context,
+                  'Здесь телесные практики близости из книги Робинсона. Подтвердите, что вам есть 18 лет.',
+                  align: TextAlign.center,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                SizedBox(
+                  height: 56,
+                  child: FilledButton(
+                    key: const ValueKey('adult-confirm'),
+                    onPressed: () => controller.confirmAdult(),
+                    child: const Text('Мне есть 18 лет'),
+                  ),
+                ),
+              ],
       ),
-      children: [
-        Text(method.summary),
-        const SizedBox(height: AppSpacing.xs),
-        for (final (i, s) in method.steps.indexed)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
-            child: Text('${i + 1}. $s'),
-          ),
-        if (method.caution != null)
-          Container(
-            margin: const EdgeInsets.only(top: AppSpacing.xs),
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            decoration: BoxDecoration(
-              color: scheme.errorContainer,
-              borderRadius: AppRadii.buttonBorder,
-            ),
-            child: Text(
-              method.caution!,
-              style: TextStyle(color: scheme.onErrorContainer),
-            ),
-          ),
-      ],
     );
   }
 }
@@ -158,7 +310,7 @@ class _AreCheckCardState extends State<AreCheckCard> {
     final controller = AppScope.of(context);
     final weak = lowestAre(controller.areThisWeek());
     return ToolSection(
-      title: 'Неделя: A.R.E.-проверка',
+      title: 'Неделя: проверка связи',
       accent: c.accentWarm,
       child: AnimatedSwitcher(
         duration: Motion.effectiveDuration(context, Motion.cardEffectDuration),
@@ -183,8 +335,7 @@ class _AreCheckCardState extends State<AreCheckCard> {
                   ),
                   if (weak != null)
                     Text(
-                      'Обсудите вместе: $weak. Начните с «Мне было бы '
-                      'важно…».',
+                      'Обсудите вместе: $weak. Начните с «Мне было бы важно…».',
                       textAlign: TextAlign.center,
                     ),
                   TextButton(

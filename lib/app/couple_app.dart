@@ -9,7 +9,6 @@ import '../features/date_ideas/date_ideas_screen.dart';
 import '../features/dates/important_dates_screen.dart';
 import '../features/gratitude/gratitude_journal_screen.dart';
 import '../features/home/home_screen.dart';
-import '../features/love_maps/love_maps_screen.dart';
 import '../features/nvc/nvc_trainer_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/pair_sync/pair_sync_screen.dart';
@@ -18,6 +17,7 @@ import '../features/sos/sos_screen.dart';
 import 'app_controller.dart';
 import 'app_dependencies.dart';
 import 'app_routes.dart';
+import '../features/love_maps/love_map_tab.dart';
 import '../features/tools/methods_screen.dart';
 import '../features/tools/tools_screens.dart';
 import 'app_scope.dart';
@@ -125,10 +125,9 @@ class _CoupleAppState extends State<CoupleApp> {
               AppRoutes.tools: (_) => const ToolsHubScreen(),
               AppRoutes.toolProfile: (_) => const PartnerProfileScreen(),
               AppRoutes.toolLoveLanguages: (_) => const LoveLanguagesScreen(),
-              AppRoutes.toolSpoons: (_) => const SpoonsScreen(),
               AppRoutes.toolNvcVocab: (_) => const NvcVocabularyScreen(),
               AppRoutes.toolFairPlay: (_) => const FairPlayScreen(),
-              AppRoutes.toolMethods: (_) => const MethodsLibraryScreen(),
+              AppRoutes.toolAdult: (_) => const AdultToolsScreen(),
             },
           );
         },
@@ -165,7 +164,7 @@ class _AppShellState extends State<AppShell> {
   Widget _screen() {
     switch (_index) {
       case 1:
-        return const LoveMapsScreen();
+        return const LoveMapTab();
       case 2:
         return const ImportantDatesScreen();
       case 3:
