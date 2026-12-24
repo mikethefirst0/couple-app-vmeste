@@ -11,6 +11,12 @@ abstract final class AppRoutes {
   static const String sosStart = '/sos/start';
   static const String notTherapy = '/sos/not-therapy';
   static const String dateIdeas = '/date-ideas';
+  static const String tools = '/tools';
+  static const String toolProfile = '/tools/profile';
+  static const String toolLoveLanguages = '/tools/love-languages';
+  static const String toolSpoons = '/tools/spoons';
+  static const String toolNvcVocab = '/tools/nvc-vocab';
+  static const String toolFairPlay = '/tools/fair-play';
 
   /// Routes reachable from notification deep links
   /// (`coupleapp://open/<route>`), see BLUEPRINT_WAVE2 section 8.
@@ -24,6 +30,8 @@ abstract final class AppRoutes {
     'gratitudes': gratitudes,
     'love-maps': loveMaps,
     'sync': sync,
+    'tools': tools,
+    'spoons': toolSpoons,
   };
 
   /// Resolves a notification payload to a registered route; unknown or

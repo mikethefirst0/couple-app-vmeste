@@ -54,6 +54,9 @@ class AppController extends ChangeNotifier {
 
   DateTime get now => dependencies.now();
 
+  /// All local records including private ones (read-only view).
+  List<SyncRecord> get records => _records;
+
   bool get initialized => _initialized;
   String? get initializationError => _initializationError;
   UserProfile? get profile => _profile;

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
@@ -32,6 +34,7 @@ class SyncRepository {
   static const int _maxReminderDaysBefore = 365;
   static const int _maxIdeaDurationMinutes = 1440;
   static const int _maxCheckInDayLength = 10;
+  static const int _maxToolPayloadLength = 16000;
   static final RegExp _dayPattern = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
 
   Future<List<SyncRecord>> allRecords({bool includePrivate = true}) async {
@@ -46,6 +49,7 @@ class SyncRepository {
       ...(await _db.select(_db.dateSwipes).get()).map(_mapDateSwipe),
       ...(await _db.select(_db.dateMatches).get()).map(_mapDateMatch),
       ...(await _db.select(_db.sosSessions).get()).map(_mapSosSession),
+      ...(await _db.select(_db.toolEntries).get()).map(_mapToolEntry),
     ];
     final filtered = includePrivate
         ? records
@@ -87,6 +91,11 @@ class SyncRepository {
         _mapDateIdea,
       ),
       ...(await _db.select(_db.dateMatches).get()).map(_mapDateMatch),
+      ...(await (_db.select(
+        _db.toolEntries,
+      )..where((table) => table.isPrivate.equals(false))).get()).map(
+        _mapToolEntry,
+      ),
     ];
     final filtered = records
         .where(
@@ -155,6 +164,11 @@ class SyncRepository {
           _db.sosSessions,
         )..where((table) => table.id.equals(id))).getSingleOrNull();
         return row == null ? null : _mapSosSession(row);
+      case SyncEntityTypes.toolEntry:
+        final row = await (_db.select(
+          _db.toolEntries,
+        )..where((table) => table.id.equals(id))).getSingleOrNull();
+        return row == null ? null : _mapToolEntry(row);
       default:
         throw InvalidSyncRecordException('Unknown entityType: $entityType');
     }
@@ -464,6 +478,35 @@ class SyncRepository {
                 completedAtUtc: Value(
                   _optionalDate(record.data, 'completedAtUtc'),
                 ),
+              ),
+            );
+      case SyncEntityTypes.toolEntry:
+        final payload = record.data['payload'];
+        if (payload is! Map) {
+          throw const InvalidSyncRecordException('Invalid "payload"');
+        }
+        final encoded = jsonEncode(payload);
+        if (encoded.length > _maxToolPayloadLength) {
+          throw const InvalidSyncRecordException('"payload" is too large');
+        }
+        await _db
+            .into(_db.toolEntries)
+            .insertOnConflictUpdate(
+              ToolEntriesCompanion.insert(
+                id: record.id,
+                createdAtUtc:
+                    _optionalDate(record.data, 'createdAtUtc') ?? updatedAt,
+                updatedAtUtc: updatedAt,
+                deletedAtUtc: Value(deletedAt),
+                authorDeviceId: record.authorId,
+                isPrivate: Value(record.isPrivate),
+                schemaVersion: Value(record.schemaVersion),
+                toolId: _requiredBoundedString(
+                  record.data,
+                  'toolId',
+                  _maxCategoryLength,
+                ),
+                payload: Value(encoded),
               ),
             );
       default:
@@ -1079,6 +1122,59 @@ class SyncRepository {
       data: {
         'ideaId': row.ideaId,
         'matchedAtUtc': row.matchedAtUtc.toUtc().toIso8601String(),
+        'createdAtUtc': row.createdAtUtc.toUtc().toIso8601String(),
+      },
+    );
+  }
+
+  /// Creates or updates a tool record. Shared unless [isPrivate].
+  Future<SyncRecord> saveToolEntry({
+    required String authorDeviceId,
+    required String toolId,
+    required Map<String, Object?> payload,
+    bool isPrivate = false,
+    String? id,
+    DateTime? at,
+  }) async {
+    final now = (at ?? _now()).toUtc();
+    final resolvedId = id ?? _uuid.v4();
+    final existing = await find(SyncEntityTypes.toolEntry, resolvedId);
+    final record = SyncRecord(
+      entityType: SyncEntityTypes.toolEntry,
+      id: resolvedId,
+      authorId: authorDeviceId,
+      updatedAtUtc: now,
+      visibility: isPrivate
+          ? RecordVisibility.private
+          : RecordVisibility.shared,
+      data: {
+        'toolId': toolId,
+        'payload': payload,
+        'createdAtUtc': existing?.data['createdAtUtc'] ?? now.toIso8601String(),
+      },
+    );
+    await write(record);
+    return record;
+  }
+
+  SyncRecord _mapToolEntry(ToolEntry row) {
+    Object? payload;
+    try {
+      payload = jsonDecode(row.payload);
+    } on FormatException {
+      payload = const <String, Object?>{};
+    }
+    return SyncRecord(
+      entityType: SyncEntityTypes.toolEntry,
+      id: row.id,
+      authorId: row.authorDeviceId,
+      updatedAtUtc: row.updatedAtUtc.toUtc(),
+      deletedAtUtc: row.deletedAtUtc?.toUtc(),
+      visibility: _parseWave2Visibility(row.isPrivate),
+      schemaVersion: row.schemaVersion,
+      data: {
+        'toolId': row.toolId,
+        'payload': payload is Map ? payload : const <String, Object?>{},
         'createdAtUtc': row.createdAtUtc.toUtc().toIso8601String(),
       },
     );

@@ -169,7 +169,7 @@ void main() {
         final versionRow = await db
             .customSelect('PRAGMA user_version')
             .getSingle();
-        expect(versionRow.data.values.first, 2);
+        expect(versionRow.data.values.first, 3);
 
         // New Wave 2 tables are usable right after the migration.
         await repo.saveCheckIn(

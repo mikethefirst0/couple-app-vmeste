@@ -18,6 +18,7 @@ import '../features/sos/sos_screen.dart';
 import 'app_controller.dart';
 import 'app_dependencies.dart';
 import 'app_routes.dart';
+import '../features/tools/tools_screens.dart';
 import 'app_scope.dart';
 
 /// Root widget. Accepts an injected controller/dependencies for tests; the
@@ -120,6 +121,12 @@ class _CoupleAppState extends State<CoupleApp> {
               AppRoutes.dateIdeas: (_) => const DateIdeasScreen(),
               AppRoutes.sosStart: (_) => const SosScreen(autoStart: true),
               AppRoutes.notTherapy: (_) => const NotTherapyScreen(),
+              AppRoutes.tools: (_) => const ToolsHubScreen(),
+              AppRoutes.toolProfile: (_) => const PartnerProfileScreen(),
+              AppRoutes.toolLoveLanguages: (_) => const LoveLanguagesScreen(),
+              AppRoutes.toolSpoons: (_) => const SpoonsScreen(),
+              AppRoutes.toolNvcVocab: (_) => const NvcVocabularyScreen(),
+              AppRoutes.toolFairPlay: (_) => const FairPlayScreen(),
             },
           );
         },

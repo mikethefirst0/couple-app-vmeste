@@ -6432,6 +6432,587 @@ class SosSessionsCompanion extends UpdateCompanion<SosSession> {
   }
 }
 
+class $ToolEntriesTable extends ToolEntries
+    with TableInfo<$ToolEntriesTable, ToolEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ToolEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtUtcMeta = const VerificationMeta(
+    'createdAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAtUtc = GeneratedColumn<DateTime>(
+    'created_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtUtcMeta = const VerificationMeta(
+    'updatedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAtUtc = GeneratedColumn<DateTime>(
+    'updated_at_utc',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtUtcMeta = const VerificationMeta(
+    'deletedAtUtc',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAtUtc = GeneratedColumn<DateTime>(
+    'deleted_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _authorDeviceIdMeta = const VerificationMeta(
+    'authorDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> authorDeviceId = GeneratedColumn<String>(
+    'author_device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isPrivateMeta = const VerificationMeta(
+    'isPrivate',
+  );
+  @override
+  late final GeneratedColumn<bool> isPrivate = GeneratedColumn<bool>(
+    'is_private',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_private" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _schemaVersionMeta = const VerificationMeta(
+    'schemaVersion',
+  );
+  @override
+  late final GeneratedColumn<int> schemaVersion = GeneratedColumn<int>(
+    'schema_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _toolIdMeta = const VerificationMeta('toolId');
+  @override
+  late final GeneratedColumn<String> toolId = GeneratedColumn<String>(
+    'tool_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAtUtc,
+    updatedAtUtc,
+    deletedAtUtc,
+    authorDeviceId,
+    isPrivate,
+    schemaVersion,
+    toolId,
+    payload,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'tool_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ToolEntry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at_utc')) {
+      context.handle(
+        _createdAtUtcMeta,
+        createdAtUtc.isAcceptableOrUnknown(
+          data['created_at_utc']!,
+          _createdAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtUtcMeta);
+    }
+    if (data.containsKey('updated_at_utc')) {
+      context.handle(
+        _updatedAtUtcMeta,
+        updatedAtUtc.isAcceptableOrUnknown(
+          data['updated_at_utc']!,
+          _updatedAtUtcMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMeta);
+    }
+    if (data.containsKey('deleted_at_utc')) {
+      context.handle(
+        _deletedAtUtcMeta,
+        deletedAtUtc.isAcceptableOrUnknown(
+          data['deleted_at_utc']!,
+          _deletedAtUtcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('author_device_id')) {
+      context.handle(
+        _authorDeviceIdMeta,
+        authorDeviceId.isAcceptableOrUnknown(
+          data['author_device_id']!,
+          _authorDeviceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_authorDeviceIdMeta);
+    }
+    if (data.containsKey('is_private')) {
+      context.handle(
+        _isPrivateMeta,
+        isPrivate.isAcceptableOrUnknown(data['is_private']!, _isPrivateMeta),
+      );
+    }
+    if (data.containsKey('schema_version')) {
+      context.handle(
+        _schemaVersionMeta,
+        schemaVersion.isAcceptableOrUnknown(
+          data['schema_version']!,
+          _schemaVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('tool_id')) {
+      context.handle(
+        _toolIdMeta,
+        toolId.isAcceptableOrUnknown(data['tool_id']!, _toolIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_toolIdMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ToolEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ToolEntry(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at_utc'],
+      )!,
+      updatedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at_utc'],
+      )!,
+      deletedAtUtc: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at_utc'],
+      ),
+      authorDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}author_device_id'],
+      )!,
+      isPrivate: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_private'],
+      )!,
+      schemaVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}schema_version'],
+      )!,
+      toolId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tool_id'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload'],
+      )!,
+    );
+  }
+
+  @override
+  $ToolEntriesTable createAlias(String alias) {
+    return $ToolEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class ToolEntry extends DataClass implements Insertable<ToolEntry> {
+  final String id;
+  final DateTime createdAtUtc;
+  final DateTime updatedAtUtc;
+  final DateTime? deletedAtUtc;
+  final String authorDeviceId;
+  final bool isPrivate;
+  final int schemaVersion;
+  final String toolId;
+  final String payload;
+  const ToolEntry({
+    required this.id,
+    required this.createdAtUtc,
+    required this.updatedAtUtc,
+    this.deletedAtUtc,
+    required this.authorDeviceId,
+    required this.isPrivate,
+    required this.schemaVersion,
+    required this.toolId,
+    required this.payload,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at_utc'] = Variable<DateTime>(createdAtUtc);
+    map['updated_at_utc'] = Variable<DateTime>(updatedAtUtc);
+    if (!nullToAbsent || deletedAtUtc != null) {
+      map['deleted_at_utc'] = Variable<DateTime>(deletedAtUtc);
+    }
+    map['author_device_id'] = Variable<String>(authorDeviceId);
+    map['is_private'] = Variable<bool>(isPrivate);
+    map['schema_version'] = Variable<int>(schemaVersion);
+    map['tool_id'] = Variable<String>(toolId);
+    map['payload'] = Variable<String>(payload);
+    return map;
+  }
+
+  ToolEntriesCompanion toCompanion(bool nullToAbsent) {
+    return ToolEntriesCompanion(
+      id: Value(id),
+      createdAtUtc: Value(createdAtUtc),
+      updatedAtUtc: Value(updatedAtUtc),
+      deletedAtUtc: deletedAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAtUtc),
+      authorDeviceId: Value(authorDeviceId),
+      isPrivate: Value(isPrivate),
+      schemaVersion: Value(schemaVersion),
+      toolId: Value(toolId),
+      payload: Value(payload),
+    );
+  }
+
+  factory ToolEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ToolEntry(
+      id: serializer.fromJson<String>(json['id']),
+      createdAtUtc: serializer.fromJson<DateTime>(json['createdAtUtc']),
+      updatedAtUtc: serializer.fromJson<DateTime>(json['updatedAtUtc']),
+      deletedAtUtc: serializer.fromJson<DateTime?>(json['deletedAtUtc']),
+      authorDeviceId: serializer.fromJson<String>(json['authorDeviceId']),
+      isPrivate: serializer.fromJson<bool>(json['isPrivate']),
+      schemaVersion: serializer.fromJson<int>(json['schemaVersion']),
+      toolId: serializer.fromJson<String>(json['toolId']),
+      payload: serializer.fromJson<String>(json['payload']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAtUtc': serializer.toJson<DateTime>(createdAtUtc),
+      'updatedAtUtc': serializer.toJson<DateTime>(updatedAtUtc),
+      'deletedAtUtc': serializer.toJson<DateTime?>(deletedAtUtc),
+      'authorDeviceId': serializer.toJson<String>(authorDeviceId),
+      'isPrivate': serializer.toJson<bool>(isPrivate),
+      'schemaVersion': serializer.toJson<int>(schemaVersion),
+      'toolId': serializer.toJson<String>(toolId),
+      'payload': serializer.toJson<String>(payload),
+    };
+  }
+
+  ToolEntry copyWith({
+    String? id,
+    DateTime? createdAtUtc,
+    DateTime? updatedAtUtc,
+    Value<DateTime?> deletedAtUtc = const Value.absent(),
+    String? authorDeviceId,
+    bool? isPrivate,
+    int? schemaVersion,
+    String? toolId,
+    String? payload,
+  }) => ToolEntry(
+    id: id ?? this.id,
+    createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+    updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+    deletedAtUtc: deletedAtUtc.present ? deletedAtUtc.value : this.deletedAtUtc,
+    authorDeviceId: authorDeviceId ?? this.authorDeviceId,
+    isPrivate: isPrivate ?? this.isPrivate,
+    schemaVersion: schemaVersion ?? this.schemaVersion,
+    toolId: toolId ?? this.toolId,
+    payload: payload ?? this.payload,
+  );
+  ToolEntry copyWithCompanion(ToolEntriesCompanion data) {
+    return ToolEntry(
+      id: data.id.present ? data.id.value : this.id,
+      createdAtUtc: data.createdAtUtc.present
+          ? data.createdAtUtc.value
+          : this.createdAtUtc,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+      deletedAtUtc: data.deletedAtUtc.present
+          ? data.deletedAtUtc.value
+          : this.deletedAtUtc,
+      authorDeviceId: data.authorDeviceId.present
+          ? data.authorDeviceId.value
+          : this.authorDeviceId,
+      isPrivate: data.isPrivate.present ? data.isPrivate.value : this.isPrivate,
+      schemaVersion: data.schemaVersion.present
+          ? data.schemaVersion.value
+          : this.schemaVersion,
+      toolId: data.toolId.present ? data.toolId.value : this.toolId,
+      payload: data.payload.present ? data.payload.value : this.payload,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ToolEntry(')
+          ..write('id: $id, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('deletedAtUtc: $deletedAtUtc, ')
+          ..write('authorDeviceId: $authorDeviceId, ')
+          ..write('isPrivate: $isPrivate, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('toolId: $toolId, ')
+          ..write('payload: $payload')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAtUtc,
+    updatedAtUtc,
+    deletedAtUtc,
+    authorDeviceId,
+    isPrivate,
+    schemaVersion,
+    toolId,
+    payload,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ToolEntry &&
+          other.id == this.id &&
+          other.createdAtUtc == this.createdAtUtc &&
+          other.updatedAtUtc == this.updatedAtUtc &&
+          other.deletedAtUtc == this.deletedAtUtc &&
+          other.authorDeviceId == this.authorDeviceId &&
+          other.isPrivate == this.isPrivate &&
+          other.schemaVersion == this.schemaVersion &&
+          other.toolId == this.toolId &&
+          other.payload == this.payload);
+}
+
+class ToolEntriesCompanion extends UpdateCompanion<ToolEntry> {
+  final Value<String> id;
+  final Value<DateTime> createdAtUtc;
+  final Value<DateTime> updatedAtUtc;
+  final Value<DateTime?> deletedAtUtc;
+  final Value<String> authorDeviceId;
+  final Value<bool> isPrivate;
+  final Value<int> schemaVersion;
+  final Value<String> toolId;
+  final Value<String> payload;
+  final Value<int> rowid;
+  const ToolEntriesCompanion({
+    this.id = const Value.absent(),
+    this.createdAtUtc = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.deletedAtUtc = const Value.absent(),
+    this.authorDeviceId = const Value.absent(),
+    this.isPrivate = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.toolId = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ToolEntriesCompanion.insert({
+    required String id,
+    required DateTime createdAtUtc,
+    required DateTime updatedAtUtc,
+    this.deletedAtUtc = const Value.absent(),
+    required String authorDeviceId,
+    this.isPrivate = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    required String toolId,
+    this.payload = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAtUtc = Value(createdAtUtc),
+       updatedAtUtc = Value(updatedAtUtc),
+       authorDeviceId = Value(authorDeviceId),
+       toolId = Value(toolId);
+  static Insertable<ToolEntry> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAtUtc,
+    Expression<DateTime>? updatedAtUtc,
+    Expression<DateTime>? deletedAtUtc,
+    Expression<String>? authorDeviceId,
+    Expression<bool>? isPrivate,
+    Expression<int>? schemaVersion,
+    Expression<String>? toolId,
+    Expression<String>? payload,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (deletedAtUtc != null) 'deleted_at_utc': deletedAtUtc,
+      if (authorDeviceId != null) 'author_device_id': authorDeviceId,
+      if (isPrivate != null) 'is_private': isPrivate,
+      if (schemaVersion != null) 'schema_version': schemaVersion,
+      if (toolId != null) 'tool_id': toolId,
+      if (payload != null) 'payload': payload,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ToolEntriesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAtUtc,
+    Value<DateTime>? updatedAtUtc,
+    Value<DateTime?>? deletedAtUtc,
+    Value<String>? authorDeviceId,
+    Value<bool>? isPrivate,
+    Value<int>? schemaVersion,
+    Value<String>? toolId,
+    Value<String>? payload,
+    Value<int>? rowid,
+  }) {
+    return ToolEntriesCompanion(
+      id: id ?? this.id,
+      createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      deletedAtUtc: deletedAtUtc ?? this.deletedAtUtc,
+      authorDeviceId: authorDeviceId ?? this.authorDeviceId,
+      isPrivate: isPrivate ?? this.isPrivate,
+      schemaVersion: schemaVersion ?? this.schemaVersion,
+      toolId: toolId ?? this.toolId,
+      payload: payload ?? this.payload,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAtUtc.present) {
+      map['created_at_utc'] = Variable<DateTime>(createdAtUtc.value);
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<DateTime>(updatedAtUtc.value);
+    }
+    if (deletedAtUtc.present) {
+      map['deleted_at_utc'] = Variable<DateTime>(deletedAtUtc.value);
+    }
+    if (authorDeviceId.present) {
+      map['author_device_id'] = Variable<String>(authorDeviceId.value);
+    }
+    if (isPrivate.present) {
+      map['is_private'] = Variable<bool>(isPrivate.value);
+    }
+    if (schemaVersion.present) {
+      map['schema_version'] = Variable<int>(schemaVersion.value);
+    }
+    if (toolId.present) {
+      map['tool_id'] = Variable<String>(toolId.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ToolEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('deletedAtUtc: $deletedAtUtc, ')
+          ..write('authorDeviceId: $authorDeviceId, ')
+          ..write('isPrivate: $isPrivate, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('toolId: $toolId, ')
+          ..write('payload: $payload, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6447,6 +7028,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $DateSwipesTable dateSwipes = $DateSwipesTable(this);
   late final $DateMatchesTable dateMatches = $DateMatchesTable(this);
   late final $SosSessionsTable sosSessions = $SosSessionsTable(this);
+  late final $ToolEntriesTable toolEntries = $ToolEntriesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6462,6 +7044,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     dateSwipes,
     dateMatches,
     sosSessions,
+    toolEntries,
   ];
   @override
   DriftDatabaseOptions get options =>
@@ -9644,6 +10227,298 @@ typedef $$SosSessionsTableProcessedTableManager =
       SosSession,
       PrefetchHooks Function()
     >;
+typedef $$ToolEntriesTableCreateCompanionBuilder =
+    ToolEntriesCompanion Function({
+      required String id,
+      required DateTime createdAtUtc,
+      required DateTime updatedAtUtc,
+      Value<DateTime?> deletedAtUtc,
+      required String authorDeviceId,
+      Value<bool> isPrivate,
+      Value<int> schemaVersion,
+      required String toolId,
+      Value<String> payload,
+      Value<int> rowid,
+    });
+typedef $$ToolEntriesTableUpdateCompanionBuilder =
+    ToolEntriesCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAtUtc,
+      Value<DateTime> updatedAtUtc,
+      Value<DateTime?> deletedAtUtc,
+      Value<String> authorDeviceId,
+      Value<bool> isPrivate,
+      Value<int> schemaVersion,
+      Value<String> toolId,
+      Value<String> payload,
+      Value<int> rowid,
+    });
+
+class $$ToolEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $ToolEntriesTable> {
+  $$ToolEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get authorDeviceId => $composableBuilder(
+    column: $table.authorDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isPrivate => $composableBuilder(
+    column: $table.isPrivate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get toolId => $composableBuilder(
+    column: $table.toolId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ToolEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ToolEntriesTable> {
+  $$ToolEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get authorDeviceId => $composableBuilder(
+    column: $table.authorDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isPrivate => $composableBuilder(
+    column: $table.isPrivate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get toolId => $composableBuilder(
+    column: $table.toolId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ToolEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ToolEntriesTable> {
+  $$ToolEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get deletedAtUtc => $composableBuilder(
+    column: $table.deletedAtUtc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get authorDeviceId => $composableBuilder(
+    column: $table.authorDeviceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isPrivate =>
+      $composableBuilder(column: $table.isPrivate, builder: (column) => column);
+
+  GeneratedColumn<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get toolId =>
+      $composableBuilder(column: $table.toolId, builder: (column) => column);
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+}
+
+class $$ToolEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ToolEntriesTable,
+          ToolEntry,
+          $$ToolEntriesTableFilterComposer,
+          $$ToolEntriesTableOrderingComposer,
+          $$ToolEntriesTableAnnotationComposer,
+          $$ToolEntriesTableCreateCompanionBuilder,
+          $$ToolEntriesTableUpdateCompanionBuilder,
+          (
+            ToolEntry,
+            BaseReferences<_$AppDatabase, $ToolEntriesTable, ToolEntry>,
+          ),
+          ToolEntry,
+          PrefetchHooks Function()
+        > {
+  $$ToolEntriesTableTableManager(_$AppDatabase db, $ToolEntriesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ToolEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ToolEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ToolEntriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAtUtc = const Value.absent(),
+                Value<DateTime> updatedAtUtc = const Value.absent(),
+                Value<DateTime?> deletedAtUtc = const Value.absent(),
+                Value<String> authorDeviceId = const Value.absent(),
+                Value<bool> isPrivate = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                Value<String> toolId = const Value.absent(),
+                Value<String> payload = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ToolEntriesCompanion(
+                id: id,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                deletedAtUtc: deletedAtUtc,
+                authorDeviceId: authorDeviceId,
+                isPrivate: isPrivate,
+                schemaVersion: schemaVersion,
+                toolId: toolId,
+                payload: payload,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime createdAtUtc,
+                required DateTime updatedAtUtc,
+                Value<DateTime?> deletedAtUtc = const Value.absent(),
+                required String authorDeviceId,
+                Value<bool> isPrivate = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                required String toolId,
+                Value<String> payload = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ToolEntriesCompanion.insert(
+                id: id,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                deletedAtUtc: deletedAtUtc,
+                authorDeviceId: authorDeviceId,
+                isPrivate: isPrivate,
+                schemaVersion: schemaVersion,
+                toolId: toolId,
+                payload: payload,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ToolEntriesTable, ToolEntry>(table),
+                  BaseReferences<_$AppDatabase, $ToolEntriesTable, ToolEntry>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ToolEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ToolEntriesTable,
+      ToolEntry,
+      $$ToolEntriesTableFilterComposer,
+      $$ToolEntriesTableOrderingComposer,
+      $$ToolEntriesTableAnnotationComposer,
+      $$ToolEntriesTableCreateCompanionBuilder,
+      $$ToolEntriesTableUpdateCompanionBuilder,
+      (ToolEntry, BaseReferences<_$AppDatabase, $ToolEntriesTable, ToolEntry>),
+      ToolEntry,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -9668,4 +10543,6 @@ class $AppDatabaseManager {
       $$DateMatchesTableTableManager(_db, _db.dateMatches);
   $$SosSessionsTableTableManager get sosSessions =>
       $$SosSessionsTableTableManager(_db, _db.sosSessions);
+  $$ToolEntriesTableTableManager get toolEntries =>
+      $$ToolEntriesTableTableManager(_db, _db.toolEntries);
 }

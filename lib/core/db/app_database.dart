@@ -152,6 +152,14 @@ class SosSessions extends Table with Wave2SyncColumns {
   BoolColumn get isPrivate => boolean().withDefault(const Constant(true))();
 }
 
+/// Generic synced record for Wave 3 tools (profile, love languages, spoons,
+/// Fair Play). [payload] is a JSON object owned by the tool.
+class ToolEntries extends Table with Wave2SyncColumns {
+  TextColumn get toolId => text()();
+
+  TextColumn get payload => text().withDefault(const Constant('{}'))();
+}
+
 @DriftDatabase(
   tables: [
     GratitudeEntries,
@@ -164,13 +172,14 @@ class SosSessions extends Table with Wave2SyncColumns {
     DateSwipes,
     DateMatches,
     SosSessions,
+    ToolEntries,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration {
@@ -186,6 +195,9 @@ class AppDatabase extends _$AppDatabase {
           await m.createTable(dateSwipes);
           await m.createTable(dateMatches);
           await m.createTable(sosSessions);
+        }
+        if (from < 3) {
+          await m.createTable(toolEntries);
         }
       },
     );

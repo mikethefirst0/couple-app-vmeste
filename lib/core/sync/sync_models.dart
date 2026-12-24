@@ -23,6 +23,9 @@ abstract final class SyncEntityTypes {
   static const String dateMatch = 'dateMatch';
   static const String sosSession = 'sosSession';
 
+  /// Generic tool records (partner profile, love languages, spoons, Fair Play).
+  static const String toolEntry = 'toolEntry';
+
   static const Set<String> all = {
     gratitude,
     loveMap,
@@ -34,6 +37,7 @@ abstract final class SyncEntityTypes {
     dateSwipe,
     dateMatch,
     sosSession,
+    toolEntry,
   };
 
   /// Entities that must never leave the device through the pair package.

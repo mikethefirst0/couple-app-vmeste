@@ -276,3 +276,21 @@
 - [x] w2-09: исправлены W2-D-01 (приглушение интерфейса SOS матрицей насыщенности 0.55) и W2-D-06 (автозапись `completedAtUtc` при истечении паузы на экране). W2-D-02 и W2-D-03 — контент владельца (15 мыслей дня, номера помощи), кодом не закрываются.
 - APK: `build/app/outputs/flutter-apk/app-debug.apk`. `scripts/verify-wave2.sh w2-09-fix-and-release` — exit 0.
 - Следующий шаг: физический гейт Волны 2 на двух телефонах (раздел 10 BLUEPRINT_WAVE2), затем Волна 3.
+
+
+## Wave 3 — Инструменты пары (2026-12-25)
+
+- [x] Таблица ToolEntries (schema v3), SyncEntityTypes.toolEntry, saveToolEntry
+- [x] Анкета любимой: адреса/доставка (по умолчанию private), еда, цветы, книги, музыка; подсказки доставки
+- [x] Языки любви: тест 10 вопросов + оговорка Impett, Park & Muise 2024
+- [x] Теория ложек: 0–12, share-переключатель, протокол «мало ложек»
+- [x] Словарь ННО (CNVC Feelings/Needs Inventory, атрибуция) + 4 практики
+- [x] Fair Play: 24 карточки, владелец, CPE, минимальный стандарт
+- [x] Визуал: AppShadows (двухслойные тени), иконки в тонированных плашках, акцентная левая кромка
+- [x] Тесты test/wave3_tools (20), всего 216 зелёных
+
+### Key Files Map (Wave 3)
+- lib/core/tools/{partner_profile,love_languages,spoons,nvc_vocabulary,fair_play,tools_controller}.dart
+- lib/features/tools/tools_screens.dart
+- lib/shared/widgets/tool_tile.dart
+- Маршруты: /tools, /tools/profile, /tools/love-languages, /tools/spoons, /tools/nvc-vocab, /tools/fair-play

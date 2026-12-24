@@ -1048,6 +1048,12 @@ class _QuickActionsRow extends StatelessWidget {
           label: const Text('Идея свидания'),
           onPressed: onDateIdea,
         ),
+        ActionChip(
+          key: const ValueKey('home-quick-tools'),
+          avatar: const Icon(Icons.apps_rounded),
+          label: const Text('Все инструменты'),
+          onPressed: () => Navigator.of(context).pushNamed(AppRoutes.tools),
+        ),
       ],
     );
   }
