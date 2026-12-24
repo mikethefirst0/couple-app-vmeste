@@ -26,6 +26,30 @@ Color sosForegroundOn(Color background, AppColors colors) {
   return best;
 }
 
+/// Saturation 0.55 colour matrix (luminance-preserving, Rec. 709 weights).
+const List<double> sosMutedMatrix = <double>[
+  0.6457,
+  0.3218,
+  0.0325,
+  0,
+  0,
+  0.0957,
+  0.8718,
+  0.0325,
+  0,
+  0,
+  0.0957,
+  0.3218,
+  0.6025,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1,
+  0,
+];
+
 /// SOS pause (BLUEPRINT_WAVE2 section 5): a calm 20-minute break.
 ///
 /// The countdown is derived from the persisted `endsAtUtc`, never from ticks,
@@ -104,6 +128,14 @@ class _SosScreenState extends State<SosScreen>
     if (!mounted) return;
     final controller = AppScope.read(context);
     final session = controller.activeSosSession;
+    if (session == null && _lastPhase != null) {
+      // Pause expired while on screen: record completion (W2-D-06).
+      _lastPhase = null;
+      final expired = controller.sosSessions.where((s) => !s.isCompleted);
+      for (final item in expired) {
+        unawaited(controller.completeSosSession(item.id));
+      }
+    }
     if (session != null) {
       final phase = SosBreathState.at(session.elapsedAt(controller.now)).phase;
       if (_lastPhase != null && _lastPhase != phase) {
@@ -218,7 +250,12 @@ class _SosScreenState extends State<SosScreen>
                 : null,
             title: const Text('Пауза', overflow: TextOverflow.ellipsis),
           ),
-          body: child,
+          // Muted interface (W2-D-01): desaturate everything on the SOS
+          // surface so no bright accent competes with the breathing circle.
+          body: ColorFiltered(
+            colorFilter: const ColorFilter.matrix(sosMutedMatrix),
+            child: child,
+          ),
         );
       },
       child: SafeArea(

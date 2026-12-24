@@ -68,6 +68,24 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
+    testWidgets('sos timer expiry on screen records completion', (
+      tester,
+    ) async {
+      final h = await createHarness(now: DateTime.utc(2026, 5, 10, 10));
+      addTearDown(h.dispose);
+      await h.controller.startSosSession();
+      await pumpScreen(tester, h, const SosScreen());
+      await tester.pump(const Duration(seconds: 1));
+      h.clock.current = h.clock.current.add(const Duration(minutes: 21));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(h.controller.isSosActive, isFalse);
+      expect(h.controller.sosSessions.single.isCompleted, isTrue);
+      expect(find.byKey(const ValueKey('sos-return')), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
     testWidgets('sos reduce motion shows static text countdown', (
       tester,
     ) async {

@@ -26,13 +26,14 @@
 - [x] w2-05-thought-of-day
 - [x] w2-06-date-generator
 - [x] w2-07-integration-a11y-qa
-- [ ] w2-08-audit-readonly
-- [ ] w2-09-fix-and-release
+- [x] w2-08-audit-readonly
+- [x] w2-09-fix-and-release
 
 ## Key Files Map (путь -> назначение)
 
 - `docs/DECISIONS.md` — подтверждённые решения по продукту, синхронизации и зафиксированный в фазе 01 стек анимаций и импорт Material для Flutter 3.50.3.
 - `docs/STATE.md` — статус фаз, карта ключевых файлов и ссылки на принятые решения.
+- `docs/AUDIT_WAVE2.md` — read-only аудит Волны 2 (W2-D-01…W2-D-09).
 - `docs/AUDIT.md` — read-only аудит фазы 06: 9 находок (D-01…D-09; P0 — 0, P1 — 4, P2 — 5), подтверждённые сильные стороны и список ручных проверок перед физическим гейтом.
 - `lib/main.dart` — точка входа `MyApp`: по умолчанию запускает локальное приложение `CoupleApp`; параметр `home` сохранён для spike-экрана и его тестов.
 - `lib/core/motion/motion.dart` — фасад пространственных и эффектных токенов Motor (`spatialFast/Default/Slow`, `effectsFast/Default`, `cardEffectDuration` 240 мс, `saveGlowDuration` 600 мс, `effectsEmphasizedDecelerate`, `sharedAxisOffset` 24 dp, `sendAwayDuration` 300 мс, `fastFade` 120 мс), `MotionSpringController` для прерываемых жестов с передачей velocity, `MotionSharedAxisSwitcher` (shared-axis и reduce-motion кроссфейд), `MotionHaptics`, `MotionLifecycle`, `effectiveDuration` и поддержка `MediaQuery.disableAnimationsOf(context)`.
@@ -271,4 +272,7 @@
 - [x] w2-07: быстрые действия, SOS в 1 касание, 4 пункта навигации, deep links, A11y новых экранов, 3-недельный офлайн-тест с сущностями Волны 2.
 - **Задача владельцу:** проверить и дописать номера помощи в `assets/help/contacts.json` (сейчас только 112).
 - Ограничение: хеши лайков партнёра не хранятся; совпадение по лайку, поставленному после обмена, появится при следующем обмене пакетами.
-- Следующий шаг: w2-08 (read-only аудит), затем w2-09 (исправления и debug APK).
+- [x] w2-08: `docs/AUDIT_WAVE2.md` — 9 находок (P0 — 0, P1 — 3, P2 — 6).
+- [x] w2-09: исправлены W2-D-01 (приглушение интерфейса SOS матрицей насыщенности 0.55) и W2-D-06 (автозапись `completedAtUtc` при истечении паузы на экране). W2-D-02 и W2-D-03 — контент владельца (15 мыслей дня, номера помощи), кодом не закрываются.
+- APK: `build/app/outputs/flutter-apk/app-debug.apk`. `scripts/verify-wave2.sh w2-09-fix-and-release` — exit 0.
+- Следующий шаг: физический гейт Волны 2 на двух телефонах (раздел 10 BLUEPRINT_WAVE2), затем Волна 3.
