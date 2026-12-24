@@ -1,5 +1,6 @@
 import '../../app/app_controller.dart';
 import '../sync/sync_models.dart';
+import 'couple_methods.dart';
 import 'fair_play.dart';
 import 'love_languages.dart';
 import 'partner_profile.dart';
@@ -118,6 +119,30 @@ extension ToolsController on AppController {
         'spoons': spoons.clamp(0, maxSpoons),
         if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
       }, isPrivate: !share);
+
+  // EFT A.R.E. ---------------------------------------------------------------
+  String get weekKey {
+    final d = DateTime(now.year, now.month, now.day);
+    final monday = d.subtract(Duration(days: d.weekday - 1));
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${monday.year}-${two(monday.month)}-${two(monday.day)}';
+  }
+
+  Object? areThisWeek() => _latest(
+    areToolId,
+    (r) =>
+        _mine(r.authorId) &&
+        r.data['payload'] is Map &&
+        (r.data['payload'] as Map)['week'] == weekKey,
+  )?.data['payload'];
+
+  /// Own reflection: private, never exported.
+  Future<void> saveAre(int a, int r, int e) => _save(
+    areToolId,
+    'are-$toolAuthor-$weekKey',
+    arePayload(weekKey, a, r, e),
+    isPrivate: true,
+  );
 
   // Fair Play ----------------------------------------------------------------
   Map<String, FairPlayState> get fairPlayStates {

@@ -18,6 +18,7 @@ import '../features/sos/sos_screen.dart';
 import 'app_controller.dart';
 import 'app_dependencies.dart';
 import 'app_routes.dart';
+import '../features/tools/methods_screen.dart';
 import '../features/tools/tools_screens.dart';
 import 'app_scope.dart';
 
@@ -127,6 +128,7 @@ class _CoupleAppState extends State<CoupleApp> {
               AppRoutes.toolSpoons: (_) => const SpoonsScreen(),
               AppRoutes.toolNvcVocab: (_) => const NvcVocabularyScreen(),
               AppRoutes.toolFairPlay: (_) => const FairPlayScreen(),
+              AppRoutes.toolMethods: (_) => const MethodsLibraryScreen(),
             },
           );
         },

@@ -294,3 +294,9 @@
 - lib/features/tools/tools_screens.dart
 - lib/shared/widgets/tool_tile.dart
 - Маршруты: /tools, /tools/profile, /tools/love-languages, /tools/spoons, /tools/nvc-vocab, /tools/fair-play
+
+### Wave 3.1 — Методики из книг (2026-12-25)
+- [x] lib/core/tools/couple_methods.dart: ЭФТ (A.R.E., демонические диалоги, «Обними меня крепче»), Робинсон, «Парадокс страсти», Грэй (только здравое ядро); у каждой методики уровень доказательности и URL источника
+- [x] lib/features/tools/methods_screen.dart: библиотека + еженедельная A.R.E.-проверка (private) с финальным экраном (peak-end)
+- [x] Хаб: hero-плитка (эффект фон Ресторфф), ступенчатое появление через Motion.entrance
+- [x] Маршрут /tools/methods; тесты test/wave3_tools/methods_test.dart; всего 224 зелёных

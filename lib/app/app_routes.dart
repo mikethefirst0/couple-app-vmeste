@@ -17,6 +17,7 @@ abstract final class AppRoutes {
   static const String toolSpoons = '/tools/spoons';
   static const String toolNvcVocab = '/tools/nvc-vocab';
   static const String toolFairPlay = '/tools/fair-play';
+  static const String toolMethods = '/tools/methods';
 
   /// Routes reachable from notification deep links
   /// (`coupleapp://open/<route>`), see BLUEPRINT_WAVE2 section 8.

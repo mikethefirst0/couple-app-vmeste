@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_routes.dart';
 import '../../app/app_scope.dart';
+import '../../core/motion/motion.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/tools/fair_play.dart';
 import '../../core/tools/love_languages.dart';
@@ -35,6 +36,7 @@ class ToolsHubScreen extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     void go(String route) => Navigator.of(context).pushNamed(route);
     final tiles = [
+      _HeroMethodsTile(onTap: () => go(AppRoutes.toolMethods)),
       ToolTile(
         key: const ValueKey('tool-profile'),
         icon: Icons.card_giftcard_rounded,
@@ -82,7 +84,7 @@ class ToolsHubScreen extends StatelessWidget {
         padding: _pagePadding,
         itemCount: tiles.length,
         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-        itemBuilder: (_, i) => tiles[i],
+        itemBuilder: (context, i) => Motion.entrance(context, i, tiles[i]),
       ),
     );
   }
@@ -819,6 +821,81 @@ class _FairPlaySheetState extends State<_FairPlaySheet> {
               child: const Text('Сохранить'),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Distinct hero tile (von Restorff): the one gradient card in the hub.
+class _HeroMethodsTile extends StatelessWidget {
+  const _HeroMethodsTile({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: 'Методики из книг. ЭФТ, Робинсон, Парадокс страсти, Грэй',
+      excludeSemantics: true,
+      child: Container(
+        key: const ValueKey('tool-methods'),
+        decoration: BoxDecoration(
+          borderRadius: AppRadii.cardBorder,
+          boxShadow: AppShadows.md(scheme.shadow),
+        ),
+        child: Material(
+          borderRadius: AppRadii.cardBorder,
+          clipBehavior: Clip.antiAlias,
+          color: scheme.primary,
+          child: InkWell(
+            onTap: onTap,
+            child: Ink(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    scheme.primary,
+                    Color.lerp(scheme.primary, scheme.tertiary, 0.35)!,
+                  ],
+                ),
+              ),
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.menu_book_rounded,
+                    color: scheme.onPrimary,
+                    size: 40,
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Методики из книг',
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                color: scheme.onPrimary,
+                                fontWeight: FontWeight.w800,
+                              ),
+                        ),
+                        const SizedBox(height: AppSpacing.xxs),
+                        Text(
+                          'ЭФТ, Робинсон, «Парадокс страсти», Грэй — с пометкой, что доказано',
+                          style: TextStyle(color: scheme.onPrimary),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
