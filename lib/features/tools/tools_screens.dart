@@ -79,6 +79,14 @@ class ToolsHubScreen extends StatelessWidget {
         onTap: () => go(AppRoutes.sosStart),
       ),
       ToolTile(
+        key: const ValueKey('tool-repair'),
+        icon: Icons.healing_rounded,
+        title: 'Фразы примирения',
+        subtitle: 'Одна фраза вовремя гасит ссору',
+        accent: c.accentCalm,
+        onTap: () => go(AppRoutes.toolRepair),
+      ),
+      ToolTile(
         key: const ValueKey('tool-nvc-trainer'),
         icon: Icons.record_voice_over_rounded,
         title: 'Тренажёр ННО',
@@ -285,6 +293,7 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> {
                 ],
               ),
             ),
+      const _CustomLoveMapSection(mine: false),
       ToolSection(
         title: 'Подсказки для доставки и сюрпризов',
         accent: c.accentCalm,
@@ -346,6 +355,7 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> {
             ],
           ),
         ),
+      _CustomLoveMapSection(mine: true),
       FilledButton.icon(
         key: const ValueKey('profile-save'),
         onPressed: _saving ? null : _save,
@@ -513,6 +523,46 @@ class NvcVocabularyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     final scheme = Theme.of(context).colorScheme;
+    final controller = AppScope.of(context);
+    Widget own(String kind, String title) {
+      final items = controller.customItems(kind);
+      return ToolSection(
+        title: title,
+        accent: scheme.primary,
+        child: Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xs,
+          children: [
+            for (final item in items)
+              InputChip(
+                label: Text(item.text),
+                onPressed: () {
+                  Clipboard.setData(ClipboardData(text: item.text));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('«${item.text}» скопировано')),
+                  );
+                },
+                onDeleted: () => controller.deleteCustomItem(item),
+                deleteButtonTooltipMessage: 'Удалить',
+              ),
+            ActionChip(
+              key: ValueKey('vocab-add-$kind'),
+              avatar: const Icon(Icons.add_rounded),
+              label: const Text('Своё слово'),
+              onPressed: () async {
+                final r = await showAddItemDialog(
+                  context,
+                  title: title,
+                  label: 'Слово',
+                );
+                if (r != null) await controller.addCustomItem(kind, r.text);
+              },
+            ),
+          ],
+        ),
+      );
+    }
+
     Widget groups(String title, List<VocabularyGroup> list, Color accent) =>
         ToolSection(
           title: title,
@@ -572,6 +622,7 @@ class NvcVocabularyScreen extends StatelessWidget {
                   c.accentCalm,
                 ),
                 groups('Когда не удовлетворены', feelingsUnmet, c.accentWarm),
+                own(CustomKinds.feeling, 'Мои чувства'),
                 _muted(context, nvcVocabularyCredit),
               ],
             ),
@@ -579,6 +630,7 @@ class NvcVocabularyScreen extends StatelessWidget {
               padding: _pagePadding,
               children: [
                 groups('Потребности', needs, scheme.tertiary),
+                own(CustomKinds.need, 'Мои потребности'),
                 _muted(context, nvcVocabularyCredit),
               ],
             ),
@@ -618,10 +670,25 @@ class FairPlayScreen extends StatelessWidget {
     final controller = AppScope.of(context);
     final states = controller.fairPlayStates;
     final me = controller.toolAuthor;
-    final balance = fairPlayBalance(states);
+    final customCards = [
+      for (final item in controller.customItems(
+        CustomKinds.fairPlay,
+        includePartner: true,
+      ))
+        FairPlayCard(item.id, FairPlaySuit.wild, item.text, item.extra),
+    ];
+    final customById = {
+      for (final item in controller.customItems(
+        CustomKinds.fairPlay,
+        includePartner: true,
+      ))
+        item.id: item,
+    };
+    final allCards = [...fairPlayDeck, ...customCards];
+    final balance = fairPlayBalance(states, allCards);
     final mineCount = balance[me] ?? 0;
     final free = balance[null] ?? 0;
-    final partnerCount = fairPlayDeck.length - mineCount - free;
+    final partnerCount = allCards.length - mineCount - free;
     return Scaffold(
       appBar: AppBar(title: const Text('Честный быт')),
       body: ListView(
@@ -635,6 +702,56 @@ class FairPlayScreen extends StatelessWidget {
                 'Баланс: я $mineCount · ${controller.partnerLabel} $partnerCount · свободно $free',
             accent: Theme.of(context).colorScheme.primary,
             child: _muted(context, fairPlaySourceNote),
+          ),
+          ToolSection(
+            title: 'Свои дела',
+            accent: AppColors.of(context).accentWarm,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final card in customCards)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _FairPlayTile(
+                          card: card,
+                          state: states[card.id] ?? const FairPlayState(),
+                          me: me,
+                          partnerLabel: controller.partnerLabel,
+                        ),
+                      ),
+                      if (customById[card.id]!.authorId == me)
+                        IconButton(
+                          tooltip: 'Удалить',
+                          onPressed: () =>
+                              controller.deleteCustomItem(customById[card.id]!),
+                          icon: const Icon(Icons.delete_outline_rounded),
+                        ),
+                    ],
+                  ),
+                OutlinedButton.icon(
+                  key: const ValueKey('fairplay-add'),
+                  onPressed: () async {
+                    final r = await showAddItemDialog(
+                      context,
+                      title: 'Своё дело',
+                      label: 'Название, например «Выгул собаки»',
+                      extraLabel: 'Что входит',
+                    );
+                    if (r != null) {
+                      await controller.addCustomItem(
+                        CustomKinds.fairPlay,
+                        r.text,
+                        extra: r.extra,
+                        shared: true,
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text('Добавить своё дело'),
+                ),
+              ],
+            ),
           ),
           for (final suit in FairPlaySuit.values)
             ToolSection(
@@ -816,6 +933,77 @@ class _FairPlaySheetState extends State<_FairPlaySheet> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Own love-map fields (label + value), shared or private per item.
+class _CustomLoveMapSection extends StatelessWidget {
+  const _CustomLoveMapSection({required this.mine});
+
+  final bool mine;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = AppScope.of(context);
+    final all = controller.customItems(
+      CustomKinds.loveMap,
+      includePartner: true,
+    );
+    final items = [
+      for (final i in all)
+        if ((i.authorId == controller.toolAuthor) == mine) i,
+    ];
+    if (!mine && items.isEmpty) return const SizedBox.shrink();
+    return ToolSection(
+      title: mine ? 'Свои пункты' : 'Ещё о партнёре',
+      accent: AppColors.of(context).accentWarm,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final i in items)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(i.text),
+              subtitle: i.extra.isEmpty ? null : Text(i.extra),
+              leading: Icon(
+                i.isShared
+                    ? Icons.visibility_rounded
+                    : Icons.lock_outline_rounded,
+              ),
+              trailing: mine
+                  ? IconButton(
+                      tooltip: 'Удалить',
+                      onPressed: () => controller.deleteCustomItem(i),
+                      icon: const Icon(Icons.delete_outline_rounded),
+                    )
+                  : null,
+            ),
+          if (mine)
+            OutlinedButton.icon(
+              key: const ValueKey('lovemap-add'),
+              onPressed: () async {
+                final r = await showAddItemDialog(
+                  context,
+                  title: 'Свой пункт',
+                  label: 'Что, например «Любимый парфюм»',
+                  extraLabel: 'Значение',
+                  sharedDefault: true,
+                );
+                if (r != null) {
+                  await controller.addCustomItem(
+                    CustomKinds.loveMap,
+                    r.text,
+                    extra: r.extra,
+                    shared: r.shared,
+                  );
+                }
+              },
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Добавить свой пункт'),
+            ),
+        ],
       ),
     );
   }

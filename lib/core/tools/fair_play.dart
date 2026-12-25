@@ -215,9 +215,12 @@ class FairPlayState {
 String fairPlayEntryId(String cardId) => 'fairplay-$cardId';
 
 /// Count of held cards per owner; unassigned cards are under `null`.
-Map<String?, int> fairPlayBalance(Map<String, FairPlayState> states) {
+Map<String?, int> fairPlayBalance(
+  Map<String, FairPlayState> states, [
+  List<FairPlayCard> cards = fairPlayDeck,
+]) {
   final result = <String?, int>{};
-  for (final card in fairPlayDeck) {
+  for (final card in cards) {
     final owner = states[card.id]?.ownerId;
     result[owner] = (result[owner] ?? 0) + 1;
   }

@@ -45,6 +45,8 @@ void main() {
       expect(find.byKey(const ValueKey('tool-date-ideas')), findsOneWidget);
       await tester.tap(find.text('Сегодня'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const ValueKey('home-sos-button')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('home-sos-button')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));

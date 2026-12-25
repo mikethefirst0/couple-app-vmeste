@@ -7,6 +7,7 @@ import 'package:couple_app/features/love_maps/love_maps_screen.dart';
 import 'package:couple_app/features/onboarding/onboarding_screen.dart';
 import 'package:couple_app/features/pair_sync/pair_sync_screen.dart';
 import 'package:couple_app/shared/widgets/ring_timer.dart';
+import 'package:couple_app/features/home/ambient_header.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -130,14 +131,32 @@ void main() {
         final h = await _seededHarness(animationsEnabled: true);
         addTearDown(h.dispose);
 
-        await pumpCoupleApp(tester, h, size: const Size(390, 2200));
+        // The greeting header left Home; its ticker contract is checked on
+        // the widget itself inside the app-wide MotionLifecycle.
+        configureTestView(tester, size: const Size(390, 900));
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MotionLifecycle(
+              child: Scaffold(
+                body: AmbientHeader(
+                  key: const ValueKey('home-ambient-header'),
+                  timeOfDay: AmbientTimeOfDay.at(h.clock.current),
+                  batteryLevel: 0.6,
+                  title: 'Тест',
+                  subtitle: 'Тест',
+                  status: 'Тест',
+                ),
+              ),
+            ),
+          ),
+        );
         await tester.pump(const Duration(milliseconds: 120));
 
         expect(
           find.byKey(const ValueKey('home-ambient-header')),
           findsOneWidget,
         );
-        final homeContext = tester.element(find.byType(HomeScreen));
+        final homeContext = tester.element(find.byType(AmbientHeader));
         expect(Motion.isReduced(homeContext), isFalse);
         expect(tester.binding.transientCallbackCount, greaterThan(0));
 

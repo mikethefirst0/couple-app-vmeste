@@ -9,6 +9,7 @@ import '../../app/app_scope.dart';
 import '../../core/motion/motion.dart';
 import '../../core/sos/sos_models.dart';
 import '../../core/theme/app_tokens.dart';
+import '../../core/tools/repair_phrases.dart';
 import '../../shared/widgets/tool_tile.dart';
 import 'not_therapy_screen.dart';
 
@@ -274,6 +275,12 @@ class _SosScreenState extends State<SosScreen>
             children: [
               const ToolValueBanner(
                 'Остановить ссору, пока не сказано лишнее.',
+              ),
+              AffirmationCard(
+                phrase: repairPhraseFor(
+                  AppScope.of(context).now.minute,
+                  categoryId: 'calm',
+                ),
               ),
               if (session == null)
                 _finishedByUser || controller.sosSessions.isNotEmpty

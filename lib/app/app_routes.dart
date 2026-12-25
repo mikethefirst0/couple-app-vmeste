@@ -17,6 +17,7 @@ abstract final class AppRoutes {
   static const String toolNvcVocab = '/tools/nvc-vocab';
   static const String toolFairPlay = '/tools/fair-play';
   static const String toolAdult = '/tools/adult';
+  static const String toolRepair = '/tools/repair';
 
   /// Routes reachable from notification deep links
   /// (`coupleapp://open/<route>`), see BLUEPRINT_WAVE2 section 8.
@@ -31,6 +32,7 @@ abstract final class AppRoutes {
     'love-maps': loveMaps,
     'sync': sync,
     'tools': tools,
+    'repair': toolRepair,
   };
 
   /// Resolves a notification payload to a registered route; unknown or

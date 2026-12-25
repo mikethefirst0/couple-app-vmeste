@@ -7,6 +7,32 @@ import 'partner_profile.dart';
 
 /// Tool helpers on top of [AppController]; all writes go through the single
 /// sync repository and refresh listeners.
+/// A user-added item (own Fair Play card, own feeling word, own love-map
+/// field, own repair phrase).
+class CustomItem {
+  const CustomItem({
+    required this.id,
+    required this.authorId,
+    required this.text,
+    this.extra = '',
+    this.isShared = false,
+  });
+
+  final String id;
+  final String authorId;
+  final String text;
+  final String extra;
+  final bool isShared;
+}
+
+abstract final class CustomKinds {
+  static const fairPlay = 'fairplay';
+  static const feeling = 'nvc.feeling';
+  static const need = 'nvc.need';
+  static const loveMap = 'lovemap';
+  static const repair = 'repair';
+}
+
 extension ToolsController on AppController {
   bool _mine(String author) => author == toolAuthor;
 
@@ -121,6 +147,56 @@ extension ToolsController on AppController {
     arePayload(weekKey, a, r, e),
     isPrivate: true,
   );
+
+  // Custom items ----------------------------------------------------------
+  /// Own items of [kind]; with [includePartner] also partner's shared ones.
+  List<CustomItem> customItems(String kind, {bool includePartner = false}) {
+    final result = <CustomItem>[];
+    for (final r in toolRecords('custom.$kind')) {
+      final p = r.data['payload'];
+      if (p is! Map || p['text'] is! String) continue;
+      final mine = _mine(r.authorId);
+      if (!mine && !includePartner) continue;
+      result.add(
+        CustomItem(
+          id: r.id,
+          authorId: r.authorId,
+          text: p['text'] as String,
+          extra: p['extra'] is String ? p['extra'] as String : '',
+          isShared: !r.isPrivate,
+        ),
+      );
+    }
+    result.sort((a, b) => a.text.toLowerCase().compareTo(b.text.toLowerCase()));
+    return result;
+  }
+
+  Future<void> addCustomItem(
+    String kind,
+    String text, {
+    String extra = '',
+    bool shared = false,
+  }) async {
+    final clean = text.trim();
+    if (clean.isEmpty) return;
+    await _save(
+      'custom.$kind',
+      'custom-$kind-$toolAuthor-${now.microsecondsSinceEpoch}',
+      {'text': clean, if (extra.trim().isNotEmpty) 'extra': extra.trim()},
+      isPrivate: !shared,
+    );
+  }
+
+  Future<void> deleteCustomItem(CustomItem item) async {
+    if (!_mine(item.authorId)) return;
+    await dependencies.repository.softDelete(
+      entityType: SyncEntityTypes.toolEntry,
+      id: item.id,
+      authorId: toolAuthor,
+      at: now.toUtc(),
+    );
+    await refresh();
+  }
 
   // 18+ gate ---------------------------------------------------------------
   bool get adultConfirmed =>

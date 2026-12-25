@@ -5,6 +5,7 @@ import '../../app/app_scope.dart';
 import '../../core/motion/motion.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/tools/couple_methods.dart';
+import '../../core/tools/repair_phrases.dart';
 import '../../core/tools/tools_controller.dart';
 import '../../shared/widgets/tool_tile.dart';
 
@@ -14,6 +15,16 @@ Text _muted(BuildContext context, String text, {TextAlign? align}) => Text(
   style: Theme.of(context).textTheme.bodyMedium
       ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
 );
+
+const Map<String, String> _repairCategory = {
+  'eft-cycle': 'stop',
+  'eft-hold-me': 'feel',
+  'rob-acknowledge': 'sorry',
+  'rob-right-or-loved': 'yes',
+  'mv-pause': 'calm',
+  'mv-listen-or-fix': 'appreciate',
+  'passion-check': 'appreciate',
+};
 
 /// One-button tool: benefit on top, one big action, then guided steps.
 class CoupleToolScreen extends StatefulWidget {
@@ -166,6 +177,13 @@ class _CoupleToolScreenState extends State<CoupleToolScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
+          if (_repairCategory[tool.id] != null)
+            AffirmationCard(
+              phrase: repairPhraseFor(
+                AppScope.of(context).now.day + tool.id.length,
+                categoryId: _repairCategory[tool.id],
+              ),
+            ),
           AnimatedSwitcher(
             duration: Motion.effectiveDuration(
               context,

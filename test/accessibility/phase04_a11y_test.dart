@@ -306,7 +306,7 @@ void main() {
         reduceMotion: true,
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('home-ambient-header')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-ambient-header')), findsNothing);
       expect(Motion.isReduced(tester.element(find.byType(HomeScreen))), isTrue);
       await tester.pump(const Duration(seconds: 2));
       expect(tester.takeException(), isNull);

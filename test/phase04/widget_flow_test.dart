@@ -90,7 +90,7 @@ void main() {
       expect(h.controller.profile?.name, 'Аня');
       expect(h.controller.profile?.stage, RelationshipStage.married);
       expect(h.controller.profile?.disclaimerAccepted, isTrue);
-      expect(find.byKey(const ValueKey('home-ambient-header')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-ambient-header')), findsNothing);
       expect(find.text('Дерево тепла'), findsWidgets);
 
       await tester.pumpWidget(const SizedBox.shrink());
@@ -114,9 +114,9 @@ void main() {
     );
     await pumpCoupleApp(tester, h);
 
-    expect(find.text('Доброе утро'), findsOneWidget);
-    expect(find.text('Здравствуйте, Аня'), findsOneWidget);
-    expect(find.text('Вы рядом с Миша'), findsOneWidget);
+    // Greeting header removed: the thought of the day comes first.
+    expect(find.text('Доброе утро'), findsNothing);
+    expect(find.byKey(const ValueKey('home-affirmation')), findsOneWidget);
     expect(find.text('Тёплых шагов: 3'), findsOneWidget);
     expect(find.byKey(const ValueKey('own-battery-gauge')), findsOneWidget);
     expect(find.text('Спасибо за кофе'), findsOneWidget);

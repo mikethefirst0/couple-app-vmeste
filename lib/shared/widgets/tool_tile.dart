@@ -227,3 +227,137 @@ class ToolValueBanner extends StatelessWidget {
     );
   }
 }
+
+/// Result of [showAddItemDialog].
+class AddItemResult {
+  const AddItemResult(this.text, this.extra, this.shared);
+
+  final String text;
+  final String extra;
+  final bool shared;
+}
+
+/// Small dialog to add an own item; optional second field and share switch.
+Future<AddItemResult?> showAddItemDialog(
+  BuildContext context, {
+  required String title,
+  required String label,
+  String? extraLabel,
+  bool? sharedDefault,
+}) {
+  final text = TextEditingController();
+  final extra = TextEditingController();
+  var shared = sharedDefault ?? false;
+  return showDialog<AddItemResult>(
+    context: context,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setState) => AlertDialog(
+        title: Text(title),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                key: const ValueKey('add-item-text'),
+                controller: text,
+                autofocus: true,
+                maxLength: 200,
+                decoration: InputDecoration(labelText: label),
+              ),
+              if (extraLabel != null)
+                TextField(
+                  key: const ValueKey('add-item-extra'),
+                  controller: extra,
+                  maxLength: 500,
+                  maxLines: 3,
+                  minLines: 1,
+                  decoration: InputDecoration(labelText: extraLabel),
+                ),
+              if (sharedDefault != null)
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Видно партнёру'),
+                  value: shared,
+                  onChanged: (v) => setState(() => shared = v),
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Отмена'),
+          ),
+          FilledButton(
+            key: const ValueKey('add-item-save'),
+            onPressed: () =>
+                Navigator.of(context)
+                    .pop(AddItemResult(text.text, extra.text, shared)),
+            child: const Text('Добавить'),
+          ),
+        ],
+      ),
+    ),
+  ).whenComplete(() {
+    text.dispose();
+    extra.dispose();
+  });
+}
+
+/// Warm one-line affirmation card (repair phrase).
+class AffirmationCard extends StatelessWidget {
+  const AffirmationCard({
+    super.key,
+    required this.phrase,
+    this.title = 'Фраза-мостик',
+  });
+
+  final String phrase;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      key: const ValueKey('affirmation-card'),
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [scheme.tertiaryContainer, scheme.primaryContainer],
+        ),
+        borderRadius: AppRadii.cardBorder,
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.format_quote_rounded,
+            color: scheme.onTertiaryContainer,
+            size: 32,
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: Theme.of(context).textTheme.labelLarge
+                      ?.copyWith(color: scheme.onTertiaryContainer),
+                ),
+                const SizedBox(height: AppSpacing.xxs),
+                Text(
+                  '«$phrase»',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: scheme.onTertiaryContainer,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

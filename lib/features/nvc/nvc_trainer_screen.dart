@@ -9,6 +9,9 @@ import '../../app/view_models.dart';
 import '../../core/motion/motion.dart';
 import '../../core/nvc/nvc_soft_check.dart';
 import '../../core/theme/app_tokens.dart';
+import '../../core/tools/tools_controller.dart';
+import '../../core/tools/repair_phrases.dart';
+import '../../core/tools/nvc_vocabulary.dart';
 import '../../shared/widgets/tool_tile.dart';
 import 'nvc_step_guides.dart';
 
@@ -323,6 +326,12 @@ class _NvcTrainerScreenState extends State<NvcTrainerScreen>
             children: [
               const ToolValueBanner(
                 'Сказать о трудном так, чтобы вас услышали.',
+              ),
+              AffirmationCard(
+                phrase: repairPhraseFor(
+                  AppScope.of(context).now.day,
+                  categoryId: 'feel',
+                ),
               ),
               Text(
                 'Четыре мягких шага, чтобы выразить мысль бережно. Это '
@@ -660,27 +669,37 @@ class _NvcTrainerScreenState extends State<NvcTrainerScreen>
                 ),
               ),
             ],
-            for (final group in guide.wordGroups) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(group.title, style: theme.textTheme.labelLarge),
-              Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xxs,
-                children: [
-                  for (final w in group.words)
-                    ActionChip(
-                      label: Text(w),
-                      onPressed: () => setState(() {
-                        textController.text = appendNvcWord(
-                          textController.text,
-                          w,
-                        );
-                        _step = i;
-                      }),
-                    ),
-                ],
-              ),
-            ],
+            for (final group in [
+              ...guide.wordGroups,
+              if (i == 1 || i == 2)
+                VocabularyGroup(i == 1 ? 'Мои чувства' : 'Мои потребности', [
+                  for (final item in AppScope.of(context).customItems(
+                    i == 1 ? CustomKinds.feeling : CustomKinds.need,
+                  ))
+                    item.text,
+                ]),
+            ])
+              if (group.words.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(group.title, style: theme.textTheme.labelLarge),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xxs,
+                  children: [
+                    for (final w in group.words)
+                      ActionChip(
+                        label: Text(w),
+                        onPressed: () => setState(() {
+                          textController.text = appendNvcWord(
+                            textController.text,
+                            w,
+                          );
+                          _step = i;
+                        }),
+                      ),
+                  ],
+                ),
+              ],
           ],
         ),
       ),

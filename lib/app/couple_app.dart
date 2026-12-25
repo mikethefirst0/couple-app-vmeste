@@ -19,6 +19,7 @@ import 'app_dependencies.dart';
 import 'app_routes.dart';
 import '../features/love_maps/love_map_tab.dart';
 import '../features/tools/methods_screen.dart';
+import '../features/tools/repair_screen.dart';
 import '../features/tools/tools_screens.dart';
 import 'app_scope.dart';
 
@@ -128,6 +129,7 @@ class _CoupleAppState extends State<CoupleApp> {
               AppRoutes.toolNvcVocab: (_) => const NvcVocabularyScreen(),
               AppRoutes.toolFairPlay: (_) => const FairPlayScreen(),
               AppRoutes.toolAdult: (_) => const AdultToolsScreen(),
+              AppRoutes.toolRepair: (_) => const RepairPhrasesScreen(),
             },
           );
         },

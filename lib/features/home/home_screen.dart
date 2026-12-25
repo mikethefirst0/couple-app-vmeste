@@ -4,12 +4,13 @@ import '../../app/app_routes.dart';
 import '../../app/app_scope.dart';
 import '../../core/motion/motion.dart';
 import '../../core/theme/app_tokens.dart';
+import '../../core/tools/repair_phrases.dart';
+import '../../shared/widgets/tool_tile.dart';
 import 'thought_of_day_card.dart';
 import '../../shared/utils/formatters.dart';
 import '../../shared/widgets/battery_gauge.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/growth_tree.dart';
-import 'ambient_header.dart';
 
 /// Main "Сегодня" screen: ambient header, warmth tree, battery of the day,
 /// quick gratitude input, nearest important date and reminders.
@@ -114,7 +115,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final theme = Theme.of(context);
     final colors = AppColors.of(context);
     final nowLocal = controller.now.toLocal();
-    final timeOfDay = AmbientTimeOfDay.at(nowLocal);
     final ownFraction = (_batteryDraft ?? controller.ownBatteryLevel / 100)
         .clamp(0.0, 1.0);
     final partnerBattery = controller.partnerLatestBattery;
@@ -132,28 +132,91 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
-    final name = controller.profile?.name.trim();
-    final headerTitle = (name == null || name.isEmpty)
-        ? 'Тёплое место для вас двоих'
-        : 'Здравствуйте, $name';
-    final headerSubtitle =
-        'Маленькие шаги навстречу друг другу важнее больших рывков.';
-    final partnerStatus = controller.isPaired
-        ? 'Вы рядом с ${controller.partnerLabel}'
-        : 'Ваше тёплое место';
-
     addBlock(
-      AmbientHeader(
-        key: const ValueKey('home-ambient-header'),
-        timeOfDay: timeOfDay,
-        batteryLevel: ownFraction,
-        title: headerTitle,
-        subtitle: headerSubtitle,
-        status: partnerStatus,
+      ThoughtOfDayCard(localDate: nowLocal, seed: controller.thoughtSeed),
+    );
+    children.add(const SizedBox(height: AppSpacing.md));
+
+    // Daily appreciation phrase as an affirmation, then quick gratitude.
+    addBlock(
+      AffirmationCard(
+        key: const ValueKey('home-affirmation'),
+        title: 'Скажите сегодня',
+        phrase: repairPhraseFor(nowLocal.day, categoryId: 'appreciate'),
+      ),
+    );
+    addBlock(
+      Card(
+        key: const ValueKey('home-gratitude-card'),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Быстрая благодарность',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: colors.onSurface,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              TextField(
+                key: const ValueKey('home-gratitude-field'),
+                controller: _gratitudeController,
+                focusNode: _gratitudeFocus,
+                maxLength: 280,
+                minLines: 1,
+                maxLines: 3,
+                textInputAction: TextInputAction.newline,
+                onChanged: (_) {
+                  if (_gratitudeError != null) {
+                    setState(() => _gratitudeError = null);
+                  }
+                },
+                decoration: InputDecoration(
+                  labelText: 'За что вы благодарны?',
+                  hintText: 'Например, за тёплое сообщение утром',
+                  errorText: _gratitudeError,
+                  filled: true,
+                  fillColor: colors.surfaceBase,
+                  border: OutlineInputBorder(borderRadius: AppRadii.cardBorder),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              SwitchListTile(
+                key: const ValueKey('home-gratitude-private'),
+                value: _privateGratitude,
+                onChanged: (value) {
+                  setState(() => _privateGratitude = value);
+                },
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  'Только для меня',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurface,
+                  ),
+                ),
+                subtitle: Text(
+                  'Приватная запись не попадёт в общий пакет синхронизации.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              FilledButton.icon(
+                key: const ValueKey('home-gratitude-submit'),
+                onPressed: _savingGratitude ? null : _submitGratitude,
+                icon: const Icon(Icons.favorite_rounded),
+                label: const Text('Сохранить благодарность'),
+              ),
+            ],
+          ),
+        ),
       ),
     );
     children.add(const SizedBox(height: AppSpacing.md));
-    entranceIndex++;
 
     addBlock(
       _SosPinnedButton(
@@ -221,11 +284,6 @@ class _HomeScreenState extends State<HomeScreen> {
       );
       children.add(const SizedBox(height: AppSpacing.md));
     }
-
-    addBlock(
-      ThoughtOfDayCard(localDate: nowLocal, seed: controller.thoughtSeed),
-    );
-    children.add(const SizedBox(height: AppSpacing.md));
 
     // "Вы сегодня" daily check-in summary, without numbers or comparisons.
     addBlock(
@@ -437,80 +495,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ],
-            ],
-          ),
-        ),
-      ),
-    );
-    children.add(const SizedBox(height: AppSpacing.md));
-
-    // Quick gratitude.
-    addBlock(
-      Card(
-        key: const ValueKey('home-gratitude-card'),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Быстрая благодарность',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  color: colors.onSurface,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              TextField(
-                key: const ValueKey('home-gratitude-field'),
-                controller: _gratitudeController,
-                focusNode: _gratitudeFocus,
-                maxLength: 280,
-                minLines: 1,
-                maxLines: 3,
-                textInputAction: TextInputAction.newline,
-                onChanged: (_) {
-                  if (_gratitudeError != null) {
-                    setState(() => _gratitudeError = null);
-                  }
-                },
-                decoration: InputDecoration(
-                  labelText: 'За что вы благодарны?',
-                  hintText: 'Например, за тёплое сообщение утром',
-                  errorText: _gratitudeError,
-                  filled: true,
-                  fillColor: colors.surfaceBase,
-                  border: OutlineInputBorder(borderRadius: AppRadii.cardBorder),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              SwitchListTile(
-                key: const ValueKey('home-gratitude-private'),
-                value: _privateGratitude,
-                onChanged: (value) {
-                  setState(() => _privateGratitude = value);
-                },
-                contentPadding: EdgeInsets.zero,
-                title: Text(
-                  'Только для меня',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colors.onSurface,
-                  ),
-                ),
-                subtitle: Text(
-                  'Приватная запись не попадёт в общий пакет синхронизации.',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              FilledButton.icon(
-                key: const ValueKey('home-gratitude-submit'),
-                onPressed: _savingGratitude ? null : _submitGratitude,
-                icon: const Icon(Icons.favorite_rounded),
-                label: const Text('Сохранить благодарность'),
-              ),
             ],
           ),
         ),
