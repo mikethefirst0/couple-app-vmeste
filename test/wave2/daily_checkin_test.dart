@@ -381,7 +381,15 @@ void main() {
               .value,
           isTrue,
         );
+        await tester.ensureVisible(
+          find.byIcon(Icons.sentiment_very_satisfied_rounded),
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.byIcon(Icons.sentiment_very_satisfied_rounded));
+        await tester.pumpAndSettle();
+        ScaffoldMessenger.of(
+          tester.element(find.byKey(const ValueKey('check-in-save-button'))),
+        ).removeCurrentSnackBar();
         await tester.pumpAndSettle();
         await tester.ensureVisible(
           find.byKey(const ValueKey('check-in-save-button')),

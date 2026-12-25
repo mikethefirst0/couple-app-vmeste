@@ -7,6 +7,7 @@ import '../../app/app_routes.dart';
 import '../../app/app_scope.dart';
 import '../../core/motion/motion.dart';
 import '../../core/theme/app_tokens.dart';
+import '../../shared/widgets/tool_tile.dart';
 
 /// Daily couple check-in (BLUEPRINT_WAVE2 section 3).
 ///
@@ -197,6 +198,7 @@ class _CheckInScreenState extends State<CheckInScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const ToolValueBanner('За минуту партнёр знает, как вы сегодня.'),
               Text(
                 'Три мягких шага, чтобы услышать себя. Пропуск дня — не ошибка, '
                 'а просто день.',

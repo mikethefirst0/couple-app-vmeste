@@ -34,11 +34,17 @@ void main() {
       await pumpCoupleApp(tester, h);
       expect(find.byType(NavigationDestination), findsNWidgets(4));
       expect(find.byKey(const ValueKey('home-quick-checkin')), findsOneWidget);
-      expect(find.byKey(const ValueKey('home-quick-nvc')), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey('home-quick-date-idea')),
-        findsOneWidget,
+      await tester.tap(find.text('Инструменты'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('tool-nvc-trainer')), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('tool-date-ideas')),
+        200,
+        scrollable: find.byType(Scrollable).first,
       );
+      expect(find.byKey(const ValueKey('tool-date-ideas')), findsOneWidget);
+      await tester.tap(find.text('Сегодня'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('home-sos-button')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));

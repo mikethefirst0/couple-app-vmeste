@@ -112,8 +112,8 @@ class _CoupleAppState extends State<CoupleApp> {
             routes: {
               AppRoutes.onboarding: (_) => const OnboardingScreen(),
               AppRoutes.home: (_) => const AppShell(initialIndex: 0),
-              AppRoutes.loveMaps: (_) => const AppShell(initialIndex: 1),
-              AppRoutes.dates: (_) => const AppShell(initialIndex: 2),
+              AppRoutes.loveMaps: (_) => const AppShell(initialIndex: 2),
+              AppRoutes.dates: (_) => const ImportantDatesPage(),
               AppRoutes.sync: (_) => const AppShell(initialIndex: 3),
               AppRoutes.gratitudes: (_) => const GratitudeJournalScreen(),
               AppRoutes.checkIn: (_) => const CheckInScreen(),
@@ -122,7 +122,7 @@ class _CoupleAppState extends State<CoupleApp> {
               AppRoutes.dateIdeas: (_) => const DateIdeasScreen(),
               AppRoutes.sosStart: (_) => const SosScreen(autoStart: true),
               AppRoutes.notTherapy: (_) => const NotTherapyScreen(),
-              AppRoutes.tools: (_) => const ToolsHubScreen(),
+              AppRoutes.tools: (_) => const AppShell(initialIndex: 1),
               AppRoutes.toolProfile: (_) => const PartnerProfileScreen(),
               AppRoutes.toolLoveLanguages: (_) => const LoveLanguagesScreen(),
               AppRoutes.toolNvcVocab: (_) => const NvcVocabularyScreen(),
@@ -136,7 +136,7 @@ class _CoupleAppState extends State<CoupleApp> {
   }
 }
 
-/// Four-tab Wave 1 shell: Сегодня, Карта, Даты, Пара.
+/// Four-tab shell: Сегодня, Инструменты, Карта, Пара.
 class AppShell extends StatefulWidget {
   const AppShell({super.key, this.initialIndex = 0});
 
@@ -164,9 +164,9 @@ class _AppShellState extends State<AppShell> {
   Widget _screen() {
     switch (_index) {
       case 1:
-        return const LoveMapTab();
+        return const ToolsHubScreen();
       case 2:
-        return const ImportantDatesScreen();
+        return const LoveMapTab();
       case 3:
         return const PairSyncScreen();
       default:
@@ -200,14 +200,14 @@ class _AppShellState extends State<AppShell> {
               label: 'Сегодня',
             ),
             NavigationDestination(
+              icon: Icon(Icons.auto_awesome_outlined),
+              selectedIcon: Icon(Icons.auto_awesome_rounded),
+              label: 'Инструменты',
+            ),
+            NavigationDestination(
               icon: Icon(Icons.explore_outlined),
               selectedIcon: Icon(Icons.explore_rounded),
               label: 'Карта',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.event_outlined),
-              selectedIcon: Icon(Icons.event_rounded),
-              label: 'Даты',
             ),
             NavigationDestination(
               icon: Icon(Icons.favorite_outline_rounded),
@@ -217,6 +217,19 @@ class _AppShellState extends State<AppShell> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// «Важные даты» as a pushed tool page.
+class ImportantDatesPage extends StatelessWidget {
+  const ImportantDatesPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Важные даты')),
+      body: const ImportantDatesScreen(),
     );
   }
 }

@@ -8,6 +8,7 @@ import '../../app/view_models.dart';
 import '../../core/dates/date_ideas.dart';
 import '../../core/motion/motion.dart';
 import '../../core/theme/app_tokens.dart';
+import '../../shared/widgets/tool_tile.dart';
 import '../../shared/widgets/swipe_deck.dart';
 
 /// Date generator with private swipes and HMAC matching
@@ -142,6 +143,9 @@ class _DateIdeasScreenState extends State<DateIdeasScreen> {
                 AppSpacing.xl,
               ),
               children: [
+                const ToolValueBanner(
+                  'Свайпайте — совпадения покажут свидание, которого хотят оба.',
+                ),
                 SegmentedButton<bool>(
                   key: const ValueKey('date-ideas-mode'),
                   segments: [

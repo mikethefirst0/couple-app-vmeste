@@ -7,6 +7,7 @@ import '../../core/dates/date_math.dart';
 import '../../core/motion/motion.dart';
 import '../../core/reminders/local_reminder_scheduler.dart';
 import '../../core/theme/app_tokens.dart';
+import '../../shared/widgets/tool_tile.dart';
 import '../../shared/utils/formatters.dart';
 import '../../shared/widgets/empty_state.dart';
 
@@ -97,6 +98,7 @@ class _ImportantDatesScreenState extends State<ImportantDatesScreen> {
           AppSpacing.xl,
         ),
         children: [
+          const ToolValueBanner('Ни одной забытой годовщины и дня рождения.'),
           Text(
             'Важные даты',
             style: theme.textTheme.headlineMedium?.copyWith(

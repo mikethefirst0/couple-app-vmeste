@@ -8,7 +8,6 @@ import 'thought_of_day_card.dart';
 import '../../shared/utils/formatters.dart';
 import '../../shared/widgets/battery_gauge.dart';
 import '../../shared/widgets/empty_state.dart';
-import '../../shared/widgets/gradient_card.dart';
 import '../../shared/widgets/growth_tree.dart';
 import 'ambient_header.dart';
 
@@ -95,10 +94,6 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.of(context).pushNamed(AppRoutes.gratitudes);
   }
 
-  void _openDates() {
-    Navigator.of(context).pushNamed(AppRoutes.dates);
-  }
-
   void _openCheckIn() {
     Navigator.of(context).pushNamed(AppRoutes.checkIn);
   }
@@ -107,14 +102,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final active = AppScope.read(context).isSosActive;
     Navigator.of(context)
         .pushNamed(active ? AppRoutes.sos : AppRoutes.sosStart);
-  }
-
-  void _openNvc() {
-    Navigator.of(context).pushNamed(AppRoutes.nvcTrainer);
-  }
-
-  void _openDateIdeas() {
-    Navigator.of(context).pushNamed(AppRoutes.dateIdeas);
   }
 
   void _focusGratitude() {
@@ -131,7 +118,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final ownFraction = (_batteryDraft ?? controller.ownBatteryLevel / 100)
         .clamp(0.0, 1.0);
     final partnerBattery = controller.partnerLatestBattery;
-    final nearest = controller.nearestImportantDate;
     final gratitudes = controller.gratitudes;
     final dueReminders = controller.dueReminders;
     final ownCheckIn = controller.ownCheckInToday;
@@ -178,11 +164,9 @@ class _HomeScreenState extends State<HomeScreen> {
     );
     children.add(const SizedBox(height: AppSpacing.sm));
     addBlock(
-      _QuickActionsRow(
+      _DailyCheckInButton(
         key: const ValueKey('home-quick-actions'),
         onCheckIn: _openCheckIn,
-        onNvc: _openNvc,
-        onDateIdea: _openDateIdeas,
       ),
     );
     children.add(const SizedBox(height: AppSpacing.md));
@@ -637,91 +621,6 @@ class _HomeScreenState extends State<HomeScreen> {
     children.add(const SizedBox(height: AppSpacing.md));
 
     // Nearest important date.
-    if (nearest != null) {
-      final date = nearest.date;
-      addBlock(
-        GradientCard(
-          key: const ValueKey('home-nearest-date'),
-          gradient: AppGradients.reward,
-          onTap: _openDates,
-          semanticLabel:
-              'Ближайшая важная дата: ${date.title}, '
-              '${formatCountdownDays(nearest.daysUntil)}',
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Icon(Icons.event_rounded, color: Colors.white),
-                  const SizedBox(width: AppSpacing.xs),
-                  Expanded(
-                    child: Text(
-                      'Ближайшая дата',
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                date.title,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xxs),
-              Text(
-                '${formatCalendarDate(date.dateUtc)} · '
-                '${formatCountdownDays(nearest.daysUntil)}',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: Colors.white,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    } else {
-      addBlock(
-        Card(
-          key: const ValueKey('home-no-date'),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'Важные даты',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: colors.onSurface,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(
-                  'Добавьте день рождения, годовщину или другую важную дату — '
-                  'приложение напомнит о ней заранее.',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                OutlinedButton.icon(
-                  key: const ValueKey('home-add-date'),
-                  onPressed: _openDates,
-                  icon: const Icon(Icons.event_available_rounded),
-                  label: const Text('Добавить дату'),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
 
     children.add(const SizedBox(height: AppSpacing.xl));
 
@@ -969,49 +868,18 @@ class _SosPinnedButton extends StatelessWidget {
 }
 
 /// Quick actions row (BLUEPRINT_WAVE2 section 8).
-class _QuickActionsRow extends StatelessWidget {
-  const _QuickActionsRow({
-    super.key,
-    required this.onCheckIn,
-    required this.onNvc,
-    required this.onDateIdea,
-  });
+class _DailyCheckInButton extends StatelessWidget {
+  const _DailyCheckInButton({super.key, required this.onCheckIn});
 
   final VoidCallback onCheckIn;
-  final VoidCallback onNvc;
-  final VoidCallback onDateIdea;
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: AppSpacing.xs,
-      runSpacing: AppSpacing.xs,
-      children: [
-        ActionChip(
-          key: const ValueKey('home-quick-checkin'),
-          avatar: const Icon(Icons.wb_twilight_rounded),
-          label: const Text('Чек-ин'),
-          onPressed: onCheckIn,
-        ),
-        ActionChip(
-          key: const ValueKey('home-quick-nvc'),
-          avatar: const Icon(Icons.record_voice_over_outlined),
-          label: const Text('ННО'),
-          onPressed: onNvc,
-        ),
-        ActionChip(
-          key: const ValueKey('home-quick-date-idea'),
-          avatar: const Icon(Icons.local_florist_outlined),
-          label: const Text('Идея свидания'),
-          onPressed: onDateIdea,
-        ),
-        ActionChip(
-          key: const ValueKey('home-quick-tools'),
-          avatar: const Icon(Icons.apps_rounded),
-          label: const Text('Все инструменты'),
-          onPressed: () => Navigator.of(context).pushNamed(AppRoutes.tools),
-        ),
-      ],
+    return FilledButton.tonalIcon(
+      key: const ValueKey('home-quick-checkin'),
+      onPressed: onCheckIn,
+      icon: const Icon(Icons.wb_twilight_rounded),
+      label: const Text('Чек-ин дня: как вы сегодня?'),
     );
   }
 }

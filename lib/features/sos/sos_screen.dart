@@ -9,6 +9,7 @@ import '../../app/app_scope.dart';
 import '../../core/motion/motion.dart';
 import '../../core/sos/sos_models.dart';
 import '../../core/theme/app_tokens.dart';
+import '../../shared/widgets/tool_tile.dart';
 import 'not_therapy_screen.dart';
 
 /// Readable foreground for a filled surface, chosen by WCAG contrast.
@@ -271,6 +272,9 @@ class _SosScreenState extends State<SosScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const ToolValueBanner(
+                'Остановить ссору, пока не сказано лишнее.',
+              ),
               if (session == null)
                 _finishedByUser || controller.sosSessions.isNotEmpty
                     ? _ReturnCard(onRestart: _start, onClose: _close)

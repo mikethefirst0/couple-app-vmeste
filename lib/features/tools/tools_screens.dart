@@ -70,10 +70,42 @@ class ToolsHubScreen extends StatelessWidget {
     };
     final children = <Widget>[
       header('Когда трудно'),
+      ToolTile(
+        key: const ValueKey('tool-sos'),
+        icon: Icons.pan_tool_rounded,
+        title: 'SOS-пауза',
+        subtitle: 'Остановить ссору, пока не сказано лишнее',
+        accent: scheme.error,
+        onTap: () => go(AppRoutes.sosStart),
+      ),
+      ToolTile(
+        key: const ValueKey('tool-nvc-trainer'),
+        icon: Icons.record_voice_over_rounded,
+        title: 'Тренажёр ННО',
+        subtitle: 'Сказать о трудном так, чтобы вас услышали',
+        accent: scheme.primary,
+        onTap: () => go(AppRoutes.nvcTrainer),
+      ),
       for (final (i, t)
           in daily.where((t) => conflictIds.contains(t.id)).indexed)
         toolTile(t, i),
       header('Чтобы стать ближе'),
+      ToolTile(
+        key: const ValueKey('tool-date-ideas'),
+        icon: Icons.local_florist_rounded,
+        title: 'Идеи свиданий',
+        subtitle: 'Свайпайте — совпадение покажет свидание мечты обоих',
+        accent: c.accentWarm,
+        onTap: () => go(AppRoutes.dateIdeas),
+      ),
+      ToolTile(
+        key: const ValueKey('tool-dates'),
+        icon: Icons.event_rounded,
+        title: 'Важные даты',
+        subtitle: 'Ни одной забытой годовщины и дня рождения',
+        accent: c.accentCalm,
+        onTap: () => go(AppRoutes.dates),
+      ),
       for (final (i, t)
           in daily.where((t) => !conflictIds.contains(t.id)).indexed)
         toolTile(t, i + 1),
@@ -113,7 +145,10 @@ class ToolsHubScreen extends StatelessWidget {
       ),
     ];
     return Scaffold(
-      appBar: AppBar(title: const Text('Инструменты')),
+      appBar: AppBar(
+        title: const Text('Инструменты'),
+        automaticallyImplyLeading: Navigator.of(context).canPop(),
+      ),
       body: ListView.separated(
         padding: _pagePadding,
         itemCount: children.length,
@@ -189,6 +224,9 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> {
       key: const ValueKey('love-card-list'),
       padding: _pagePadding,
       children: [
+        const ToolValueBanner(
+          'Адреса, цветы, вкусы — сюрприз попадает точно в цель.',
+        ),
         SegmentedButton<int>(
           segments: [
             ButtonSegment(value: 0, label: Text(controller.partnerLabel)),
@@ -349,46 +387,51 @@ class _LoveLanguagesScreenState extends State<LoveLanguagesScreen> {
       appBar: AppBar(title: const Text('Языки любви')),
       body: ListView(
         padding: _pagePadding,
-        children: _quiz
-            ? _quizView(context)
-            : [
-                if (partner.isNotEmpty)
+        children: [
+          const ToolValueBanner(
+            'Знаки внимания, которые она ценит больше всего.',
+          ),
+          ...(_quiz
+              ? _quizView(context)
+              : [
+                  if (partner.isNotEmpty)
+                    ToolSection(
+                      title: 'Что ценит ${controller.partnerLabel}',
+                      accent: c.accentWarm,
+                      child: _ranking(context, partner, ideas: true),
+                    ),
                   ToolSection(
-                    title: 'Что ценит ${controller.partnerLabel}',
-                    accent: c.accentWarm,
-                    child: _ranking(context, partner, ideas: true),
+                    title: 'Мой результат',
+                    accent: c.accentCalm,
+                    child: mine.isEmpty
+                        ? _muted(
+                            context,
+                            'Тест из 10 пар утверждений, около двух минут.',
+                          )
+                        : _ranking(context, mine),
                   ),
-                ToolSection(
-                  title: 'Мой результат',
-                  accent: c.accentCalm,
-                  child: mine.isEmpty
-                      ? _muted(
-                          context,
-                          'Тест из 10 пар утверждений, около двух минут.',
-                        )
-                      : _ranking(context, mine),
-                ),
-                FilledButton.icon(
-                  key: const ValueKey('love-start'),
-                  onPressed: () => setState(() {
-                    _answers.clear();
-                    _quiz = true;
-                  }),
-                  icon: const Icon(Icons.quiz_rounded),
-                  label: Text(mine.isEmpty ? 'Пройти тест' : 'Пройти заново'),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                ToolSection(
-                  title: 'Что говорит наука',
-                  child: _muted(
-                    context,
-                    'Обзор Impett, Park и Muise (2024) не нашёл подтверждения, что у '
-                    'человека один «главный» язык или что совпадение языков делает пару '
-                    'счастливее. Полезнее «сбалансированное питание»: проявлять все пять '
-                    'способов, чуть чаще — любимые партнёром.',
+                  FilledButton.icon(
+                    key: const ValueKey('love-start'),
+                    onPressed: () => setState(() {
+                      _answers.clear();
+                      _quiz = true;
+                    }),
+                    icon: const Icon(Icons.quiz_rounded),
+                    label: Text(mine.isEmpty ? 'Пройти тест' : 'Пройти заново'),
                   ),
-                ),
-              ],
+                  const SizedBox(height: AppSpacing.md),
+                  ToolSection(
+                    title: 'Что говорит наука',
+                    child: _muted(
+                      context,
+                      'Обзор Impett, Park и Muise (2024) не нашёл подтверждения, что у '
+                      'человека один «главный» язык или что совпадение языков делает пару '
+                      'счастливее. Полезнее «сбалансированное питание»: проявлять все пять '
+                      'способов, чуть чаще — любимые партнёром.',
+                    ),
+                  ),
+                ]),
+        ],
       ),
     );
   }
@@ -520,6 +563,9 @@ class NvcVocabularyScreen extends StatelessWidget {
             ListView(
               padding: _pagePadding,
               children: [
+                const ToolValueBanner(
+                  'Точное слово для чувства — и вас понимают с первого раза.',
+                ),
                 groups(
                   'Когда потребности удовлетворены',
                   feelingsMet,
@@ -577,10 +623,13 @@ class FairPlayScreen extends StatelessWidget {
     final free = balance[null] ?? 0;
     final partnerCount = fairPlayDeck.length - mineCount - free;
     return Scaffold(
-      appBar: AppBar(title: const Text('Fair Play')),
+      appBar: AppBar(title: const Text('Честный быт')),
       body: ListView(
         padding: _pagePadding,
         children: [
+          const ToolValueBanner(
+            'У каждого дела один хозяин — меньше упрёков «опять я».',
+          ),
           ToolSection(
             title:
                 'Баланс: я $mineCount · ${controller.partnerLabel} $partnerCount · свободно $free',

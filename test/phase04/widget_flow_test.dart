@@ -97,7 +97,7 @@ void main() {
     },
   );
 
-  testWidgets('home shows warmth, battery, quick gratitude and nearest date', (
+  testWidgets('home shows only daily items: warmth, battery, gratitude', (
     tester,
   ) async {
     final h = await createHarness(pairingSecret: testPairingSecret());
@@ -120,8 +120,8 @@ void main() {
     expect(find.text('Тёплых шагов: 3'), findsOneWidget);
     expect(find.byKey(const ValueKey('own-battery-gauge')), findsOneWidget);
     expect(find.text('Спасибо за кофе'), findsOneWidget);
-    expect(find.text('Годовщина'), findsOneWidget);
-    expect(find.textContaining('Через 2 дня'), findsWidgets);
+    // Dates moved to the «Инструменты» tab; Home keeps daily actions only.
+    expect(find.text('Годовщина'), findsNothing);
 
     h.clock.current = h.clock.current.add(const Duration(minutes: 5));
     await tester.ensureVisible(

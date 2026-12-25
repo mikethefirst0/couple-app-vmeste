@@ -9,6 +9,7 @@ import '../../app/view_models.dart';
 import '../../core/motion/motion.dart';
 import '../../core/nvc/nvc_soft_check.dart';
 import '../../core/theme/app_tokens.dart';
+import '../../shared/widgets/tool_tile.dart';
 import 'nvc_step_guides.dart';
 
 class _NvcStepDefinition {
@@ -320,6 +321,9 @@ class _NvcTrainerScreenState extends State<NvcTrainerScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const ToolValueBanner(
+                'Сказать о трудном так, чтобы вас услышали.',
+              ),
               Text(
                 'Четыре мягких шага, чтобы выразить мысль бережно. Это '
                 'тренировка навыка, а не экзамен — можно вернуться и изменить '

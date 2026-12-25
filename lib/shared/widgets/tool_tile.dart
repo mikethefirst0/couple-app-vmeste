@@ -188,3 +188,42 @@ class ToolSection extends StatelessWidget {
     );
   }
 }
+
+/// One short line on top of a tool: what practical value it gives.
+class ToolValueBanner extends StatelessWidget {
+  const ToolValueBanner(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      key: const ValueKey('tool-value-banner'),
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer,
+        borderRadius: AppRadii.buttonBorder,
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.bolt_rounded, color: scheme.onPrimaryContainer, size: 20),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: Text(
+              text,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: scheme.onPrimaryContainer,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

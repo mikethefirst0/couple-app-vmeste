@@ -6,6 +6,7 @@ import '../../app/app_scope.dart';
 import '../../app/view_models.dart';
 import '../../core/motion/motion.dart';
 import '../../core/theme/app_tokens.dart';
+import '../../shared/widgets/tool_tile.dart';
 import '../../shared/utils/formatters.dart';
 import '../../shared/widgets/empty_state.dart';
 
@@ -108,6 +109,9 @@ class _GratitudeJournalScreenState extends State<GratitudeJournalScreen> {
             AppSpacing.xl,
           ),
           children: [
+            const ToolValueBanner(
+              'Благодарность каждый день укрепляет тепло в паре.',
+            ),
             Wrap(
               spacing: AppSpacing.xs,
               runSpacing: AppSpacing.xs,
