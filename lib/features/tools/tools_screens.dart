@@ -74,6 +74,7 @@ class ToolsHubScreen extends StatelessWidget {
       'play-art-date',
       'play-new-place',
     };
+    const moneyIds = {'money-date', 'money-personal', 'money-values'};
     final children = <Widget>[
       header('Когда трудно'),
       ToolTile(
@@ -123,7 +124,10 @@ class ToolsHubScreen extends StatelessWidget {
       for (final (i, t)
           in daily
               .where(
-                (t) => !conflictIds.contains(t.id) && !playIds.contains(t.id),
+                (t) =>
+                    !conflictIds.contains(t.id) &&
+                    !playIds.contains(t.id) &&
+                    !moneyIds.contains(t.id),
               )
               .indexed)
         toolTile(t, i + 1),
@@ -138,6 +142,9 @@ class ToolsHubScreen extends StatelessWidget {
       header('Новое и игры'),
       for (final (i, t) in daily.where((t) => playIds.contains(t.id)).indexed)
         toolTile(t, i + 2),
+      header('Деньги вдвоём'),
+      for (final (i, t) in daily.where((t) => moneyIds.contains(t.id)).indexed)
+        toolTile(t, i + 3),
       header('Слова и быт'),
       ToolTile(
         key: const ValueKey('tool-nvc-vocab'),

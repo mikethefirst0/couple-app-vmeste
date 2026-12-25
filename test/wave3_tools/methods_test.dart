@@ -129,6 +129,27 @@ void main() {
     await h.dispose();
   });
 
+  test('money tools exist, are not adult and cite Dew 2012', () {
+    for (final id in ['money-date', 'money-personal', 'money-values']) {
+      final t = coupleToolById(id)!;
+      expect(t.adult, isFalse);
+      expect(t.source.url, 'https://doi.org/10.1111/j.1741-3729.2012.00715.x');
+    }
+  });
+
+  testWidgets('hub shows money section and opens the tool', (tester) async {
+    final h = await createHarness(pairingSecret: testPairingSecret());
+    await pumpScreen(tester, h, const ToolsHubScreen());
+    final tile = find.byKey(const ValueKey('tool-money-date'));
+    await tester.scrollUntilVisible(tile, 200);
+    expect(tile, findsOneWidget);
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(find.text('Денежное свидание'), findsWidgets);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await h.dispose();
+  });
+
   testWidgets('18+ tools hidden until confirmed', (tester) async {
     final h = await createHarness(pairingSecret: testPairingSecret());
     await pumpScreen(tester, h, const AdultToolsScreen());
