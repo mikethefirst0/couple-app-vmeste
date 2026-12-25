@@ -302,6 +302,13 @@ class _SosScreenState extends State<SosScreen>
                   now: now,
                   clock: () => AppScope.read(context).now,
                 ),
+                const SizedBox(height: AppSpacing.md),
+                FilledButton.tonalIcon(
+                  key: const ValueKey('sos-stop'),
+                  onPressed: () => _finish(session),
+                  icon: const Icon(Icons.stop_circle_outlined),
+                  label: const Text('Остановить паузу'),
+                ),
                 const SizedBox(height: AppSpacing.lg),
                 _PrimaryCalmButton(
                   key: const ValueKey('sos-message-partner'),

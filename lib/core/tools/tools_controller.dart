@@ -31,6 +31,7 @@ abstract final class CustomKinds {
   static const need = 'nvc.need';
   static const loveMap = 'lovemap';
   static const repair = 'repair';
+  static const want = 'want';
 }
 
 extension ToolsController on AppController {
@@ -146,6 +147,32 @@ extension ToolsController on AppController {
     'are-$toolAuthor-$weekKey',
     arePayload(weekKey, a, r, e),
     isPrivate: true,
+  );
+
+  // Today wants --------------------------------------------------------------
+  static const todayWantsToolId = 'today.wants';
+
+  Set<String> todayWants({required bool mine}) {
+    final r = _latest(
+      todayWantsToolId,
+      (r) =>
+          _mine(r.authorId) == mine &&
+          r.data['payload'] is Map &&
+          (r.data['payload'] as Map)['day'] == todayKey,
+    );
+    final items = (r?.data['payload'] as Map?)?['items'];
+    return items is List
+        ? {
+            for (final i in items)
+              if (i is String) i,
+          }
+        : {};
+  }
+
+  Future<void> saveTodayWants(Set<String> items) => _save(
+    todayWantsToolId,
+    'wants-$toolAuthor-$todayKey',
+    {'day': todayKey, 'items': items.toList()..sort()},
   );
 
   // Custom items ----------------------------------------------------------

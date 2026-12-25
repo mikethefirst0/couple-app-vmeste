@@ -91,7 +91,8 @@ void main() {
       expect(h.controller.profile?.stage, RelationshipStage.married);
       expect(h.controller.profile?.disclaimerAccepted, isTrue);
       expect(find.byKey(const ValueKey('home-ambient-header')), findsNothing);
-      expect(find.text('Дерево тепла'), findsWidgets);
+      // Warmth tree moved to «Пара»; Home starts with daily needs.
+      expect(find.text('Чего я хочу сегодня'), findsWidgets);
 
       await tester.pumpWidget(const SizedBox.shrink());
     },
@@ -117,7 +118,9 @@ void main() {
     // Greeting header removed: the thought of the day comes first.
     expect(find.text('Доброе утро'), findsNothing);
     expect(find.byKey(const ValueKey('home-affirmation')), findsOneWidget);
-    expect(find.text('Тёплых шагов: 3'), findsOneWidget);
+    // Warmth tree moved to the «Пара» tab; Home shows today's wants.
+    expect(find.text('Тёплых шагов: 3'), findsNothing);
+    expect(find.byKey(const ValueKey('home-wants')), findsOneWidget);
     expect(find.byKey(const ValueKey('own-battery-gauge')), findsOneWidget);
     expect(find.text('Спасибо за кофе'), findsOneWidget);
     // Dates moved to the «Инструменты» tab; Home keeps daily actions only.

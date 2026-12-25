@@ -22,6 +22,7 @@ class _LoveMapTabState extends State<LoveMapTab> {
       bottom: false,
       child: Column(
         children: [
+          const _LoveMapIntro(),
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.md,
@@ -37,17 +38,33 @@ class _LoveMapTabState extends State<LoveMapTab> {
                   ButtonSegment(
                     value: 0,
                     icon: Icon(Icons.quiz_outlined),
-                    label: Text('Вопросы'),
+                    label: Text('Узнаём друг друга'),
                   ),
                   ButtonSegment(
                     value: 1,
                     icon: Icon(Icons.card_giftcard_rounded),
-                    label: Text('Карта любви'),
+                    label: Text('Что радует'),
                   ),
                 ],
                 selected: {_section},
                 onSelectionChanged: (s) => setState(() => _section = s.first),
               ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.xs,
+              AppSpacing.md,
+              0,
+            ),
+            child: Text(
+              _section == 0
+                  ? 'Вопросы-игра: отвечайте по очереди и открывайте новое о партнёре.'
+                  : 'Шпаргалка о партнёре: адреса, цветы, еда, подарки — под рукой, когда нужно порадовать.',
+              key: const ValueKey('love-map-section-hint'),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: AppColors.of(context).onSurfaceVariant),
             ),
           ),
           Expanded(
@@ -56,6 +73,61 @@ class _LoveMapTabState extends State<LoveMapTab> {
                 : const PartnerProfileScreen(embedded: true),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _LoveMapIntro extends StatelessWidget {
+  const _LoveMapIntro();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = AppColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        0,
+      ),
+      child: Card(
+        key: const ValueKey('love-map-intro'),
+        color: colors.surfaceTinted,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.map_rounded, color: colors.onSurface),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'Карта любви — как хорошо вы знаете друг друга',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: colors.onSurface,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xxs),
+                    Text(
+                      'Мечты, страхи, вкусы и мелочи партнёра. По Готтману, '
+                      'чем подробнее эта карта, тем легче пара переживает '
+                      'стресс и ссоры.',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -43,11 +43,15 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.byKey(const ValueKey('tool-date-ideas')), findsOneWidget);
-      await tester.tap(find.text('Сегодня'));
+      // SOS pause moved from Home to the Tools tab (user request).
+      expect(find.byKey(const ValueKey('home-sos-button')), findsNothing);
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('tool-sos')),
+        -200,
+        scrollable: find.byType(Scrollable).hitTestable().first,
+      );
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byKey(const ValueKey('home-sos-button')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('home-sos-button')));
+      await tester.tap(find.byKey(const ValueKey('tool-sos')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pump();

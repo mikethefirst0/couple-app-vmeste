@@ -7,10 +7,10 @@ import '../../core/theme/app_tokens.dart';
 import '../../core/tools/repair_phrases.dart';
 import '../../shared/widgets/tool_tile.dart';
 import 'thought_of_day_card.dart';
+import 'today_wants_card.dart';
 import '../../shared/utils/formatters.dart';
 import '../../shared/widgets/battery_gauge.dart';
 import '../../shared/widgets/empty_state.dart';
-import '../../shared/widgets/growth_tree.dart';
 
 /// Main "Сегодня" screen: ambient header, warmth tree, battery of the day,
 /// quick gratitude input, nearest important date and reminders.
@@ -24,7 +24,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _gratitudeController = TextEditingController();
   final FocusNode _gratitudeFocus = FocusNode();
-  bool _privateGratitude = false;
   bool _savingGratitude = false;
   double? _batteryDraft;
   String? _gratitudeError;
@@ -58,13 +57,11 @@ class _HomeScreenState extends State<HomeScreen> {
       _gratitudeError = null;
     });
     try {
-      await AppScope.of(context)
-          .addGratitude(text, isPrivate: _privateGratitude);
+      await AppScope.of(context).addGratitude(text, isPrivate: false);
       if (!mounted) return;
       _gratitudeController.clear();
       setState(() {
         _savingGratitude = false;
-        _privateGratitude = false;
       });
       _showMessage('Благодарность сохранена');
     } catch (error) {
@@ -97,12 +94,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _openCheckIn() {
     Navigator.of(context).pushNamed(AppRoutes.checkIn);
-  }
-
-  void _openSos() {
-    final active = AppScope.read(context).isSosActive;
-    Navigator.of(context)
-        .pushNamed(active ? AppRoutes.sos : AppRoutes.sosStart);
   }
 
   void _focusGratitude() {
@@ -183,27 +174,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   border: OutlineInputBorder(borderRadius: AppRadii.cardBorder),
                 ),
               ),
-              const SizedBox(height: AppSpacing.xs),
-              SwitchListTile(
-                key: const ValueKey('home-gratitude-private'),
-                value: _privateGratitude,
-                onChanged: (value) {
-                  setState(() => _privateGratitude = value);
-                },
-                contentPadding: EdgeInsets.zero,
-                title: Text(
-                  'Только для меня',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colors.onSurface,
-                  ),
-                ),
-                subtitle: Text(
-                  'Приватная запись не попадёт в общий пакет синхронизации.',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-              ),
               const SizedBox(height: AppSpacing.sm),
               FilledButton.icon(
                 key: const ValueKey('home-gratitude-submit'),
@@ -218,14 +188,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
     children.add(const SizedBox(height: AppSpacing.md));
 
-    addBlock(
-      _SosPinnedButton(
-        key: const ValueKey('home-sos-button'),
-        active: controller.isSosActive,
-        onPressed: _openSos,
-      ),
-    );
-    children.add(const SizedBox(height: AppSpacing.sm));
+    addBlock(const TodayWantsCard(key: ValueKey('home-wants')));
+    children.add(const SizedBox(height: AppSpacing.md));
     addBlock(
       _DailyCheckInButton(
         key: const ValueKey('home-quick-actions'),
@@ -371,62 +335,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   onPressed: _openCheckIn,
                   icon: const Icon(Icons.edit_rounded),
                   label: const Text('Изменить чек-ин'),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-    children.add(const SizedBox(height: AppSpacing.md));
-
-    // Warmth tree.
-    addBlock(
-      Card(
-        key: const ValueKey('home-warmth-card'),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Дерево тепла',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  color: colors.onSurface,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xxs),
-              Text(
-                'Оно растёт от тёплых моментов и никогда не увядает за пропуски.',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Center(
-                child: GrowthTreeView(
-                  stage: controller.growthStage,
-                  size: const Size(210, 210),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                'Тёплых шагов: ${controller.warmthPoints}',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-              if (controller.nextWarmthGoal != null) ...[
-                const SizedBox(height: AppSpacing.xxs),
-                Text(
-                  'До следующей стадии осталось '
-                  '${controller.nextWarmthGoal! - controller.warmthPoints}.',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
                 ),
               ],
             ],
@@ -776,82 +684,6 @@ class _SoftIndicator extends StatelessWidget {
   }
 }
 
-/// Pinned SOS entry: calm sage, contrast-safe, never alarm red.
-class _SosPinnedButton extends StatelessWidget {
-  const _SosPinnedButton({
-    super.key,
-    required this.active,
-    required this.onPressed,
-  });
-
-  final bool active;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    final background = colors.sosSurface;
-    final foreground = colors.onSurface;
-    return Semantics(
-      button: true,
-      label: active ? 'Пауза идёт — открыть' : 'Мне нужна пауза',
-      excludeSemantics: true,
-      child: Material(
-        color: background,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.card),
-          side: BorderSide(color: colors.sosAccent, width: 1.5),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadii.card),
-          onTap: onPressed,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 64),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm,
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.self_improvement_rounded,
-                    color: foreground,
-                    size: 32,
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          active ? 'Пауза идёт' : 'Мне нужна пауза',
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(
-                                color: foreground,
-                                fontWeight: FontWeight.w700,
-                              ),
-                        ),
-                        Text(
-                          '20 минут, чтобы успокоиться',
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: colors.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(Icons.chevron_right_rounded, color: foreground),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Quick actions row (BLUEPRINT_WAVE2 section 8).
 class _DailyCheckInButton extends StatelessWidget {
   const _DailyCheckInButton({super.key, required this.onCheckIn});
 

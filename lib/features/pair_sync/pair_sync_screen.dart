@@ -13,6 +13,7 @@ import '../../core/sync/sync_crypto.dart';
 import '../../core/sync/sync_models.dart';
 import '../../core/theme/app_tokens.dart';
 import '../pairing/pairing_qr_view.dart';
+import '../../shared/widgets/warmth_tree_card.dart';
 import '../pairing/pairing_scanner_view.dart';
 
 /// "Пара и синхронизация": consent-first QR/LDR pairing, encrypted export and
@@ -373,6 +374,8 @@ class _PairSyncScreenState extends State<PairSyncScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const WarmthTreeCard(key: ValueKey('pair-warmth-card')),
+            const SizedBox(height: AppSpacing.md),
             Text(
               'Пара и синхронизация',
               style: theme.textTheme.headlineMedium?.copyWith(
