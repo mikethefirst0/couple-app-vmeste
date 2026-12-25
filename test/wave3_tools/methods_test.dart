@@ -18,7 +18,18 @@ void main() {
       expect(t.source.url, startsWith('https://'));
     }
     final adult = coupleTools.where((t) => t.adult).map((t) => t.id);
-    expect(adult, containsAll(['rob-spoon-tune', 'rob-electric']));
+    expect(
+      adult,
+      containsAll([
+        'rob-spoon-tune',
+        'rob-electric',
+        'sex-gas-brake',
+        'sex-responsive',
+        'sex-sensate',
+        'sex-her-first',
+        'sex-yes-no-maybe',
+      ]),
+    );
     expect(
       coupleTools.where((t) => t.adult).every((t) => t.caution != null),
       isTrue,
