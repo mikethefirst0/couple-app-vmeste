@@ -1,28 +1,47 @@
-# Вместе — приложение для пары
+# Together / Вместе
 
-Офлайн-приложение для пары на Flutter (Android): ежедневные ритуалы, инструменты из доказательных методик (Готтман, ЭФТ, ННО), карта любви и синхронизация двух телефонов без собственного облака.
+[English](#english) · [Русский](#русский)
 
-## Возможности
+---
 
-- «Сегодня»: мысль дня, фраза на сегодня, быстрая благодарность, «Чего я хочу сегодня», чек-ин, батарейка дня.
-- «Инструменты»: SOS-пауза с таймером дыхания, тренажёр ненасильственного общения, генератор свиданий, важные даты, языки любви, «Честный быт», фразы примирения, 18+ раздел.
-- «Карта»: вопросы «Узнаём друг друга» и шпаргалка «Что радует».
-- «Пара»: дерево тепла, связывание, синхронизация, резервная копия.
+## English
 
-## Синхронизация и приватность
+**Together** is an app that helps a couple grow closer and take better care of their relationship, a little every day.
 
-Один канал обмена, детерминированное слияние (`id` + `updatedAtUtc` + tombstones), шифрование AES-256-GCM. Без ключа — ошибка, а не открытый текст. Личные записи в пакет пары не попадают.
+### What's inside
 
-## Сборка
+- **Today**: a thought of the day, a warm phrase to say, quick gratitude, "What I want today" (one tap, your partner sees it), and a mood check-in.
+- **Tools**: a calming pause for heated moments, a guide to talking about feelings and needs, date ideas, important dates, love languages, a fair split of chores, repair phrases.
+- **Love map**: playful questions to know each other better, plus a cheat sheet of what your partner loves (flowers, food, gifts).
+- **Couple**: a warmth tree that grows from your kind steps, and private syncing between your two phones.
 
-```powershell
-flutter pub get
-flutter test
-flutter build apk --release
-```
+Your data stays on your phones. Nothing goes to someone else's cloud.
 
-## Цитаты из Библии
+### Download
 
-Современный русский перевод Библии © Российское Библейское общество, 2011, 2014, 2015. РБО разрешает цитировать СРП до 500 стихов без письменного разрешения при соблюдении условий, опубликованных на [странице перевода](https://www.bible.com/versions/1999). В приложении 79 стихов.
+Grab the latest version from [Releases](https://github.com/mikethefirst0/couple-app-vmeste/releases): Android (`.apk`) and Windows (`.msi` installer or `.zip`).
 
-Приложение не заменяет психотерапию.
+---
+
+## Русский
+
+**Вместе** — приложение, которое помогает паре стать ближе и бережнее относиться друг к другу, понемногу каждый день.
+
+### Что внутри
+
+- **Сегодня**: мысль дня, тёплая фраза, быстрая благодарность, «Чего я хочу сегодня» (одно касание — и партнёр увидит) и отметка настроения.
+- **Инструменты**: пауза, когда спор накаляется, помощь в разговоре о чувствах и потребностях, идеи свиданий, важные даты, языки любви, честный быт, фразы примирения.
+- **Карта любви**: вопросы-игра, чтобы лучше узнать друг друга, и шпаргалка о том, что радует партнёра (цветы, еда, подарки).
+- **Пара**: дерево тепла, которое растёт от ваших добрых шагов, и закрытая синхронизация двух телефонов.
+
+Данные остаются на ваших телефонах и не уходят в чужое облако.
+
+### Скачать
+
+Последняя версия — в разделе [Releases](https://github.com/mikethefirst0/couple-app-vmeste/releases): Android (`.apk`) и Windows (установщик `.msi` или архив `.zip`).
+
+---
+
+Bible quotations / Цитаты из Библии: Современный русский перевод Библии © Российское Библейское общество, 2011, 2014, 2015 ([terms](https://www.bible.com/versions/1999)).
+
+This app is not therapy. / Приложение не заменяет психотерапию.

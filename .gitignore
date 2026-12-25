@@ -57,3 +57,6 @@ app.*.map.json
 android/key.properties
 build/
 .dart_tool/
+
+/dist/
+

@@ -27,7 +27,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1280, 720);
-  if (!window.Create(L"couple_app", origin, size)) {
+  if (!window.Create(L"Together \u00B7 \u0412\u043C\u0435\u0441\u0442\u0435", origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);

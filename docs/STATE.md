@@ -338,3 +338,10 @@
 - Визуал: крупный заголовок «Сегодня» с датой, пилюли-чипы, тема NavigationBar, обводка карточек.
 - Публичный репозиторий: github.com/mikethefirst0/couple-app-vmeste, релиз v1.0.0 (APK не загружен: 401 на uploads.github.com).
 
+
+## Wave 3.7 (2026-12-25)
+- Название: Together (values) / Вместе (values-ru), окно Windows, иконка .ico.
+- Визуал: градиент мысли дня, пружинные чипы с хаптикой, выделенный блок пожеланий партнёра.
+- Windows: flutter build windows, MSI (WiX 7, installer/Together.wxs, per-user), ZIP.
+- README и описание репозитория на EN/RU. Версия 1.1.0+2.
+

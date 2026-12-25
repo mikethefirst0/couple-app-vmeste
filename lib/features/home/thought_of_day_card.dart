@@ -70,57 +70,67 @@ class _ThoughtBody extends StatelessWidget {
     return Card(
       key: const ValueKey('home-thought-card'),
       color: colors.surfaceElevated,
-      child: Semantics(
-        container: true,
-        label: 'Мысль дня: ${thought.text} — ${thought.source}',
-        excludeSemantics: true,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    Icons.format_quote_rounded,
-                    color: colors.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Expanded(
-                    child: Text(
-                      'Мысль дня',
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: colors.onSurfaceVariant,
-                        fontWeight: FontWeight.w700,
+      clipBehavior: Clip.antiAlias,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [colors.surfaceElevated, colors.surfaceTinted],
+          ),
+        ),
+        child: Semantics(
+          container: true,
+          label: 'Мысль дня: ${thought.text} — ${thought.source}',
+          excludeSemantics: true,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.format_quote_rounded,
+                      color: colors.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Expanded(
+                      child: Text(
+                        'Мысль дня',
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: colors.onSurfaceVariant,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  thought.text,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: colors.onSurface,
+                    height: 1.35,
                   ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                thought.text,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: colors.onSurface,
-                  height: 1.35,
                 ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                thought.source,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  thought.source,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-              Text(
-                '© Российское Библейское общество',
-                key: const ValueKey('thought-copyright'),
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colors.onSurfaceVariant,
+                Text(
+                  '© Российское Библейское общество',
+                  key: const ValueKey('thought-copyright'),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

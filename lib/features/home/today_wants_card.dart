@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/motion/motion.dart';
 
 import '../../app/app_scope.dart';
 import '../../core/theme/app_tokens.dart';
@@ -83,11 +87,18 @@ class TodayWantsCard extends StatelessWidget {
               runSpacing: AppSpacing.xs,
               children: [
                 for (final o in options)
-                  FilterChip(
-                    key: ValueKey('want-$o'),
-                    label: Text(o),
-                    selected: mine.contains(o),
-                    onSelected: (_) => _toggle(context, o),
+                  Motion.scale(
+                    context: context,
+                    value: mine.contains(o) ? 1.05 : 1.0,
+                    child: FilterChip(
+                      key: ValueKey('want-$o'),
+                      label: Text(o),
+                      selected: mine.contains(o),
+                      onSelected: (_) {
+                        unawaited(MotionHaptics.selectionClick());
+                        _toggle(context, o);
+                      },
+                    ),
                   ),
                 ActionChip(
                   key: const ValueKey('want-add'),
@@ -99,19 +110,31 @@ class TodayWantsCard extends StatelessWidget {
             ),
             if (partner.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.md),
-              Text(
-                '${c.partnerLabel} хочет сегодня:',
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: colors.onSurface,
-                  fontWeight: FontWeight.w700,
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                decoration: BoxDecoration(
+                  color: colors.surfaceTinted,
+                  borderRadius: AppRadii.cardBorder,
                 ),
-              ),
-              const SizedBox(height: AppSpacing.xxs),
-              Text(
-                partner.join(' · '),
-                key: const ValueKey('wants-partner'),
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: colors.onSurface,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      '${c.partnerLabel} хочет сегодня:',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: colors.onSurface,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xxs),
+                    Text(
+                      partner.join(' · '),
+                      key: const ValueKey('wants-partner'),
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: colors.onSurface,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
