@@ -154,7 +154,7 @@ class ToolsHubScreen extends StatelessWidget {
     ];
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Инструменты'),
+        title: const Text('Практики'),
         automaticallyImplyLeading: Navigator.of(context).canPop(),
       ),
       body: ListView.separated(
@@ -268,31 +268,7 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> {
           ),
         )
       else
-        for (final group in ProfileGroup.values)
-          if (profileFields.any(
-            (f) => f.group == group && partner[f.key] != null,
-          ))
-            ToolSection(
-              title: group.label,
-              accent: c.accentWarm,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final f in profileFields)
-                    if (f.group == group && partner[f.key] != null)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _muted(context, f.label),
-                            SelectableText(partner[f.key]!),
-                          ],
-                        ),
-                      ),
-                ],
-              ),
-            ),
+        PartnerPreferenceBoard(partner: partner),
       const _CustomLoveMapSection(mine: false),
       ToolSection(
         title: 'Подсказки для доставки и сюрпризов',
@@ -1004,6 +980,266 @@ class _CustomLoveMapSection extends StatelessWidget {
               label: const Text('Добавить свой пункт'),
             ),
         ],
+      ),
+    );
+  }
+}
+
+IconData profileGroupIcon(ProfileGroup g) => switch (g) {
+  ProfileGroup.delivery => Icons.local_shipping_rounded,
+  ProfileGroup.food => Icons.restaurant_rounded,
+  ProfileGroup.flowers => Icons.local_florist_rounded,
+  ProfileGroup.books => Icons.menu_book_rounded,
+  ProfileGroup.music => Icons.music_note_rounded,
+  ProfileGroup.gifts => Icons.card_giftcard_rounded,
+  ProfileGroup.soul => Icons.spa_rounded,
+};
+
+const Map<String, IconData> _fieldIcons = {
+  'homeAddress': Icons.home_rounded,
+  'homeDeliveryNotes': Icons.door_front_door_rounded,
+  'workAddress': Icons.work_rounded,
+  'workHours': Icons.schedule_rounded,
+  'workDeliveryNotes': Icons.badge_rounded,
+  'favoriteFood': Icons.ramen_dining_rounded,
+  'cuisine': Icons.public_rounded,
+  'sweets': Icons.cake_rounded,
+  'drinks': Icons.local_cafe_rounded,
+  'allergies': Icons.health_and_safety_rounded,
+  'dislikedFood': Icons.no_food_rounded,
+  'favoriteFlowers': Icons.local_florist_rounded,
+  'dislikedFlowers': Icons.block_rounded,
+  'authors': Icons.person_rounded,
+  'genres': Icons.auto_stories_rounded,
+  'bookWishlist': Icons.bookmark_add_rounded,
+  'bands': Icons.headphones_rounded,
+  'musicGenres': Icons.queue_music_rounded,
+  'concerts': Icons.confirmation_number_rounded,
+  'giftWishlist': Icons.redeem_rounded,
+  'sizes': Icons.straighten_rounded,
+  'colors': Icons.palette_rounded,
+  'hobbies': Icons.sports_esports_rounded,
+  'dreamTrip': Icons.flight_takeoff_rounded,
+  'comfort': Icons.favorite_rounded,
+};
+
+const Set<String> _avoidFields = {
+  'allergies',
+  'dislikedFood',
+  'dislikedFlowers',
+};
+
+/// Visual board of the partner's shared preferences: icon tiles per group,
+/// "не дарить" items highlighted, and a filled-in progress summary.
+class PartnerPreferenceBoard extends StatelessWidget {
+  const PartnerPreferenceBoard({super.key, required this.partner});
+
+  final Map<String, String> partner;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final c = AppColors.of(context);
+    final filled = profileFields.where((f) => partner[f.key] != null).length;
+    final avoid = [
+      for (final f in profileFields)
+        if (_avoidFields.contains(f.key) && partner[f.key] != null) f,
+    ];
+    return Column(
+      key: const ValueKey('partner-preference-board'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Card(
+          color: c.surfaceTinted,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 56,
+                  height: 56,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      CircularProgressIndicator(
+                        value: profileFields.isEmpty
+                            ? 0
+                            : filled / profileFields.length,
+                        strokeWidth: 6,
+                        backgroundColor: c.surfaceBase,
+                        color: c.accentWarm,
+                      ),
+                      Text(
+                        '$filled',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: c.onSurface,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Text(
+                    'Вы знаете $filled из ${profileFields.length} '
+                    'предпочтений. Каждое — готовая идея для сюрприза.',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: c.onSurface,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (avoid.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Card(
+            key: const ValueKey('partner-avoid'),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.do_not_disturb_on_rounded, color: c.onSurface),
+                      const SizedBox(width: AppSpacing.xs),
+                      Expanded(
+                        child: Text(
+                          'Точно не дарить',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: c.onSurface,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  for (final f in avoid)
+                    Text(
+                      '${f.label}: ${partner[f.key]}',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: c.onSurface,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+        for (final group in ProfileGroup.values)
+          if (profileFields.any(
+            (f) =>
+                f.group == group &&
+                partner[f.key] != null &&
+                !_avoidFields.contains(f.key),
+          )) ...[
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 16,
+                  backgroundColor: c.surfaceTinted,
+                  child: Icon(
+                    profileGroupIcon(group),
+                    size: 18,
+                    color: c.onSurface,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    group.label,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: c.onSurface,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            LayoutBuilder(
+              builder: (context, box) {
+                final twoCols =
+                    box.maxWidth >= 360 &&
+                    MediaQuery.textScalerOf(context).scale(1) < 1.5;
+                final w = twoCols
+                    ? (box.maxWidth - AppSpacing.xs) / 2
+                    : box.maxWidth;
+                return Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: [
+                    for (final f in profileFields)
+                      if (f.group == group &&
+                          partner[f.key] != null &&
+                          !_avoidFields.contains(f.key))
+                        SizedBox(
+                          width: w,
+                          child: _PreferenceTile(
+                            icon: _fieldIcons[f.key] ?? profileGroupIcon(group),
+                            label: f.label,
+                            value: partner[f.key]!,
+                          ),
+                        ),
+                  ],
+                );
+              },
+            ),
+          ],
+        const SizedBox(height: AppSpacing.md),
+      ],
+    );
+  }
+}
+
+class _PreferenceTile extends StatelessWidget {
+  const _PreferenceTile({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final c = AppColors.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.xs),
+              decoration: BoxDecoration(
+                color: c.surfaceTinted,
+                borderRadius: AppRadii.cardBorder,
+              ),
+              child: Icon(icon, color: c.onSurface),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              label,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: c.onSurfaceVariant,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            SelectableText(
+              value,
+              style: theme.textTheme.bodyLarge?.copyWith(color: c.onSurface),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -15,7 +15,7 @@ void main() {
     await pumpCoupleApp(tester, h, size: const Size(390, 844));
 
     expect(find.byType(HomeScreen), findsOneWidget);
-    await tester.tap(find.text('Инструменты'));
+    await tester.tap(find.text('Практики'));
     await tester.pumpAndSettle();
     expect(find.byType(ToolsHubScreen), findsOneWidget);
 

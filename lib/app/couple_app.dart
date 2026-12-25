@@ -204,7 +204,7 @@ class _AppShellState extends State<AppShell> {
             NavigationDestination(
               icon: Icon(Icons.auto_awesome_outlined),
               selectedIcon: Icon(Icons.auto_awesome_rounded),
-              label: 'Инструменты',
+              label: 'Практики',
             ),
             NavigationDestination(
               icon: Icon(Icons.explore_outlined),

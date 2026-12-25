@@ -34,7 +34,7 @@ void main() {
       await pumpCoupleApp(tester, h);
       expect(find.byType(NavigationDestination), findsNWidgets(4));
       expect(find.byKey(const ValueKey('home-quick-checkin')), findsOneWidget);
-      await tester.tap(find.text('Инструменты'));
+      await tester.tap(find.text('Практики'));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('tool-nvc-trainer')), findsOneWidget);
       await tester.scrollUntilVisible(
