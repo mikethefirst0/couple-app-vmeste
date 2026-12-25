@@ -123,6 +123,60 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
+    const months = [
+      'января',
+      'февраля',
+      'марта',
+      'апреля',
+      'мая',
+      'июня',
+      'июля',
+      'августа',
+      'сентября',
+      'октября',
+      'ноября',
+      'декабря',
+    ];
+    const weekdays = [
+      'понедельник',
+      'вторник',
+      'среда',
+      'четверг',
+      'пятница',
+      'суббота',
+      'воскресенье',
+    ];
+    children.add(
+      Padding(
+        key: const ValueKey('home-large-title'),
+        padding: const EdgeInsets.only(
+          top: AppSpacing.xs,
+          bottom: AppSpacing.md,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${weekdays[nowLocal.weekday - 1]}, ${nowLocal.day} '
+                      '${months[nowLocal.month - 1]}'
+                  .toUpperCase(),
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.8,
+              ),
+            ),
+            Text(
+              'Сегодня',
+              style: theme.textTheme.headlineLarge?.copyWith(
+                color: colors.onSurface,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
     addBlock(
       ThoughtOfDayCard(localDate: nowLocal, seed: controller.thoughtSeed),
     );

@@ -55,7 +55,47 @@ abstract final class AppTheme {
         color: tokens.surfaceElevated,
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: const RoundedRectangleBorder(borderRadius: AppRadii.cardBorder),
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadii.cardBorder,
+          side: BorderSide(
+            color: tokens.onSurfaceVariant.withValues(alpha: 0.14),
+          ),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        shape: const StadiumBorder(),
+        side: BorderSide(
+          color: tokens.onSurfaceVariant.withValues(alpha: 0.35),
+        ),
+        backgroundColor: tokens.surfaceBase,
+        selectedColor: tokens.surfaceTinted,
+        checkmarkColor: tokens.onSurface,
+        labelStyle: base.textTheme.labelLarge?.copyWith(
+          color: tokens.onSurface,
+          fontWeight: FontWeight.w600,
+        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xs,
+          vertical: AppSpacing.xxs,
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: tokens.surfaceElevated,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: tokens.surfaceTinted,
+        indicatorShape: const StadiumBorder(),
+        height: 72,
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => base.textTheme.labelMedium?.copyWith(
+            color: tokens.onSurface,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w800
+                : FontWeight.w500,
+          ),
+        ),
+        iconTheme: WidgetStateProperty.all(
+          IconThemeData(color: tokens.onSurface),
+        ),
       ),
       appBarTheme: AppBarThemeData(
         backgroundColor: Colors.transparent,

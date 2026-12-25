@@ -110,6 +110,14 @@ class _ThoughtBody extends StatelessWidget {
                 thought.source,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colors.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                '© Российское Библейское общество',
+                key: const ValueKey('thought-copyright'),
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: colors.onSurfaceVariant,
                 ),
               ),
             ],
