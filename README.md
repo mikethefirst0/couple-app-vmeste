@@ -1,17 +1,28 @@
-# couple_app
+# Вместе — приложение для пары
 
-A new Flutter project.
+Офлайн-приложение для пары на Flutter (Android): ежедневные ритуалы, инструменты из доказательных методик (Готтман, ЭФТ, ННО), карта любви и синхронизация двух телефонов без собственного облака.
 
-## Getting Started
+## Возможности
 
-This project is a starting point for a Flutter application.
+- «Сегодня»: мысль дня, фраза на сегодня, быстрая благодарность, «Чего я хочу сегодня», чек-ин, батарейка дня.
+- «Инструменты»: SOS-пауза с таймером дыхания, тренажёр ненасильственного общения, генератор свиданий, важные даты, языки любви, «Честный быт», фразы примирения, 18+ раздел.
+- «Карта»: вопросы «Узнаём друг друга» и шпаргалка «Что радует».
+- «Пара»: дерево тепла, связывание, синхронизация, резервная копия.
 
-A few resources to get you started if this is your first Flutter project:
+## Синхронизация и приватность
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Один канал обмена, детерминированное слияние (`id` + `updatedAtUtc` + tombstones), шифрование AES-256-GCM. Без ключа — ошибка, а не открытый текст. Личные записи в пакет пары не попадают.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Сборка
+
+```powershell
+flutter pub get
+flutter test
+flutter build apk --release
+```
+
+## Цитаты из Библии
+
+Современный русский перевод Библии © Российское Библейское общество, 2011, 2014, 2015. РБО разрешает цитировать СРП до 500 стихов без письменного разрешения при соблюдении условий, опубликованных на [странице перевода](https://www.bible.com/versions/1999). В приложении 79 стихов.
+
+Приложение не заменяет психотерапию.
