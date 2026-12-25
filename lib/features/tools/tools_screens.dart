@@ -167,7 +167,7 @@ class ToolsHubScreen extends StatelessWidget {
         key: const ValueKey('tool-adult'),
         icon: Icons.eighteen_up_rating_rounded,
         title: 'Близость 18+',
-        subtitle: 'Телесные практики: сонастройка и «электрический секс»',
+        subtitle: 'Желание, прикосновения и удовольствие — по исследованиям',
         accent: scheme.error,
         onTap: () => go(AppRoutes.toolAdult),
       ),
