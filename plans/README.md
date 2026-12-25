@@ -10,8 +10,8 @@ fully before starting, honor its STOP conditions, and update your row when done.
 |------|-------|----------|--------|------------|--------|
 | 001 | Stable release signing key (local + CI) | P1 | M | — | TODO |
 | 002 | Release workflow builds the tag's code | P1 | S | 001 | TODO |
-| 003 | Tests for wants, preference board, 18+ tools | P1 | S | — | TODO |
-| 004 | «Новое и игры» section (Aron 2000, Melton 2019) | P2 | S | 003 | TODO |
+| 003 | Tests for wants, preference board, 18+ tools | P1 | S | — | DONE (12 new tests, 245 total) |
+| 004 | «Новое и игры» section (Aron 2000, Melton 2019) | P2 | S | 003 | DONE (4 tools + hub section, 247 tests) |
 | 005 | «Деньги вдвоём» section (Dew 2012) | P2 | S | 003, after 004 | TODO |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (reason) | REJECTED (reason)

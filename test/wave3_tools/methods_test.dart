@@ -103,6 +103,32 @@ void main() {
     await h.dispose();
   });
 
+  test('novelty and play tools exist and are not adult', () {
+    for (final id in [
+      'play-novel-7',
+      'play-game-night',
+      'play-art-date',
+      'play-new-place',
+    ]) {
+      final t = coupleToolById(id);
+      expect(t, isNotNull, reason: id);
+      expect(t!.adult, isFalse);
+    }
+  });
+
+  testWidgets('hub shows novelty section and opens the tool', (tester) async {
+    final h = await createHarness(pairingSecret: testPairingSecret());
+    await pumpScreen(tester, h, const ToolsHubScreen());
+    final tile = find.byKey(const ValueKey('tool-play-novel-7'));
+    await tester.scrollUntilVisible(tile, 200);
+    expect(tile, findsOneWidget);
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(find.text('7 минут нового'), findsWidgets);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await h.dispose();
+  });
+
   testWidgets('18+ tools hidden until confirmed', (tester) async {
     final h = await createHarness(pairingSecret: testPairingSecret());
     await pumpScreen(tester, h, const AdultToolsScreen());

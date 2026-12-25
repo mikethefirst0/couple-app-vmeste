@@ -68,6 +68,12 @@ class ToolsHubScreen extends StatelessWidget {
       'rob-right-or-loved',
       'mv-pause',
     };
+    const playIds = {
+      'play-novel-7',
+      'play-game-night',
+      'play-art-date',
+      'play-new-place',
+    };
     final children = <Widget>[
       header('Когда трудно'),
       ToolTile(
@@ -115,7 +121,11 @@ class ToolsHubScreen extends StatelessWidget {
         onTap: () => go(AppRoutes.dates),
       ),
       for (final (i, t)
-          in daily.where((t) => !conflictIds.contains(t.id)).indexed)
+          in daily
+              .where(
+                (t) => !conflictIds.contains(t.id) && !playIds.contains(t.id),
+              )
+              .indexed)
         toolTile(t, i + 1),
       ToolTile(
         key: const ValueKey('tool-love-languages'),
@@ -125,6 +135,9 @@ class ToolsHubScreen extends StatelessWidget {
         accent: scheme.error,
         onTap: () => go(AppRoutes.toolLoveLanguages),
       ),
+      header('Новое и игры'),
+      for (final (i, t) in daily.where((t) => playIds.contains(t.id)).indexed)
+        toolTile(t, i + 2),
       header('Слова и быт'),
       ToolTile(
         key: const ValueKey('tool-nvc-vocab'),
